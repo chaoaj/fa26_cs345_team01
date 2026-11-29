@@ -43,11 +43,11 @@ class FactionSelectScreen {
         // Something similar to this was what I was aiming for
         this.factions = [
             new Faction("imperial", "Imperial", "A ruthless war machine that wins through brute strength.",
-                [178, 34, 34], [24, 24, 28], ["legionnaires", "shock_troops", "war_beasts"]),
+                [178, 34, 34], [24, 24, 28], ["basic_squad", "imperial_squad"]),
             new Faction("spiritbound", "Spiritbound", "Swift warriors who fight in harmony with nature and spirit.",
-                [94, 201, 140], [244, 143, 177], ["blade_dancers", "spirit_archers", "shrine_guardians"]),
+                [94, 201, 140], [244, 143, 177], ["wizard_squad", "elf_squad"]),
             new Faction("steampunk", "Steampunk", "Inventors who outgun their enemies with brass and steam.",
-                [46, 110, 184], [212, 175, 55], ["riflemen", "gear_walkers", "steam_cannons"])
+                [46, 110, 184], [212, 175, 55], ["steamPunk_melee", "steamPunk_ranged"])
         ];
 
         this.cardWidth = 700;
