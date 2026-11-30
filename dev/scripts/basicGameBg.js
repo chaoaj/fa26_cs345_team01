@@ -619,16 +619,7 @@ class GameScreen {
 	}
 
 	moveSquadTo(squad, targetPos) {
-		const troops = squad.troops ?? [];
-		const formation = squad.base?.formation ?? [];
-		troops.forEach((troop, i) => {
-			const offset = formation[i] ?? { x: 0, y: 0 };
-			troop.orderMove(new Position(
-				targetPos.x + offset.x,
-				targetPos.y + offset.y,
-				targetPos.angle ?? 0
-			));
-		});
+		squad.move(targetPos.x, targetPos.y);
 	}
 	spawnTroop(position) {
 		const squadBase = this.ui.selectedSquadBase;
