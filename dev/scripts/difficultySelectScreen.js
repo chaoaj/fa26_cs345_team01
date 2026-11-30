@@ -13,9 +13,9 @@ class DifficultySelectScreen {
         this.diffX = RES_X / 2 - this.diffWidth / 2;
 
         this.difficulties = [
-            { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 2.0 },
-            { id: "1", name: "Medium", desc: "Normal economy.", col: [185, 140, 50], mult: 1.0 },
-            { id: "2", name: "Hard", desc: "Tight economy.", col: [185, 75, 80], mult: 0.5 }
+            { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 4.0 },
+            { id: "1", name: "Medium", desc: "Normal economy.", col: [185, 140, 50], mult: 2.0 },
+            { id: "2", name: "Hard", desc: "Tight economy.", col: [185, 75, 80], mult: 1.0 }
         ];
 
         // Stack the buttons vertically, one below the other
