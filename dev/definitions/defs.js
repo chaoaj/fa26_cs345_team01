@@ -11,11 +11,123 @@ const BASES = {
 		baseH: 64,
 		imageW: 128,
 		imageH: 216
+	},
+	treeGreen: {
+		baseW: 44, baseH: 32,
+		imageW: 64, imageH: 128,
+		baseOffset: new Position(7, 44)
+	},
+	treePine: {
+		baseW: 40, baseH: 32,
+		imageW: 64, imageH: 128,
+		baseOffset: new Position(5, 40)
+	},
+	logHorizontal: {
+		baseW: 100, baseH: 32,
+		imageW: 128, imageH: 64,
+		baseOffset: new Position(0, 0)
+	},
+	bush: {
+		baseW: 48, baseH: 32,
+		imageW: 64, imageH: 64,
+		collides: false,
+		baseOffset: new Position(0, 0)
+	},
+	deadTree: {
+		baseW: 50, baseH: 32,
+		imageW: 64, imageH: 128,
+		baseOffset: new Position(3, 36)
+	},
+	mushroomCluster: {
+		baseW: 32, baseH: 10,
+		imageW: 64, imageH: 64,
+		collides: false,
+		baseOffset: new Position(4, 20)
+	},
+	tallRock: {
+		baseW: 48, baseH: 32,
+		imageW: 64, imageH: 64,
+		baseOffset: new Position(0, 8)
+	},
+	stump: {
+		baseW: 48, baseH: 32,
+		imageW: 64, imageH: 64,
+		baseOffset: new Position(6, 12)
+	},
+	simpleRock: {
+		baseW: 52, baseH: 28,
+		imageW: 64, imageH: 64,
+		baseOffset: new Position(4, 8)
+	},
+	rockPair: {
+		baseW: 48, baseH: 20,
+		imageW: 64, imageH: 64,
+		baseOffset: new Position(0, 6)
+	},
+	singleMushroom: {
+		baseW: 16, baseH: 10,
+		imageW: 64, imageH: 64,
+		collides: false,
+		baseOffset: new Position(-4, 20)
+	},
+	rockCluster: {
+		baseW: 64, baseH: 32,
+		imageW: 128, imageH: 64,
+		baseOffset: new Position(2, 6)
+	},
+	willowTree: {
+		baseW: 56, baseH: 32,
+		imageW: 128, imageH: 128,
+		baseOffset: new Position(0, 44)
+	},
+	fence: {
+		baseW: 108, baseH: 32,
+		imageW: 128, imageH: 64,
+		baseOffset: new Position(-1, 12)
+	},
+	scarecrow: {
+		baseW: 22, baseH: 36,
+		imageW: 64, imageH: 128,
+		baseOffset: new Position(0, 28)
+	},
+	pumpkins: {
+		baseW: 48, baseH: 32,
+		imageW: 64, imageH: 64,
+		collides: false,
+		baseOffset: new Position(0, 10)
+	},
+	fern: {
+		baseW: 32, baseH: 10,
+		imageW: 64, imageH: 64,
+		collides: false,
+		baseOffset: new Position(2, 18)
+	},
+	flatRock: {
+		baseW: 64, baseH: 24,
+		imageW: 64, imageH: 64,
+		baseOffset: new Position(0, 6)
+	},
+	grassTuft1: {
+		baseW: 20, baseH: 10,
+		imageW: 64, imageH: 64,
+		collides: false
+	},
+	grassTuft2: {
+		baseW: 20, baseH: 10,
+		imageW: 64, imageH: 64,
+		collides: false
+	},
+	tower: {
+		baseW: 84, baseH: 64,
+		imageW: 128, imageH: 216
 	}
 };
 
 function calculateOffsets() {
 	for (const value of Object.values(BASES)) {
+		if (!('collides' in value)) {
+			value.collides = true;
+		}
 		if ('baseOffset' in value)
 			continue;
 		value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);

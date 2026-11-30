@@ -105,7 +105,7 @@ class Squad {
 				const newTroop = new Troop(position, playerOwned, troop);
 				newTroop.squad = this;
 				this.troops.push(newTroop);
-				mode.troops.push(newTroop);
+				mode.registerTroop(newTroop);
 			}
 			this.allTroops[troop.id] = { // Used for squad stats
 				base: troop,

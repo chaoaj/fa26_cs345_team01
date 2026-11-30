@@ -12,6 +12,7 @@ let backgroundImage;
 let buttonSprites;
 let pixelFont;
 let assetsLoaded = false;
+let debugMode = false;
 
 // Team colors, set to defaults to begin
 const TEAMS = {
@@ -22,6 +23,7 @@ const TEAMS = {
 //let mPos = new Position();
 // Current game mode
 let mode;
+let gameState = {};
 
 // Initialize all
 async function setup() {

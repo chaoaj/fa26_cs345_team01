@@ -21,6 +21,7 @@ class TroopBase {
 
 	draw(size=this.size) {
 		push();
+        imageMode(CENTER);
 		scale(size / this.maxSize);
 		this.visual.draw([255, 0, 0], 0);
 		// this.visual.draw(this.team.colors);
@@ -52,9 +53,10 @@ class TroopBase {
 		const cos = Math.cos(angle);
 		const sin = Math.sin(angle);
 
+		// Just in case we divide by 0, do Infinity instead of NaN
 		return Math.min(
-			Math.abs(w / cos),
-			Math.abs(h / sin)
+			Math.abs(cos) > 0.000001 ? w / Math.abs(cos) : Infinity,
+			Math.abs(sin) > 0.000001 ? h / Math.abs(sin) : Infinity
 		);
 	}
 
@@ -98,6 +100,10 @@ class Troop {
 
 	get invMass() {
 		return this.base.invMass;
+	}
+
+	get baseSize() {
+		return this.base.baseSize;
 	}
 
 	orderMove(position) {
@@ -165,8 +171,8 @@ class Troop {
 		const facingLeft = Math.cos(this.position.angle) < 0;
 		const bOffset = this.base.baseSize.baseOffset;
 		push();
-		translate(this.position.x, this.position.y);
-		translate(bOffset.x, -bOffset.y);
+        imageMode(CENTER);
+		translate(this.position.x - bOffset.x, this.position.y - bOffset.y);
 		if (facingLeft) {
 			scale(-1, 1);
 		}
@@ -179,6 +185,14 @@ class Troop {
 			wep.mount.weapon.visual.draw([255, 0, 0]);
 			pop();
 		}
+        if (debugMode) {
+		    translate(bOffset.x, bOffset.y);
+            strokeWeight(2);
+            stroke([255, 0, 0]);
+            noFill();
+            rectMode(CENTER);
+            rect(0, 0, this.base.baseSize.baseW, this.base.baseSize.baseH);
+        }
 		pop();
 	}
 

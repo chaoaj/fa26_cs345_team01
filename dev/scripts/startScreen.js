@@ -30,12 +30,12 @@ class StartScreen {
         // Options & Quit button sizes from dictionary
         this.optBtnW = BUTTON_OBJECTS.greyButton.w;
         this.optBtnH = BUTTON_OBJECTS.greyButton.h;
-        this.optBtnX = RES_X / 2 - 200;
+        this.optBtnX = RES_X / 2 - 250;
         this.optBtnY = 610;
 
         this.quitBtnW = BUTTON_OBJECTS.redButton.w;
         this.quitBtnH = BUTTON_OBJECTS.redButton.h;
-        this.quitBtnX = RES_X / 2 + 54;
+        this.quitBtnX = RES_X / 2 + 104;
         this.quitBtnY = 610;
 
 
@@ -129,8 +129,9 @@ class StartScreen {
         let hoverStart = this.isHovered(this.startBtnX, this.startBtnY, this.startBtnW, this.startBtnH);
         let hoverOpt = this.isHovered(this.optBtnX, this.optBtnY, this.optBtnW, this.optBtnH);
         let hoverQuit = this.isHovered(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH);
+        let hoverDebugStart = this.isHovered((RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH);
 
-        if (hoverStart || hoverOpt || hoverQuit) {
+        if (hoverStart || hoverOpt || hoverQuit || hoverDebugStart) {
             cursor(HAND);        // Turns cursor into a pointing hand
         } else {
             cursor(ARROW);
@@ -141,6 +142,20 @@ class StartScreen {
             image(buttonSprites,
                 this.startBtnX, this.startBtnY, this.startBtnW, this.startBtnH,
                 b.x, b.y, b.w, b.h);
+        }
+        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+            let b = hoverDebugStart ? BUTTON_OBJECTS.blueHover : BUTTON_OBJECTS.blueButton;
+            image(buttonSprites,
+                (RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH,
+                b.x, b.y, b.w, b.h);
+            textAlign(CENTER, CENTER);
+            fill(255);
+            if (typeof pixelFont !== 'undefined' && pixelFont) {
+                textFont(pixelFont);
+            }
+            textSize(12);
+            fill(255);
+            text("DEBUG MODE", RES_X / 2, this.optBtnY + this.optBtnH / 2);
         }
         // Hover Options
         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
@@ -191,6 +206,11 @@ class StartScreen {
             // Transition to the difficulty selection screen
             mode = new DifficultySelectScreen();
             console.log("Start button clicked.");
+        } else if (this.isHovered((RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH)) {
+            // Transition to the difficulty selection screen
+            debugMode = true;
+            mode = new DifficultySelectScreen();
+            console.log("Debug Mode start button clicked.");
         } else if (this.isHovered(this.optBtnX, this.optBtnY, this.optBtnW, this.optBtnH)) {
             // Transition to the options screen
             console.log("Options button clicked.");

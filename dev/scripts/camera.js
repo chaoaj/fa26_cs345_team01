@@ -73,20 +73,26 @@ class Camera {
 
     /**
      * Check if object at (x, y) with radius r is on screen and should be drawn
-     * @param {number} x    center x
-     * @param {number} y    center y
-     * @param {number} r    radius
-     * @returns {boolean}   if onscreen
+     * @param {Position} pos    position
+     * @param {Object} base     base info
+     * @returns {boolean}       if onscreen
      */
-    isInBounds(x, y, r) {
+    isInBounds(pos, base) {
         const halfWidth = RES_X / (2 * this.zoom);
         const halfHeight = RES_Y / (2 * this.zoom);
-
+        const { imageW, imageH, baseOffset } = base;
+        const { x, y } = baseOffset;
+        const bounds = {
+            top:    imageH / 2 + y,
+            bottom: imageH / 2 - y,
+            left:   imageW / 2 + x,
+            right:  imageW / 2 - x
+        };
         return (
-            x >= this.x - halfWidth - r &&
-            x <= this.x + halfWidth + r &&
-            y >= this.y - halfHeight - r &&
-            y <= this.y + halfHeight + r
+            pos.x >= this.x - halfWidth - bounds.right &&
+            pos.x <= this.x + halfWidth + bounds.left &&
+            pos.y >= this.y - halfHeight - bounds.bottom &&
+            pos.y <= this.y + halfHeight + bounds.top
         );
     }
 

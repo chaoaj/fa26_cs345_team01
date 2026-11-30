@@ -23,8 +23,10 @@ function generateContacts(troops) {
     for (const troop of troops) {
         if (troop.velocity.x === 0 && troop.velocity.y === 0 && troop.velocity.angle === 0)
             continue;
-        for (const collider of mode.troops) {
+        for (const collider of mode.colliders) {
             if (collider === troop)
+                continue;
+            if (collider instanceof MapObject && !collider.collides)
                 continue;
             const key = troop.id < collider.id
                 ? `${troop.id}:${collider.id}`
@@ -65,7 +67,7 @@ function getTroopContact(a, b) {
     const radiusA = a.base.getBaseDirectionalRadius(angleA);
 
     const compB = b.base ?? b;
-    const radiusB = compB.getBaseDirectionalRadius(angleB) * (a.squad === b.squad ? 0.6 : 1);
+    const radiusB = compB.getBaseDirectionalRadius(angleB) * (!(b instanceof MapObject) && a.squad === b.squad ? 0.6 : 1);
 
     const separation = distance - radiusA - radiusB;
 

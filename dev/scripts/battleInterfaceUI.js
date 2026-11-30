@@ -172,7 +172,6 @@ class BattleInterfaceUI {
             troop = troopBases[troop];
         }
         push();
-		imageMode(CENTER);
         if (troop && typeof troop.drawBase === 'function') {
             troop.drawBase(cx, cy, this.team.colors);
         } else if (troop && troop.visual) {
@@ -498,7 +497,6 @@ class BattleInterfaceUI {
         if (troop?.visual) {
             push();
             translate(left + this.statsIconBox / 2, y + this.statsIconBox / 2);
-		    imageMode(CENTER);
             troop.draw(this.statsIconBox);
             pop();
         }

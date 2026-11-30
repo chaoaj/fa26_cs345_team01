@@ -150,7 +150,7 @@ class DifficultySelectScreen {
         if (this.selected !== null && this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
             // Transition to the faction selection screen
             // gameState.difficulty = this.selected;
-            // gameState.economyMultiplier = this.selected.mult;
+            gameState.economyMultiplier = this.selected.mult;
             mode = new FactionSelectScreen();
             console.log("Difficulty selected: " + this.selected.name);
         }

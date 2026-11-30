@@ -12,7 +12,7 @@ const MAP_OBJECTS = {
 	simpleRock: { x: 96, y: 32, w: 32, h: 32 },
 	rockPair: { x: 128, y: 32, w: 32, h: 32 },
 	singleMushroom: { x: 192, y: 32, w: 32, h: 32 },
-	rockCluster: { x: 224, y: 32, w: 64, h: 32 },
+	rockCluster: { x: 224, y: 32, w: 32, h: 32 },
 
 	willowTree: { x: 0, y: 64, w: 64, h: 64 },
 	fence: { x: 64, y: 64, w: 64, h: 32 },
@@ -32,6 +32,8 @@ class GameScreen {
 		this.btnHeight = 40;
 		this.selected = "None";
 		this.troops = [];
+		this.colliders = [];
+		this.drawables = [];
 		this.playerSquads = new Set();
 		this.enemySquads = new Set();
 		this.playerTeam = { colors: TEAMS.PLAYER };
@@ -46,7 +48,7 @@ class GameScreen {
 
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
-		this.ui.currency = 100;
+		this.ui.currency = 1000 * gameState.economyMultiplier * (debugMode ? 100 : 1);
 		this.ui.wave = 1;
 		this.ui.waveTime = 90;
 
@@ -146,13 +148,24 @@ class GameScreen {
 			let tooClose = false;
 
 			for (let existing of this.mapObjects) {
-				if (dist(x, y, existing.x, existing.y) < 65) { // Minimum spacing distance
+				if (dist(x, y, existing.position.x, existing.position.y) < 65) { // Minimum spacing distance
 					tooClose = true;
 					break;
 				}
 			}
 			if (!nearTower && !tooClose) {
-				this.mapObjects.push({ x, y, type });
+				const mO = new MapObject(`${type}_${i}`, new Position(x, y), {
+					type,
+					visual: new Visual(function(cols) {
+						let cut = MAP_OBJECTS[type];
+						let scaleFactor = 2;
+						let destW = cut.w * scaleFactor;
+						let destH = cut.h * scaleFactor;
+						image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+					}),
+					base: BASES[type] ?? BASES.DEFAULT
+				})
+				this.registerMapObj(mO);
 			}
 		}
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
@@ -192,11 +205,25 @@ class GameScreen {
 
 			if (!nearTower) {
 				let type = random(['grassTuft1', 'grassTuft2']);
-				this.grassObjects.push({ x, y, type });
+				this.registerGrass({
+					position: new Position(x, y),
+					baseSize: BASES[type] ?? BASES.DEFAULT,
+					draw: function(cols) {
+						let cut = MAP_OBJECTS[type];
+						let scaleFactor = 1.2; // Smaller size for grass!
+						push();
+						imageMode(CENTER);
+						let destW = cut.w * scaleFactor;
+						let destH = cut.h * scaleFactor;
+						if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
+							image(mapSprites, x, y, destW, destH, cut.x, cut.y, cut.w, cut.h);
+						}
+						pop()
+					},
+					type
+				});
 			}
 		}
-		this.mapObjects.sort((a, b) => a.y - b.y);
-		this.grassObjects.sort((a, b) => a.y - b.y);
 	}
 
 	/**
@@ -333,49 +360,6 @@ class GameScreen {
 		// Draw river first
 		this.drawRiver();
 
-		// Draw tower
-		// let cut = MAP_OBJECTS['tower'];
-		// let scaleFactor = 2;
-
-		// let destW = cut.w * scaleFactor;
-		// let destH = cut.h * scaleFactor;
-		// let drawX = this.towerX - destW / 2;
-		// let drawY = this.towerY - destH / 2; // Centers
-
-		// if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
-		// 	image(mapSprites, drawX, drawY, destW, destH, cut.x, cut.y, cut.w, cut.h);
-		// }
-
-
-		for (let obj of this.grassObjects) {
-			let cut = MAP_OBJECTS[obj.type];
-			let scaleFactor = 1.2; // Smaller size for grass!
-
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
-			let drawX = obj.x - destW / 2;
-			let drawY = obj.y - destH;
-
-			if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
-				image(mapSprites, drawX, drawY, destW, destH, cut.x, cut.y, cut.w, cut.h);
-			}
-		}
-
-		for (let obj of this.mapObjects) {
-			let cut = MAP_OBJECTS[obj.type];
-			let scaleFactor = 2;
-
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
-
-			let drawX = obj.x - destW / 2;
-			let drawY = obj.y - destH;
-
-
-			image(mapSprites, drawX, drawY, destW, destH, cut.x, cut.y, cut.w, cut.h);
-		}
-
-
 		if (this.selectedSquad) {
 			for (const troop of this.selectedSquad.troops) {
 				noFill();
@@ -385,9 +369,8 @@ class GameScreen {
 				ellipse(troop.position.x, troop.position.y, base.baseW * 2, base.baseH * 2);
 			}
 		}
-		this.troops.sort((a, b) => a.position.y - b.position.y);
-		push();
-		imageMode(CENTER);
+		// this.troops.sort((a, b) => a.position.y - b.position.y);
+		this.drawables.sort((a, b) => (a.position.y + a.baseSize.baseH / 2) - (b.position.y + b.baseSize.baseH / 2));
 		if (gameDt > 0) {
 			for (const troop of this.troops) {
 				// calculate troop movement
@@ -399,13 +382,35 @@ class GameScreen {
 				troop.finishMovement(gameDt);
 			}
 		}
-		for (const troop of this.troops) {
-			troop.draw();
+		for (const drawable of this.drawables) {
+			if (camera.isInBounds(drawable.position, drawable.baseSize))
+				drawable.draw();
 		}
-		pop();
 
-		// draw centeral base health 
+		// draw central base health 
 		// this.drawBaseHealthBar();
+	}
+	registerTroop(obj) {
+		this.troops.push(obj);
+		this.registerCollider(obj);
+		this.registerDraw(obj);
+	}
+	registerMapObj(obj) {
+		this.mapObjects.push(obj);
+		if (obj.collides) {
+			this.registerCollider(obj);
+		}
+		this.registerDraw(obj);
+	}
+	registerGrass(obj) {
+		this.grassObjects.push(obj);
+		this.registerDraw(obj);
+	}
+	registerCollider(obj) {
+		this.colliders.push(obj);
+	}
+	registerDraw(obj) {
+		this.drawables.push(obj);
 	}
 	drawAfter() {
 		// Draw top taskbar
