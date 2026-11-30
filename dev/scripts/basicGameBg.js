@@ -257,9 +257,10 @@ class GameScreen {
 
 			if (!nearTower) {
 				let type = random(['grassTuft1', 'grassTuft2']);
+				const base = BASES[type] ?? BASES.DEFAULT;
 				this.registerGrass({
 					position: new Position(x, y),
-					baseSize: BASES[type] ?? BASES.DEFAULT,
+					baseSize: base,
 					draw: function (cols) {
 						let cut = MAP_OBJECTS[type];
 						let scaleFactor = 1.2; // Smaller size for grass!
@@ -268,7 +269,7 @@ class GameScreen {
 						let destW = cut.w * scaleFactor;
 						let destH = cut.h * scaleFactor;
 						if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
-							image(mapSprites, x, y, destW, destH, cut.x, cut.y, cut.w, cut.h);
+							image(mapSprites, x - base.baseOffset.x, y - base.baseOffset.y, destW, destH, cut.x, cut.y, cut.w, cut.h);
 						}
 						pop()
 					},
