@@ -32,7 +32,7 @@ class BattleInterfaceUI {
         this.cardsX = 150;
         this.cardY = this.barY + (this.barHeight - this.cardSize) / 2;
         this.selectedSquadBase = null; // SquadBase of the clicked card
-        this.iconScale = 0.6;          // troop visuals are about 64px, the card is 44px
+        this.iconScale = 44;          // troop visuals are about 64px, the card is 44px
 
         // Pause button, to the right of the time
         this.pauseWidth = 40;
@@ -62,6 +62,7 @@ class BattleInterfaceUI {
         this.statsIconBox = 36;
         this.statsIconScale = 0.45;
         this.statsCloseSize = 20;
+        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base);
     }
 
     /**
@@ -99,9 +100,14 @@ class BattleInterfaceUI {
         text("Wave " + this.wave, RES_X - 15, midY);
 
         // Squad cards
-        const cards = this.getCards();
-        for (let i = 0; i < cards.length; i++) {
-            if (this.drawCard(cards[i], this.cardX(i))) {
+        // const cards = this.getCards();
+        // for (let i = 0; i < cards.length; i++) {
+        //     if (this.drawCard(cards[i], this.cardX(i))) {
+        //         anyHovered = true;
+        //     }
+        // }
+        for (let i = 0; i < this.cards.length; i++) {
+            if (this.drawCard(this.cards[i], this.cardX(i))) {
                 anyHovered = true;
             }
         }
@@ -165,14 +171,14 @@ class BattleInterfaceUI {
         if (typeof troop === 'string') {
             troop = troopBases[troop];
         }
-
+        push();
+		imageMode(CENTER);
         if (troop && typeof troop.drawBase === 'function') {
             troop.drawBase(cx, cy, this.team.colors);
         } else if (troop && troop.visual) {
             push();
             translate(cx, cy);
-            scale(this.iconScale);
-            troop.visual.draw(this.team.colors);
+            troop.draw(this.iconScale);
             pop();
         } else {
             noStroke();
@@ -181,6 +187,7 @@ class BattleInterfaceUI {
             textSize(18);
             text((squadBase.name ?? "?")[0], cx, cy);
         }
+        pop()
     }
 
     /**
@@ -286,11 +293,11 @@ class BattleInterfaceUI {
             return true;
         }
 
-        const cards = this.getCards();
-        for (let i = 0; i < cards.length; i++) {
+        // const cards = this.getCards();
+        for (let i = 0; i < this.cards.length; i++) {
             if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
                 // Click the selected card again to deselect it
-                this.selectedSquadBase = this.selectedSquadBase === cards[i] ? null : cards[i];
+                this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
 
                 // The squad stats panel shows this.selectedSquadBase. Clear the map
                 // selection so the card's stats are shown instead of a live squad's
@@ -491,8 +498,8 @@ class BattleInterfaceUI {
         if (troop?.visual) {
             push();
             translate(left + this.statsIconBox / 2, y + this.statsIconBox / 2);
-            scale(this.statsIconScale);
-            troop.visual.draw(this.team.colors);
+		    imageMode(CENTER);
+            troop.draw(this.statsIconBox);
             pop();
         }
 

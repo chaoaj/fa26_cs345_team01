@@ -23,6 +23,7 @@ class SquadBase {
 		this.cons = config.cons ?? [];
         // Cost
 		this.cost = config.cost ?? 1000;
+		this.base = config.base ?? false;
 
         // Which one shows up as the icon
 		if ('iconicTroop' in config)

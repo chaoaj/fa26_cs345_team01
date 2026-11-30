@@ -1,188 +1,226 @@
 const troopBases = {};
 
 class TroopBase {
-    constructor (id, data) {
-        this.id = id;
-        this.name = data.name;
-        this.health = data.health ?? 10;
-        this.armor = data.armor ?? 0;
-        this.size = data.size ?? 10;
-        this.speed = data.speed ?? 50;
-        this.moveTo = data.moveTo ?? null;
-        this.weapons = data.weapons ?? [];
-        this.visual = data.visual ?? null;
-        this.timer = 0;
-        troopBases[id] = this;
+	constructor(id, data) {
+		this.id = id;
+		this.name = data.name;
+		this.health = data.health ?? 10;
+		this.armor = data.armor ?? 0;
+		this.speed = data.speed ?? 50;
+		this.moveTo = data.moveTo ?? null;
+		this.weapons = data.weapons ?? [];
+		this.visual = data.visual ?? null;
+		this.static = data.static ?? false;
+		this.timer = 0;
+		this.baseSize = data.base ?? BASES.DEFAULT;
+		this.size = data.size ?? this.baseSize.imageW;
+		this.sizeY = data.sizeY ?? this.baseSize.imageH;
+		this.maxSize = Math.max(this.size, this.sizeY);
+		troopBases[id] = this;
+	}
+
+	draw(size=this.size) {
+		push();
+		scale(size / this.maxSize);
+		this.visual.draw([255, 0, 0], 0);
+		// this.visual.draw(this.team.colors);
+		for (const wep of this.weapons) {
+			push()
+			translate(wep.offset.x, wep.offset.y);
+			wep.weapon.visual.draw([255, 0, 0]);
+			pop();
+		}
+		pop();
+	}
+
+    getDirectionalRadius(angle) {
+        if (this.size == this.sizeY)
+            return this.size / 2;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+
+        return Math.sqrt(
+            this.size * this.size * cos * cos +
+            this.sizeY * this.sizeY * sin * sin
+        ) / 2;
     }
 }
 
 class Troop {
-    constructor (position, team, base) {
-        this.base = base;
-        this.health = base.health;
-        this.position = position;
-        this.team = team;
-        this.visual = base.visual;
-        this.weapons = base.weapons.map(w => ({
-            mount: w,
-            angle: w.startingAngle,
-            reload: 0,
-            target: null
-        }));
-        this.moveTo = base.moveTo;
+	constructor(position, team, base) {
+		this.base = base;
+		this.health = base.health;
+		this.position = position;
+		this.team = team;
+		this.visual = base.visual;
+		this.weapons = base.weapons.map(w => ({
+			mount: w,
+			angle: w.startingAngle,
+			reload: 0,
+			target: null
+		}));
+		this.moveTo = base.moveTo;
 
-        // walking animation
-        this.animTimer = 0;
-        this.animFrame = 0;
-    }
+		// walking animation
+		this.animTimer = 0;
+		this.animFrame = 0;
+	}
 
-    orderMove(position) {
-        this.moveTo = new Position(position.x, position.y, position.angle);
-    }
+	orderMove(position) {
+		if (this.base.static)
+			return;
+		this.moveTo = new Position(position.x, position.y, position.angle);
+	}
 
-    updateMovement(dt) {
+	updateMovement(dt) {
+		if (this.base.static)
+			return;
+		if (this.moveTo === null) {
+			this.animTimer = 0;
+			this.animFrame = 0;
+			return;
+		}
 
-        if (this.moveTo === null) {
-          this.animTimer = 0;
-          this.animFrame = 0;
-          return;
-        }
+		const dx = this.moveTo.x - this.position.x;
+		const dy = this.moveTo.y - this.position.y;
+		const distance = Math.hypot(dx, dy);
 
-        const dx = this.moveTo.x - this.position.x;
-        const dy = this.moveTo.y - this.position.y;
-        const distance = Math.hypot(dx, dy);
+		// Stop when destination is reached
+		if (distance <= 1) {
+			this.position.x = this.moveTo.x;
+			this.position.y = this.moveTo.y;
+			this.position.angle = this.moveTo.angle;
+			this.moveTo = null;
+			// stops walking animation
+			this.animTimer = 0;
+			this.animFrame = 0;
+			return;
+		}
 
-        // Stop when destination is reached
-        if (distance <= 1) {
-            this.position.x = this.moveTo.x;
-            this.position.y = this.moveTo.y;
-            this.position.angle = this.moveTo.angle;
-            this.moveTo = null;
-            // stops walking animation
-            this.animTimer = 0;
-            this.animFrame = 0;
-            return;
-        }
+		// Advance walk animation (8 frames per second)
+		this.animTimer += dt;
+		const frameDuration = 1 / 8;
+		if (this.animTimer >= frameDuration) {
+			this.animTimer -= frameDuration;
+			this.animFrame++;
+		}
 
-        // Advance walk animation (8 frames per second)
-        this.animTimer += dt;
-        const frameDuration = 1 / 8;
-        if (this.animTimer >= frameDuration) {
-          this.animTimer -= frameDuration;
-          this.animFrame++;
-        }
+		// Calculate distance to move this frame
+		const step = Math.min(this.base.speed * dt, distance);
 
-        // Calculate distance to move this frame
-        const step = Math.min(this.base.speed * dt, distance);
+		this.position.x += (dx / distance) * step;
+		this.position.y += (dy / distance) * step;
 
-        this.position.x += (dx / distance) * step;
-        this.position.y += (dy / distance) * step;
+		// Face movement direction
+		this.position.angle = Math.atan2(dy, dx);
+	}
 
-        // Face movement direction
-        this.position.angle = Math.atan2(dy, dx);
-    }
+	draw() {
+		const facingLeft = Math.cos(this.position.angle) < 0;
+		const bOffset = this.base.baseSize.baseOffset;
+		push();
+		translate(this.position.x, this.position.y);
+		translate(bOffset.x, -bOffset.y);
+		if (facingLeft) {
+			scale(-1, 1);
+		}
+		this.visual.draw([255, 0, 0], this.animFrame);
+		// this.visual.draw(this.team.colors);
+		for (const wep of this.weapons) {
+			push()
+			translate(wep.mount.offset.x, wep.mount.offset.y);
+			rotate(wep.angle);
+			wep.mount.weapon.visual.draw([255, 0, 0]);
+			pop();
+		}
+		pop();
+	}
 
-    draw() {
-      const facingLeft = Math.cos(this.position.angle) < 0;
+	/**
+	 * DO STUFF
+	 * @param {number} dt change since last time function called
+	 * @param {Troop[]} troops troops to search for a target
+	 */
+	tick(dt) {
+		// Targeting
+		let target = this.weapons[0]?.target;
+		if (target == null) {
+			target = this.getNearestEnemy(troops);
+		}
+		for (const weapon of this.weapons) {
+			weapon.target = target;
+		}
 
-      push();
-      translate(this.position.x, this.position.y);
-      if (facingLeft) {
-          scale(-1, 1);
-      }
-      this.visual.draw([255, 0, 0], this.animFrame);
-      // this.visual.draw(this.team.colors);
-      for (const wep of this.weapons) {
-          push()
-          translate(wep.mount.offset.x, wep.mount.offset.y);
-          rotate(wep.angle);
-          wep.mount.weapon.visual.draw([255, 0, 0]);
-          pop();
-      }
-      pop();
-    }
+		// TODO Implement Movement
+		if (target != null) {
+			if (this.weapons[0].range >= this.position.distanceTo(target.position)) {
+				this.moveTo = null;
+			} else {
+				this.moveTo = target.position;
+			}
+		}
 
-    /**
-     * DO STUFF
-     * @param {number} dt change since last time function called
-     * @param {Troop[]} troops troops to search for a target
-     */
-    tick(dt) {
-        // Targeting
-        let target = this.weapons[0]?.target;
-        if (target == null) {
-            target = this.getNearestEnemy(troops);
-        }
-        for (const weapon of this.weapons) {
-            weapon.target = target;
-        }
+		// Attack
+		this.timer += dt;
+		if (this.timer >= 60 / this.weapons[0].attackSpeed) {
+			this.timer -= 60 / this.weapons[0].attackSpeed;
+			this.attack(target);
+		}
+	}
 
-        // TODO Implement Movement
-        if (target != null) {
-            if (this.weapons[0].range >= this.position.distanceTo(target.position)) {
-                this.moveTo = null;
-            } else {
-                this.moveTo = target.position;
-            }
-        }
+	getNearestEnemy(troops) {
+		let nearestEnemy = null;
+		let nearestDistance = Infinity;
 
-        // Attack
-        this.timer += dt;
-        if (this.timer >= 60 / this.weapons[0].attackSpeed) {
-            this.timer -= 60 / this.weapons[0].attackSpeed;
-            this.attack(target);
-        }
-    }
+		for (const troop of troops) {
+			if (troop === this || troop.team === this.team || troop.health <= 0) {
+				continue;
+			}
 
-    getNearestEnemy(troops) {
-        let nearestEnemy = null;
-        let nearestDistance = Infinity;
+			const distance = this.position.distanceTo(troop.position);
+			if (distance < nearestDistance) {
+				nearestEnemy = troop;
+				nearestDistance = distance;
+			}
+		}
+		return nearestEnemy;
+	}
 
-        for (const troop of troops) {
-            if (troop === this || troop.team === this.team || troop.health <= 0) {
-                continue;
-            }
+	damage(amount) {
+		this.health -= (amount - this.armor);
+	}
 
-            const distance = this.position.distanceTo(troop.position);
-            if (distance < nearestDistance) {
-                nearestEnemy = troop;
-                nearestDistance = distance;
-            }
-        }
-        return nearestEnemy;
-    }
+	attack(target) {
+		if (target != null && this.weapons[0].range >= this.position.distanceTo(target.position)) {
+			if (this.weapons[0].type === 'melee') {
+				target.damage(this.weapons[0].damage);
+			} else if (this.weapons[0].type === 'projectile') {
+				// TODO Implement projectile attack logic
+			}
 
-    damage(amount) {
-        this.health -= (amount - this.armor);
-    }
+		}
+	}
 
-    attack(target) {
-        if (target != null && this.weapons[0].range >= this.position.distanceTo(target.position)) {
-            if (this.weapons[0].type === 'melee') {
-                target.damage(this.weapons[0].damage);
-            } else if (this.weapons[0].type === 'projectile') {
-                // TODO Implement projectile attack logic
-            }
-
-        }
+    getDirectionalRadius(pos) {
+		return this.base.getDirectionalRadius(pos.angleTo(this.position));
     }
 }
 
 function defineItems() {
-    for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-        for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-            new WeaponBase(id, data);
-        }
-    }
-    for (const [id, data] of Object.entries(TROOP_DEFS)) {
-        const troop = new TroopBase(id, data);
-        troop.weapons = troop.weapons.map(w => ({
-            weapon: weaponBases[w.weapon],
-            offset: w.offset,
-            startingAngle: w.startingAngle,
-            turnRange: w.turnRange
-        }));
-    }
+	for (const [id, data] of Object.entries(WEAPON_DEFS)) {
+		for (const [id, data] of Object.entries(WEAPON_DEFS)) {
+			new WeaponBase(id, data);
+		}
+	}
+	for (const [id, data] of Object.entries(TROOP_DEFS)) {
+		const troop = new TroopBase(id, data);
+		troop.weapons = troop.weapons.map(w => ({
+			weapon: weaponBases[w.weapon],
+			offset: w.offset,
+			startingAngle: w.startingAngle,
+			turnRange: w.turnRange
+		}));
+	}
 	// SQUADS
 	for (const [id, config] of Object.entries(SQUAD_DEFS)) {
 		const squad = new SquadBase(
