@@ -385,13 +385,21 @@ class GameScreen {
 				ellipse(troop.position.x, troop.position.y, base.baseW * 2, base.baseH * 2);
 			}
 		}
+		this.troops.sort((a, b) => a.position.y - b.position.y);
 		push();
 		imageMode(CENTER);
-		for (const troop of this.troops) {
-			// update troop movement
-			if (gameDt > 0) {
+		if (gameDt > 0) {
+			for (const troop of this.troops) {
+				// calculate troop movement
 				troop.updateMovement(gameDt);
 			}
+			const contacts = generateContacts(this.troops);
+			solveCollisions(contacts, 5);
+			for (const troop of this.troops) {
+				troop.finishMovement(gameDt);
+			}
+		}
+		for (const troop of this.troops) {
 			troop.draw();
 		}
 		pop();
@@ -526,33 +534,30 @@ class GameScreen {
 		let maxDst = Infinity;
 		for (const trp of this.troops) {
 			const dst = trp.position.distanceTo(mPos);
-			if (dst > trp.base.maxSize * 2) {
+			const sizeBase = trp.getDirectionalRadius(mPos);
+			if (dst > sizeBase * 1.25) {
 				continue;
 			}
-			const sizeBase = trp.getDirectionalRadius(mPos);
 			const cDst = dst - sizeBase;
 			if (cDst < maxDst) {
 				maxDst = cDst;
 				selected = trp;
-				console.log(selected);
 			}
 			if (cDst < 0) {
 				break;
 			}
 		}
-		console.log(selected);
 		if (selected) {
 			this.selectedSquad = selected.squad;
 			this.ui.selectedSquadBase = null; // map selection replaces card selection
 			console.log(`Clicked on squad: `, this.selectedSquad);
 			return;
+		} else {
+			this.selectedSquad = null;
 		}
-
-		this.selectedSquad = null;
 		// if (this.ui.selectedSquadBase) {
 		// 	this.spawnTroop(mPos);
 		// }
-		console.log("Total objects successfully generated:", this.mapObjects.length);
 	}
 
 	moveSquadTo(squad, targetPos) {

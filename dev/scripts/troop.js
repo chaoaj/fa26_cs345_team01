@@ -44,7 +44,31 @@ class TroopBase {
             this.sizeY * this.sizeY * sin * sin
         ) / 2;
     }
+
+	getBaseDirectionalRadius(angle) {
+		const w = this.baseSize.baseW / 2;
+		const h = this.baseSize.baseH / 2;
+
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
+
+		return Math.min(
+			Math.abs(w / cos),
+			Math.abs(h / sin)
+		);
+	}
+
+	get mass() {
+		return this.baseSize.baseW * this.baseSize.baseH;
+	}
+
+	get invMass() {
+		return this.static ? 0 : 1 / this.mass;
+	}
 }
+
+let ei = 0;
+let pi = 0;
 
 class Troop {
 	constructor(position, team, base) {
@@ -60,10 +84,20 @@ class Troop {
 			target: null
 		}));
 		this.moveTo = base.moveTo;
+		this.velocity = new Position(0, 0);
+		this.id = `${base.id}_${team ? (pi++) : (ei++)}`;
 
 		// walking animation
 		this.animTimer = 0;
 		this.animFrame = 0;
+	}
+
+	get mass() {
+		return this.base.mass;
+	}
+
+	get invMass() {
+		return this.base.invMass;
 	}
 
 	orderMove(position) {
@@ -107,12 +141,24 @@ class Troop {
 
 		// Calculate distance to move this frame
 		const step = Math.min(this.base.speed * dt, distance);
+		this.velocity.x += (dx / distance) * step;
+		this.velocity.y += (dy / distance) * step;
+		this.velocity.angle = Math.atan2(dy, dx);
+		// this.position.x += (dx / distance) * step;
+		// this.position.y += (dy / distance) * step;
 
-		this.position.x += (dx / distance) * step;
-		this.position.y += (dy / distance) * step;
+		// // Face movement direction
+		// this.position.angle = Math.atan2(dy, dx);
+	}
 
-		// Face movement direction
-		this.position.angle = Math.atan2(dy, dx);
+	finishMovement() {
+		if (this.moveTo === null && this.velocity.distance > 0) {
+			this.moveTo = this.position;
+		}
+		this.position.addTo(this.velocity);
+		this.position.angle = this.velocity.angle;
+		this.velocity.x = 0;
+		this.velocity.y = 0;
 	}
 
 	draw() {
@@ -203,6 +249,10 @@ class Troop {
 
     getDirectionalRadius(pos) {
 		return this.base.getDirectionalRadius(pos.angleTo(this.position));
+    }
+
+    getBaseDirectionalRadius(pos) {
+		return this.base.getBaseDirectionalRadius(pos.angleTo(this.position));
     }
 }
 
