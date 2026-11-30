@@ -93,7 +93,6 @@ const BASES = {
 	pumpkins: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
-		collides: false,
 		baseOffset: new Position(0, 10)
 	},
 	fern: {
