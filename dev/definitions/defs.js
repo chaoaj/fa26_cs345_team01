@@ -190,6 +190,33 @@ const TROOP_OBJECTS = {
 		{ x: 96, y: 160, w: 32, h: 32 }
 	],
 
+	// Axe Soldier sprite & walking frames (IMPERIAL)
+	axeSoldier: { x: 0, y: 192, w: 32, h: 33 },
+	axeSoldierWalk: [
+		{ x: 0, y: 192, w: 32, h: 33 },
+		{ x: 32, y: 192, w: 32, h: 32 },
+		{ x: 64, y: 192, w: 32, h: 33 },
+		{ x: 96, y: 192, w: 32, h: 32 }
+	],
+
+	// Inventor Gunwoman sprite & walking frames (STEAMPUNK)
+	inventor: { x: 0, y: 224, w: 32, h: 32 },
+	inventorWalk: [
+		{ x: 0, y: 224, w: 32, h: 32 },
+		{ x: 32, y: 224, w: 32, h: 32 },
+		{ x: 64, y: 224, w: 32, h: 32 },
+		{ x: 96, y: 224, w: 32, h: 32 }
+	],
+
+	// Dragon sprite & walking frames (SPIRIT BOUND)
+	dragon: { x: 0, y: 272, w: 48, h: 32 },
+	dragonWalk: [
+		{ x: 0, y: 268, w: 48, h: 54 },
+		{ x: 48, y: 268, w: 48, h: 54 },
+		{ x: 96, y: 268, w: 48, h: 54 },
+		{ x: 144, y: 268, w: 48, h: 54 }
+	],
+
 	// troop weapons sprite
 	sword: { x: 128, y: 0, w: 32, h: 32 },
 	bow: { x: 160, y: 0, w: 32, h: 32 },
@@ -197,7 +224,9 @@ const TROOP_OBJECTS = {
 	dagger: { x: 128, y: 64, w: 32, h: 32 },
 	crossbow: { x: 128, y: 96, w: 32, h: 32 },
 	steam_rifle: { x: 128, y: 128, w: 32, h: 32 },
-	steam_wrench: { x: 128, y: 160, w: 32, h: 32 }
+	steam_wrench: { x: 128, y: 160, w: 32, h: 32 },
+	axe: { x: 144, y: 207, w: 17, h: 17 },
+	pistol: { x: 128, y: 240, w: 16, h: 16 }
 };
 
 // defintions for weapon objects
@@ -238,7 +267,7 @@ const WEAPON_DEFS = {
 		})
 	},
 
-	// wand weapon 
+	// wand weapon
 	wand: {
 		name: 'Wand',
 		type: 'projectile',
@@ -331,8 +360,45 @@ const WEAPON_DEFS = {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		})
+	},
+
+	// axe weapon (IMPERIAL)
+	axe: {
+		name: 'Axe',
+		type: 'melee',
+		damage: 5,
+		attackSpeed: 1.2,
+		range: 14,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['axe'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	// pistol weapon (STEAMPUNK)
+	pistol: {
+		name: 'Pistol',
+		type: 'projectile',
+		damage: 5,
+		attackSpeed: 1.2,
+		range: 14,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['pistol'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
 	}
 }
+
 
 // defintions for troop objects
 const TROOP_DEFS = {
@@ -506,6 +572,90 @@ const TROOP_DEFS = {
 		]
 	},
 
+	// AXE SOLDIER TROOP (IMPERIAL) --------------------
+	axeSoldier: {
+		name: 'Axe Soldier',
+		health: 12,
+		armor: 2,
+		speed: 40,
+		moveTo: null,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['axeSoldierWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'axe',
+				offset: new Position(25, -5),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	// INVENTOR TROOP (STEAMPUNK) --------------------
+	inventor: {
+		name: 'Inventor Gunwoman',
+		health: 8,
+		armor: 1,
+		speed: 45,
+		moveTo: null,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['inventorWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'pistol',
+				offset: new Position(30, 14),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	// DRAGON TROOP (SPIRIT BOUND) --------------------
+	dragon: {
+		name: 'Dragon',
+		health: 20,
+		armor: 3,
+		speed: 60,
+		moveTo: null,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['dragonWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			/*{
+				weapon: 'fireball',
+				offset: new Position(30, 14),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}*/
+		]
+	},
+
 	// centeral base
 	base: {
 		name: 'Central Base',
@@ -526,7 +676,7 @@ const TROOP_DEFS = {
 			}
 		}),
 		weapons: []
-	}
+	},
 };
 
 const SQUAD_DEFS = {
@@ -544,7 +694,7 @@ const SQUAD_DEFS = {
 			new Position(0, 0)
 		]
 	},
-	// knight squad 
+	// knight squad
 	basic_squad: {
 		name: 'Knight Squad',
 		faction: 'imperial_faction',
@@ -582,7 +732,7 @@ const SQUAD_DEFS = {
 		]
 	},
 
-	// wizard squad 
+	// wizard squad
 	wizard_squad: {
 		name: 'Wizard Squad',
 		faction: 'spiritBound_faction',
@@ -598,7 +748,7 @@ const SQUAD_DEFS = {
 		]
 	},
 
-	// elf squad 
+	// elf squad
 	elf_squad: {
 		name: 'Elf Squad',
 		faction: 'spiritBound_faction',
@@ -649,4 +799,55 @@ const SQUAD_DEFS = {
 			new Position(30, 45)
 		]
 	},
+
+	// imperial axe soldier squad
+	imperial_axe: {
+		name: 'Axe Soldiers',
+		faction: 'imperial_faction',
+		cost: 1500,
+		pros: ['High damage', 'Good armor'],
+		cons: ['Slow movement'],
+		startingTroops: [
+			{ troop: 'axeSoldier', count: 4 }
+		],
+		formation: [
+			new Position(0, -35),
+			new Position(-35, 0),
+			new Position(35, 0),
+			new Position(0, 35)
+		]
+	},
+	// steampunk inventor squad
+		steampunk_inventor: {
+		name: 'Inventor Gunwomen',
+		faction: 'steamPunk_faction',
+		cost: 1400,
+		pros: ['High damage', 'Good mobility'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'inventor', count: 3 }
+		],
+		formation: [
+			new Position(0, -35),
+			new Position(-35, 0),
+			new Position(35, 0),
+			new Position(0, 35)
+		]
+	},
+
+	// spirit bound dragon squad
+	dragon_squad: {
+		name: 'Dragon Squad',
+		faction: 'spiritBound_faction',
+		cost: 2000,
+		pros: ['High damage', 'Good armor', 'Fast movement'],
+		cons: ['Expensive', 'Requires special training'],
+		startingTroops: [
+			{ troop: 'dragon', count: 1 }
+		],
+		formation: [
+			new Position(0, -35),
+		]
+	}
+
 };
