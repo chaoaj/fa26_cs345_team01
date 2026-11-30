@@ -86,6 +86,8 @@ class Troop {
 			target: null
 		}));
 		this.moveTo = base.moveTo;
+		this.moveBack = null;
+		this.moveBackTime = 0;
 		this.velocity = new Position(0, 0);
 		this.id = `${base.id}_${team ? (pi++) : (ei++)}`;
 
@@ -115,10 +117,20 @@ class Troop {
 	updateMovement(dt) {
 		if (this.base.static)
 			return;
+		this.moveBackTime -= dt;
 		if (this.moveTo === null) {
-			this.animTimer = 0;
-			this.animFrame = 0;
-			return;
+			if (this.moveBack && this.moveBackTime <= 0) {
+				this.moveTo = this.moveBack;
+				this.moveBack = null;
+				this.moveBackTime = 0;
+			} else {
+				this.animTimer = 0;
+				this.animFrame = 0;
+				return;
+			}
+		} else {
+			this.moveBack = null;
+			this.moveBackTime = 0;
 		}
 
 		const dx = this.moveTo.x - this.position.x;
@@ -158,10 +170,15 @@ class Troop {
 	}
 
 	finishMovement() {
-		if (this.moveTo === null && this.velocity.distance > 0) {
-			this.moveTo = this.position;
+		if (this.moveTo === null && this.velocity.distance > 0 && !this.moveBack) {
+			this.moveBack = new Position(
+				this.position.x,
+				this.position.y,
+				this.position.angle
+			);
+			this.moveBackTime = 0.5;
 		}
-		this.position.addTo(this.velocity);
+		this.position = this.position.add(this.velocity);
 		this.position.angle = this.velocity.angle;
 		this.velocity.x = 0;
 		this.velocity.y = 0;
@@ -185,14 +202,6 @@ class Troop {
 			wep.mount.weapon.visual.draw([255, 0, 0]);
 			pop();
 		}
-        if (debugMode) {
-		    translate(bOffset.x, bOffset.y);
-            strokeWeight(2);
-            stroke([255, 0, 0]);
-            noFill();
-            rectMode(CENTER);
-            rect(0, 0, this.base.baseSize.baseW, this.base.baseSize.baseH);
-        }
 		pop();
 	}
 

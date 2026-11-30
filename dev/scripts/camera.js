@@ -126,8 +126,8 @@ class Camera {
 
         this.y = constrain(
             this.y,
-            halfHeight,
-            MAP_H - halfHeight
+            halfHeight - (halfHeight / 12),
+            MAP_H - halfHeight + (halfHeight / 12)
         );
     }
 

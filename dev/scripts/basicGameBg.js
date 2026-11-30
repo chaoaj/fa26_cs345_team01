@@ -27,36 +27,36 @@ const MAP_OBJECTS = {
 };
 
 const generalTypes = [
-    { type: 'treeGreen', prevalence: 40 },
-    { type: 'treePine', prevalence: 40 },
-    { type: 'logHorizontal', prevalence: 10 },
-    { type: 'bush', prevalence: 24 },
-    { type: 'deadTree', prevalence: 12 },
-    { type: 'mushroomCluster', prevalence: 5 },
-    { type: 'tallRock', prevalence: 7 },
-    { type: 'stump', prevalence: 10 },
-    { type: 'simpleRock', prevalence: 10 },
-    { type: 'rockPair', prevalence: 8 },
-    { type: 'singleMushroom', prevalence: 4 },
-    { type: 'rockCluster', prevalence: 6 },
-    { type: 'willowTree', prevalence: 16 },
-    { type: 'fence', prevalence: 6 },
-    { type: 'pumpkins', prevalence: 2 },
-    { type: 'fern', prevalence: 16 },
-    { type: 'flatRock', prevalence: 7 },
+	{ type: 'treeGreen', prevalence: 40 },
+	{ type: 'treePine', prevalence: 40 },
+	{ type: 'logHorizontal', prevalence: 10 },
+	{ type: 'bush', prevalence: 24 },
+	{ type: 'deadTree', prevalence: 12 },
+	{ type: 'mushroomCluster', prevalence: 5 },
+	{ type: 'tallRock', prevalence: 7 },
+	{ type: 'stump', prevalence: 10 },
+	{ type: 'simpleRock', prevalence: 10 },
+	{ type: 'rockPair', prevalence: 8 },
+	{ type: 'singleMushroom', prevalence: 4 },
+	{ type: 'rockCluster', prevalence: 6 },
+	{ type: 'willowTree', prevalence: 16 },
+	{ type: 'fence', prevalence: 6 },
+	{ type: 'pumpkins', prevalence: 2 },
+	{ type: 'fern', prevalence: 16 },
+	{ type: 'flatRock', prevalence: 7 },
 ];
 
 function randomMapObject() {
-    const total = generalTypes.reduce((sum, v) => sum + v.prevalence, 0);
-    let roll = random(total);
+	const total = generalTypes.reduce((sum, v) => sum + v.prevalence, 0);
+	let roll = random(total);
 
-    for (const v of generalTypes) {
-        roll -= v.prevalence;
-        if (roll < 0)
-            return v;
-    }
+	for (const v of generalTypes) {
+		roll -= v.prevalence;
+		if (roll < 0)
+			return v;
+	}
 
-    return generalTypes[generalTypes.length - 1];
+	return generalTypes[generalTypes.length - 1];
 }
 
 class GameScreen {
@@ -122,7 +122,8 @@ class GameScreen {
 
 		let spawnedScarecrow = false;
 		const powered = Math.round(Math.pow(MAP_W / RES_X, 1.8));
-		for (let i = 0; i < 50 * powered; i++) {
+
+		for (let i = 0; i < 300 * powered; i++) {
 			// Pick type first so we know its size properties for proper placement boundaries
 			let type;
 			if (!spawnedScarecrow && random() < 0.15) {
@@ -132,10 +133,15 @@ class GameScreen {
 				type = randomMapObject().type;
 			}
 
-			let isWide = (type === 'logHorizontal' || type === 'fence' || type === 'rockCluster' || type === 'willowTree');
+			let isWide = (
+				type === 'logHorizontal' || type === 'fence' ||
+				type === 'rockCluster' || type === 'willowTree'
+			);
+
 			let isTall = (
 				type === 'treeGreen' || type === 'treePine' ||
-				type === 'deadTree' || type === 'willowTree' || type === 'scarecrow'
+				type === 'deadTree' || type === 'willowTree' ||
+				type === 'scarecrow'
 			);
 
 			let minY = isTall ? 150 : 100;
@@ -163,27 +169,45 @@ class GameScreen {
 			} else if (!chooseLeft && rightSpace > 40) {
 				x = random(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			} else {
-				x = leftSpace > rightSpace ? random(edgePadding, currentRiverX - riverBuffer) : random(currentRiverX + riverBuffer, MAP_W - edgePadding);
+				x = leftSpace > rightSpace
+					? random(edgePadding, currentRiverX - riverBuffer)
+					: random(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			}
 
+			// Tower exclusion zone
 			let towerLeft = this.towerX - 75;
 			let towerRight = this.towerX + 75;
 			let towerTop = this.towerY - 115;
 			let towerBottom = this.towerY + 160;
 
-			let nearTower = (x >= towerLeft && x <= towerRight && y >= towerTop && y <= towerBottom);
-			let tooClose = false;
+			let nearTower = (
+				x >= towerLeft && x <= towerRight &&
+				y >= towerTop && y <= towerBottom
+			);
 
+			// Minimum spacing distance
+			let tooClose = false;
 			for (let existing of this.mapObjects) {
-				if (dist(x, y, existing.position.x, existing.position.y) < 65) { // Minimum spacing distance
+				if (dist(x, y, existing.position.x, existing.position.y) < 65) {
 					tooClose = true;
 					break;
 				}
 			}
-			if (!nearTower && !tooClose) {
+
+			// Edge density gradient
+			let edgeDist = Math.min(
+				x, MAP_W - x,
+				y, MAP_H - y
+			);
+
+			let edgeFactor = Math.max(0, 1 - edgeDist / (MAP_W * 0.3));
+
+			let spawnChance = 0.05 + 0.95 * Math.pow(edgeFactor, 4);
+
+			if (!nearTower && !tooClose && random() < spawnChance) {
 				const mO = new MapObject(`${type}_${i}`, new Position(x, y), {
 					type,
-					visual: new Visual(function(cols) {
+					visual: new Visual(function (cols) {
 						let cut = MAP_OBJECTS[type];
 						let scaleFactor = 2;
 						let destW = cut.w * scaleFactor;
@@ -191,13 +215,14 @@ class GameScreen {
 						image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 					}),
 					base: BASES[type] ?? BASES.DEFAULT
-				})
+				});
+
 				this.registerMapObj(mO);
 			}
 		}
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
 		// GRASS TUFT PLACEMENT
-		for (let i = 0; i < 100 * powered; i++) {
+		for (let i = 0; i < 200 * powered; i++) {
 			let y = random(80, MAP_H - 40);
 			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
@@ -232,10 +257,11 @@ class GameScreen {
 
 			if (!nearTower) {
 				let type = random(['grassTuft1', 'grassTuft2']);
+				const base = BASES[type] ?? BASES.DEFAULT;
 				this.registerGrass({
 					position: new Position(x, y),
-					baseSize: BASES[type] ?? BASES.DEFAULT,
-					draw: function(cols) {
+					baseSize: base,
+					draw: function (cols) {
 						let cut = MAP_OBJECTS[type];
 						let scaleFactor = 1.2; // Smaller size for grass!
 						push();
@@ -243,7 +269,7 @@ class GameScreen {
 						let destW = cut.w * scaleFactor;
 						let destH = cut.h * scaleFactor;
 						if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
-							image(mapSprites, x, y, destW, destH, cut.x, cut.y, cut.w, cut.h);
+							image(mapSprites, x - base.baseOffset.x, y - base.baseOffset.y, destW, destH, cut.x, cut.y, cut.w, cut.h);
 						}
 						pop()
 					},
@@ -411,8 +437,44 @@ class GameScreen {
 			}
 		}
 		for (const drawable of this.drawables) {
-			if (camera.isInBounds(drawable.position, drawable.baseSize) && (!drawable.hideSmall || camera.zoom >= 1.5 / mScale))
-				drawable.draw();
+			if (!camera.isInBounds(drawable.position, drawable.baseSize))
+				continue;
+			if (drawable.hideSmall) {
+				let zoomProgress = constrain(
+					(camera.zoom - 1 / mScale) / (1 / mScale),
+					0, 1
+				);
+
+				if (zoomProgress <= 0)
+					continue;
+
+				const pos = camera.worldToScreen(drawable.position.x, drawable.position.y);
+
+				const revealX = zoomProgress * RES_X / 2;
+				const revealY = zoomProgress * RES_Y / 2;
+
+				const halfW = drawable.baseSize.baseW * camera.zoom / 2;
+				const halfH = drawable.baseSize.baseH * camera.zoom / 2;
+
+				const dx = (pos.x - mouseX) / (revealX + halfW);
+				const dy = (pos.y - mouseY) / (revealY + halfH);
+
+				if (camera.zoom < 1 && dx * dx + dy * dy > 1)
+					continue;
+			}
+			drawable.draw();
+			if (debugMode) {
+				noFill();
+				strokeWeight(2);
+				stroke(255, 255, 255, 75);
+				rectMode(CENTER);
+				rect(drawable.position.x - drawable.baseSize.baseOffset.x, drawable.position.y - drawable.baseSize.baseOffset.y, drawable.baseSize.imageW, drawable.baseSize.imageH);
+				if (drawable.baseSize.collides)
+					stroke(255, 0, 0);
+				else
+					stroke(0, 255, 0);
+				rect(drawable.position.x, drawable.position.y, drawable.baseSize.baseW, drawable.baseSize.baseH);
+			}
 		}
 
 		// draw central base health 
@@ -594,19 +656,18 @@ class GameScreen {
 	}
 
 	moveSquadTo(squad, targetPos) {
-		const troops = squad.troops ?? [];
-		const formation = squad.base?.formation ?? [];
-		troops.forEach((troop, i) => {
-			const offset = formation[i] ?? { x: 0, y: 0 };
-			troop.orderMove(new Position(
-				targetPos.x + offset.x,
-				targetPos.y + offset.y,
-				targetPos.angle ?? 0
-			));
-		});
+		squad.move(targetPos.x, targetPos.y);
 	}
 	spawnTroop(position) {
 		const squadBase = this.ui.selectedSquadBase;
+		if (this.ui.currency < squadBase.cost) {
+			console.log('Cannot afford squad');
+			return false;
+		}
+		console.log(this.ui.currency);
+		console.log(squadBase.cost);
+		this.ui.currency -= squadBase.cost;
+		console.log(this.ui.currency);
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
 		this.ui.selectedSquadBase = null;
 		// const troop = new Troop(position, this.playerTeam, base);

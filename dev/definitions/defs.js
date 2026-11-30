@@ -7,10 +7,10 @@ const BASES = {
 		// baseOffset: new Position(0, (64 - 10) / 2)
 	},
 	TOWER: {
-		baseW: 84,
-		baseH: 64,
-		imageW: 128,
-		imageH: 216
+		baseW: 126,
+		baseH: 96,
+		imageW: 192,
+		imageH: 324
 	},
 	treeGreen: {
 		baseW: 44, baseH: 32,
@@ -93,7 +93,6 @@ const BASES = {
 	pumpkins: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
-		collides: false,
 		baseOffset: new Position(0, 10)
 	},
 	fern: {
@@ -108,13 +107,15 @@ const BASES = {
 		baseOffset: new Position(2, 4)
 	},
 	grassTuft1: {
-		baseW: 20, baseH: 10,
-		imageW: 64, imageH: 64,
+		imageW: 38.4, imageH: 38.4,
+		baseW: 20, baseH: 16,
+		baseOffset: new Position(-2, 8),
 		collides: false
 	},
 	grassTuft2: {
-		baseW: 20, baseH: 10,
-		imageW: 64, imageH: 64,
+		imageW: 38.4, imageH: 38.4,
+		baseW: 20, baseH: 16,
+		baseOffset: new Position(0, 8),
 		collides: false
 	},
 	tower: {
@@ -668,7 +669,7 @@ const TROOP_DEFS = {
 		static: true,
 		visual: new Visual(function (cols) {
 			let cut = MAP_OBJECTS['tower'];
-			let scaleFactor = 2;
+			let scaleFactor = 3;
 			let destW = cut.w * scaleFactor;
 			let destH = cut.h * scaleFactor;
 			if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
@@ -725,10 +726,10 @@ const SQUAD_DEFS = {
 			{ troop: 'crossbowman', count: 4 }
 		],
 		formation: [
-			new Position(25, -22.5),
-			new Position(25, 22.5),
-			new Position(-20, -22.5),
-			new Position(-20, 22.5)
+			new Position(22.5, -22.5),
+			new Position(22.5, 22.5),
+			new Position(-22.5, -22.5),
+			new Position(-22.5, 22.5)
 		]
 	},
 
@@ -743,8 +744,8 @@ const SQUAD_DEFS = {
 			{ troop: 'wizard', count: 2 }
 		],
 		formation: [
-			new Position(35, -22),
-			new Position(35, 22)
+			new Position(0, -22.5),
+			new Position(0, 22.5)
 		]
 	},
 
@@ -759,9 +760,9 @@ const SQUAD_DEFS = {
 			{ troop: 'elf', count: 3 }
 		],
 		formation: [
-			new Position(25, -20),
-			new Position(25, 20),
-			new Position(65, 0),
+			new Position(-20, -20),
+			new Position(-20, 20),
+			new Position(20, 0),
 		]
 	},
 
@@ -776,9 +777,9 @@ const SQUAD_DEFS = {
 			{ troop: 'brawler', count: 3 }
 		],
 		formation: [
-			new Position(40, 0),
-			new Position(0, -35),
-			new Position(0, 35)
+			new Position(20, 0),
+			new Position(-20, -22.5),
+			new Position(-20, 22.5)
 		]
 	},
 
@@ -793,10 +794,10 @@ const SQUAD_DEFS = {
 			{ troop: 'rifleman', count: 4 }
 		],
 		formation: [
-			new Position(30, -45),
-			new Position(30, -15),
-			new Position(30, 15),
-			new Position(30, 45)
+			new Position(20, 22.5),
+			new Position(20, -22.5),
+			new Position(-20, -22.5),
+			new Position(-20, 22.5)
 		]
 	},
 
