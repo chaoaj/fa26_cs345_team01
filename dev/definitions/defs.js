@@ -107,13 +107,13 @@ const BASES = {
 		baseOffset: new Position(2, 4)
 	},
 	grassTuft1: {
-		baseW: 20, baseH: 10,
-		imageW: 64, imageH: 64,
+		baseW: 20, baseH: 20,
+		imageW: 20, imageH: 20,
 		collides: false
 	},
 	grassTuft2: {
-		baseW: 20, baseH: 10,
-		imageW: 64, imageH: 64,
+		baseW: 20, baseH: 20,
+		imageW: 20, imageH: 20,
 		collides: false
 	},
 	tower: {

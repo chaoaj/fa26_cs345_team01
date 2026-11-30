@@ -202,14 +202,6 @@ class Troop {
 			wep.mount.weapon.visual.draw([255, 0, 0]);
 			pop();
 		}
-        if (debugMode) {
-		    translate(bOffset.x, bOffset.y);
-            strokeWeight(2);
-            stroke([255, 0, 0]);
-            noFill();
-            rectMode(CENTER);
-            rect(0, 0, this.base.baseSize.baseW, this.base.baseSize.baseH);
-        }
 		pop();
 	}
 

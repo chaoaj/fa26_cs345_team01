@@ -449,16 +449,31 @@ class GameScreen {
 
 				const pos = camera.worldToScreen(drawable.position.x, drawable.position.y);
 
-				let revealX = zoomProgress * RES_X / 2;
-				let revealY = zoomProgress * RES_Y / 2;
+				const revealX = zoomProgress * RES_X / 2;
+				const revealY = zoomProgress * RES_Y / 2;
 
-				let dx = (pos.x - RES_X / 2) / revealX;
-				let dy = (pos.y - RES_Y / 2) / revealY;
+				const halfW = drawable.baseSize.baseW * camera.zoom / 2;
+				const halfH = drawable.baseSize.baseH * camera.zoom / 2;
 
-				if (dx * dx + dy * dy > 1)
+				const dx = (pos.x - mouseX) / (revealX + halfW);
+				const dy = (pos.y - mouseY) / (revealY + halfH);
+
+				if (camera.zoom < 1 && dx * dx + dy * dy > 1)
 					continue;
 			}
 			drawable.draw();
+			if (debugMode) {
+				noFill();
+				strokeWeight(2);
+				stroke(255, 255, 255, 75);
+				rectMode(CENTER);
+				rect(drawable.position.x - drawable.baseSize.baseOffset.x, drawable.position.y - drawable.baseSize.baseOffset.y, drawable.baseSize.imageW, drawable.baseSize.imageH);
+				if (drawable.baseSize.collides)
+					stroke(255, 0, 0);
+				else
+					stroke(0, 255, 0);
+				rect(drawable.position.x, drawable.position.y, drawable.baseSize.baseW, drawable.baseSize.baseH);
+			}
 		}
 
 		// draw central base health 
