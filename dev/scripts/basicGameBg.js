@@ -197,7 +197,7 @@ class GameScreen {
 		}
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
 		// GRASS TUFT PLACEMENT
-		for (let i = 0; i < 100 * powered; i++) {
+		for (let i = 0; i < 200 * powered; i++) {
 			let y = random(80, MAP_H - 40);
 			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
