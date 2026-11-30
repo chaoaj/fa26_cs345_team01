@@ -436,8 +436,29 @@ class GameScreen {
 			}
 		}
 		for (const drawable of this.drawables) {
-			if (camera.isInBounds(drawable.position, drawable.baseSize) && (!drawable.hideSmall || camera.zoom >= 1.5 / mScale))
-				drawable.draw();
+			if (!camera.isInBounds(drawable.position, drawable.baseSize))
+				continue;
+			if (drawable.hideSmall) {
+				let zoomProgress = constrain(
+					(camera.zoom - 1 / mScale) / (1 / mScale),
+					0, 1
+				);
+
+				if (zoomProgress <= 0)
+					continue;
+
+				const pos = camera.worldToScreen(drawable.position.x, drawable.position.y);
+
+				let revealX = zoomProgress * RES_X / 2;
+				let revealY = zoomProgress * RES_Y / 2;
+
+				let dx = (pos.x - RES_X / 2) / revealX;
+				let dy = (pos.y - RES_Y / 2) / revealY;
+
+				if (dx * dx + dy * dy > 1)
+					continue;
+			}
+			drawable.draw();
 		}
 
 		// draw central base health 
@@ -623,6 +644,14 @@ class GameScreen {
 	}
 	spawnTroop(position) {
 		const squadBase = this.ui.selectedSquadBase;
+		if (this.ui.currency < squadBase.cost) {
+			console.log('Cannot afford squad');
+			return false;
+		}
+		console.log(this.ui.currency);
+		console.log(squadBase.cost);
+		this.ui.currency -= squadBase.cost;
+		console.log(this.ui.currency);
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
 		this.ui.selectedSquadBase = null;
 		// const troop = new Troop(position, this.playerTeam, base);
