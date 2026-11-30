@@ -78,7 +78,9 @@ function draw() {
     camera.begin();
     mode.tick(dt);
     camera.end();
+    push();
     mode.drawAfter();
+    pop();
 }
 
 // Run mode functions

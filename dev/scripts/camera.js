@@ -2,8 +2,9 @@
 const CAMERA_SPEED = 500;
 let RES_X = 1280;
 let RES_Y = 720;
-let MAP_W = RES_X;
-let MAP_H = RES_Y;
+const mScale = 3;
+let MAP_W = RES_X * mScale;
+let MAP_H = RES_Y * mScale;
 
 // Can't zoom out beyond bounds of map
 let minZoom = Math.max(
@@ -88,6 +89,9 @@ class Camera {
             left:   imageW / 2 + x,
             right:  imageW / 2 - x
         };
+        if (Math.min(imageH, imageW) * this.zoom < 5) {
+            return false;
+        }
         return (
             pos.x >= this.x - halfWidth - bounds.right &&
             pos.x <= this.x + halfWidth + bounds.left &&

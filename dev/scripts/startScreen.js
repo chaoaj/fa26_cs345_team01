@@ -48,6 +48,16 @@ class StartScreen {
     }
 
     tick(dt) {
+    }
+
+    isHovered(x, y, w, h) {
+        return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+    }
+
+
+
+
+    drawAfter() {
         // Draw the title image if it exists
         if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
             image(backgroundImage, 0, 0, RES_X, RES_Y);
@@ -144,6 +154,7 @@ class StartScreen {
                 b.x, b.y, b.w, b.h);
         }
         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+            push();
             let b = hoverDebugStart ? BUTTON_OBJECTS.blueHover : BUTTON_OBJECTS.blueButton;
             image(buttonSprites,
                 (RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH,
@@ -156,6 +167,7 @@ class StartScreen {
             textSize(12);
             fill(255);
             text("DEBUG MODE", RES_X / 2, this.optBtnY + this.optBtnH / 2);
+            pop();
         }
         // Hover Options
         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
@@ -188,16 +200,6 @@ class StartScreen {
         }
         textSize(12);
         text("QUIT", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
-    }
-
-    isHovered(x, y, w, h) {
-        return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-    }
-
-
-
-
-    drawAfter() {
         // Optional: Add any additional drawing after the main tick
     }
 

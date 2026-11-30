@@ -17,6 +17,9 @@ class GameOverScreen {
     }
 
     tick(dt) {
+    }
+
+    drawAfter() {
         textAlign(CENTER, CENTER);
         noStroke();
         fill(255, 90, 90);
@@ -41,9 +44,6 @@ class GameOverScreen {
         fill(255);
         textSize(20);
         text("Restart", RES_X / 2, this.btnY + this.btnHeight / 2);
-    }
-
-    drawAfter() {
         // Optional: Add any additional drawing after the main tick
     }
 

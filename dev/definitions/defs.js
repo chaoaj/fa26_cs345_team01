@@ -47,7 +47,7 @@ const BASES = {
 	tallRock: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(0, 8)
+		baseOffset: new Position(0, 6)
 	},
 	stump: {
 		baseW: 48, baseH: 32,
@@ -103,9 +103,9 @@ const BASES = {
 		baseOffset: new Position(2, 18)
 	},
 	flatRock: {
-		baseW: 64, baseH: 24,
+		baseW: 56, baseH: 24,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(0, 6)
+		baseOffset: new Position(2, 4)
 	},
 	grassTuft1: {
 		baseW: 20, baseH: 10,

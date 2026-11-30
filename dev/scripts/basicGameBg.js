@@ -26,6 +26,39 @@ const MAP_OBJECTS = {
 	tower: { x: 0, y: 128, w: 64, h: 108 }
 };
 
+const generalTypes = [
+    { type: 'treeGreen', prevalence: 20 },
+    { type: 'treePine', prevalence: 20 },
+    { type: 'logHorizontal', prevalence: 5 },
+    { type: 'bush', prevalence: 12 },
+    { type: 'deadTree', prevalence: 6 },
+    { type: 'mushroomCluster', prevalence: 5 },
+    { type: 'tallRock', prevalence: 7 },
+    { type: 'stump', prevalence: 5 },
+    { type: 'simpleRock', prevalence: 10 },
+    { type: 'rockPair', prevalence: 8 },
+    { type: 'singleMushroom', prevalence: 3 },
+    { type: 'rockCluster', prevalence: 6 },
+    { type: 'willowTree', prevalence: 8 },
+    { type: 'fence', prevalence: 3 },
+    { type: 'pumpkins', prevalence: 2 },
+    { type: 'fern', prevalence: 8 },
+    { type: 'flatRock', prevalence: 7 },
+];
+
+function randomMapObject() {
+    const total = generalTypes.reduce((sum, v) => sum + v.prevalence, 0);
+    let roll = random(total);
+
+    for (const v of generalTypes) {
+        roll -= v.prevalence;
+        if (roll < 0)
+            return v;
+    }
+
+    return generalTypes[generalTypes.length - 1];
+}
+
 class GameScreen {
 	constructor() {
 		this.btnWidth = 100;
@@ -52,8 +85,8 @@ class GameScreen {
 		this.ui.wave = 1;
 		this.ui.waveTime = 90;
 
-		this.towerX = RES_X / 2;
-		this.towerY = RES_Y / 2;
+		this.towerX = MAP_W / 2;
+		this.towerY = MAP_H / 2;
 		const squadBase = squadBases.base;
 		this.tower = new Squad(this.towerX, this.towerY, 0, squadBase, true, this);
 
@@ -67,10 +100,10 @@ class GameScreen {
 		// Randomly choose whether river is on left or right side
 		this.riverOnLeft = random() < 0.5;
 
-		let baseRiverX = this.riverOnLeft ? RES_X * 0.2 : RES_X * 0.8;
+		let baseRiverX = this.riverOnLeft ? MAP_W * 0.2 : MAP_W * 0.8;
 		let riverSeed = random(1000);
 
-		for (let y = -20; y <= RES_Y + 20; y += 8) {
+		for (let y = -20; y <= MAP_H + 20; y += 8) {
 			let offset = map(noise(riverSeed + y * 0.02), 0, 1, -50, 50);
 			let x = baseRiverX + offset;
 
@@ -78,7 +111,7 @@ class GameScreen {
 			if (this.riverOnLeft) {
 				x = constrain(x, 35, this.towerX - 120);
 			} else {
-				x = constrain(x, this.towerX + 120, RES_X - 35);
+				x = constrain(x, this.towerX + 120, MAP_W - 35);
 			}
 
 			this.river.push({ x, y });
@@ -86,23 +119,17 @@ class GameScreen {
 
 		this.mapObjects = [];
 		this.grassObjects = [];
-		// Object types to randomly scatter across the map
-		let generalTypes = [
-			'treeGreen', 'treePine', 'logHorizontal', 'bush', 'deadTree', 'mushroomCluster', 'tallRock',
-			'stump', 'simpleRock', 'rockPair', 'singleMushroom', 'rockCluster',
-			'willowTree', 'fence', 'pumpkins', 'fern', 'flatRock',
-		];
 
 		let spawnedScarecrow = false;
-
-		for (let i = 0; i < 50; i++) {
+		const powered = Math.round(Math.pow(MAP_W / RES_X, 1.8));
+		for (let i = 0; i < 50 * powered; i++) {
 			// Pick type first so we know its size properties for proper placement boundaries
 			let type;
 			if (!spawnedScarecrow && random() < 0.15) {
 				type = 'scarecrow';
 				spawnedScarecrow = true;
 			} else {
-				type = random(generalTypes);
+				type = randomMapObject().type;
 			}
 
 			let isWide = (type === 'logHorizontal' || type === 'fence' || type === 'rockCluster' || type === 'willowTree');
@@ -112,9 +139,9 @@ class GameScreen {
 			);
 
 			let minY = isTall ? 150 : 100;
-			let y = random(minY, RES_Y - 60);
+			let y = random(minY, MAP_H - 60);
 
-			let currentRiverX = RES_X * 0.5;
+			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
 				if (abs(point.y - y) < 8) {
 					currentRiverX = point.x;
@@ -126,7 +153,7 @@ class GameScreen {
 			let riverBuffer = isWide ? 90 : 60;
 
 			let leftSpace = (currentRiverX - riverBuffer) - edgePadding;
-			let rightSpace = (RES_X - edgePadding) - (currentRiverX + riverBuffer);
+			let rightSpace = (MAP_W - edgePadding) - (currentRiverX + riverBuffer);
 
 			let x;
 			let chooseLeft = random(leftSpace + rightSpace) < leftSpace;
@@ -134,9 +161,9 @@ class GameScreen {
 			if (chooseLeft && leftSpace > 40) {
 				x = random(edgePadding, currentRiverX - riverBuffer);
 			} else if (!chooseLeft && rightSpace > 40) {
-				x = random(currentRiverX + riverBuffer, RES_X - edgePadding);
+				x = random(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			} else {
-				x = leftSpace > rightSpace ? random(edgePadding, currentRiverX - riverBuffer) : random(currentRiverX + riverBuffer, RES_X - edgePadding);
+				x = leftSpace > rightSpace ? random(edgePadding, currentRiverX - riverBuffer) : random(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			}
 
 			let towerLeft = this.towerX - 75;
@@ -170,9 +197,9 @@ class GameScreen {
 		}
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
 		// GRASS TUFT PLACEMENT
-		for (let i = 0; i < 100; i++) {
-			let y = random(80, RES_Y - 40);
-			let currentRiverX = RES_X * 0.5;
+		for (let i = 0; i < 100 * powered; i++) {
+			let y = random(80, MAP_H - 40);
+			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
 				if (abs(point.y - y) < 8) {
 					currentRiverX = point.x;
@@ -183,7 +210,7 @@ class GameScreen {
 			let edgePadding = 50;
 			let riverBuffer = 45;
 			let leftSpace = (currentRiverX - riverBuffer) - edgePadding;
-			let rightSpace = (RES_X - edgePadding) - (currentRiverX + riverBuffer);
+			let rightSpace = (MAP_W - edgePadding) - (currentRiverX + riverBuffer);
 
 			let x;
 			let chooseLeft = random(leftSpace + rightSpace) < leftSpace;
@@ -191,9 +218,9 @@ class GameScreen {
 			if (chooseLeft && leftSpace > 20) {
 				x = random(edgePadding, currentRiverX - riverBuffer);
 			} else if (!chooseLeft && rightSpace > 20) {
-				x = random(currentRiverX + riverBuffer, RES_X - edgePadding);
+				x = random(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			} else {
-				x = leftSpace > rightSpace ? random(edgePadding, currentRiverX - riverBuffer) : random(currentRiverX + riverBuffer, RES_X - edgePadding);
+				x = leftSpace > rightSpace ? random(edgePadding, currentRiverX - riverBuffer) : random(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			}
 
 			let towerLeft = this.towerX - 75;
@@ -220,6 +247,7 @@ class GameScreen {
 						}
 						pop()
 					},
+					hideSmall: true,
 					type
 				});
 			}
@@ -383,7 +411,7 @@ class GameScreen {
 			}
 		}
 		for (const drawable of this.drawables) {
-			if (camera.isInBounds(drawable.position, drawable.baseSize))
+			if (camera.isInBounds(drawable.position, drawable.baseSize) && (!drawable.hideSmall || camera.zoom >= 1.5 / mScale))
 				drawable.draw();
 		}
 

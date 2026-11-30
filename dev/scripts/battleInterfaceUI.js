@@ -175,10 +175,8 @@ class BattleInterfaceUI {
         if (troop && typeof troop.drawBase === 'function') {
             troop.drawBase(cx, cy, this.team.colors);
         } else if (troop && troop.visual) {
-            push();
             translate(cx, cy);
             troop.draw(this.iconScale);
-            pop();
         } else {
             noStroke();
             fill(255);

@@ -80,6 +80,9 @@ class FactionSelectScreen {
     }
 
     tick(dt) {
+    }
+
+    drawAfter() {
         let anyHovered = false;
 
         textAlign(CENTER, CENTER);
@@ -185,9 +188,6 @@ class FactionSelectScreen {
 
         // Set cursor once so multiple buttons don't override each other
         cursor(anyHovered ? HAND : ARROW);
-    }
-
-    drawAfter() {
         // Optional: Add any additional drawing after the main tick
     }
 
