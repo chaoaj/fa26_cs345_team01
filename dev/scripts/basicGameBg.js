@@ -27,22 +27,22 @@ const MAP_OBJECTS = {
 };
 
 const generalTypes = [
-    { type: 'treeGreen', prevalence: 20 },
-    { type: 'treePine', prevalence: 20 },
-    { type: 'logHorizontal', prevalence: 5 },
-    { type: 'bush', prevalence: 12 },
-    { type: 'deadTree', prevalence: 6 },
+    { type: 'treeGreen', prevalence: 40 },
+    { type: 'treePine', prevalence: 40 },
+    { type: 'logHorizontal', prevalence: 10 },
+    { type: 'bush', prevalence: 24 },
+    { type: 'deadTree', prevalence: 12 },
     { type: 'mushroomCluster', prevalence: 5 },
     { type: 'tallRock', prevalence: 7 },
-    { type: 'stump', prevalence: 5 },
+    { type: 'stump', prevalence: 10 },
     { type: 'simpleRock', prevalence: 10 },
     { type: 'rockPair', prevalence: 8 },
-    { type: 'singleMushroom', prevalence: 3 },
+    { type: 'singleMushroom', prevalence: 4 },
     { type: 'rockCluster', prevalence: 6 },
-    { type: 'willowTree', prevalence: 8 },
-    { type: 'fence', prevalence: 3 },
+    { type: 'willowTree', prevalence: 16 },
+    { type: 'fence', prevalence: 6 },
     { type: 'pumpkins', prevalence: 2 },
-    { type: 'fern', prevalence: 8 },
+    { type: 'fern', prevalence: 16 },
     { type: 'flatRock', prevalence: 7 },
 ];
 
