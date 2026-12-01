@@ -67,7 +67,7 @@ function getTroopContact(a, b) {
     const radiusA = a.base.getBaseDirectionalRadius(angleA);
 
     const compB = b.base ?? b;
-    const radiusB = compB.getBaseDirectionalRadius(angleB) * (!(b instanceof MapObject) && a.squad === b.squad ? 0.75 : 1);
+    const radiusB = compB.getBaseDirectionalRadius(angleB) * (!(b instanceof MapObject) && a.squad === b.squad ? 0.6 : 1);
 
     const separation = distance - radiusA - radiusB;
 

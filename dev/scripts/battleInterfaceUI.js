@@ -293,10 +293,6 @@ class BattleInterfaceUI {
         // const cards = this.getCards();
         for (let i = 0; i < this.cards.length; i++) {
             if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
-                if (this.cards[i].cost > this.currency) {
-                    this.selectedSquadBase = null;
-                    return true;
-                }
                 // Click the selected card again to deselect it
                 this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
 

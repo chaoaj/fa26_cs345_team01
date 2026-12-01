@@ -43,20 +43,20 @@ class FactionSelectScreen {
         // Something similar to this was what I was aiming for
         this.factions = [
             new Faction("imperial", "Imperial", "A ruthless war machine that wins through brute strength.",
-                [155, 45, 45], [235, 175, 165], ["basic_squad", "imperial_squad"]),
+                [178, 34, 34], [24, 24, 28], ["basic_squad", "imperial_squad"]),
             new Faction("spiritbound", "Spiritbound", "Swift warriors who fight in harmony with nature and spirit.",
-                [45, 125, 85], [235, 155, 180], ["wizard_squad", "elf_squad"]),
+                [94, 201, 140], [244, 143, 177], ["wizard_squad", "elf_squad"]),
             new Faction("steampunk", "Steampunk", "Inventors who outgun their enemies with brass and steam.",
-                [45, 95, 155], [215, 180, 95], ["steamPunk_melee", "steamPunk_ranged"])
+                [46, 110, 184], [212, 175, 55], ["steamPunk_melee", "steamPunk_ranged"])
         ];
 
         this.cardWidth = 700;
         this.cardHeight = 130;
-        this.cardGap = 30;
+        this.cardGap = 20;
         this.cardX = RES_X / 2 - this.cardWidth / 2;
 
         // Stack the cards vertically, one below the other
-        let startY = 120;
+        let startY = 140;
         for (let i = 0; i < this.factions.length; i++) {
             this.factions[i].y = startY + i * (this.cardHeight + this.cardGap);
         }
@@ -94,49 +94,23 @@ class FactionSelectScreen {
         textSize(40);
         text("Select Your Faction", RES_X / 2, 70);
 
-        const x = RES_X / 2;
         // Faction cards
         for (let faction of this.factions) {
-            let isHovered = this.isOver(this.cardX - 5, faction.y - 5, this.cardWidth + 10, this.cardHeight + 10);
+            let isHovered = this.isOver(this.cardX, faction.y, this.cardWidth, this.cardHeight);
             let isSelected = this.selected === faction;
             if (isHovered) {
                 anyHovered = true;
             }
 
-            if (isSelected) {
-                fill(75, 80, 110);
-            } else if (isHovered) {
+            if (isHovered) {
                 fill(60, 60, 85);
             } else {
                 fill(45, 45, 70);
             }
-            strokeWeight(0);
-            const y = faction.y + (this.cardHeight / 2);
-            const w = this.cardWidth / 2;
-            const h = this.cardHeight / 2;
-
-            beginShape();
-            vertex(x - w, y - h);
-            vertex(x - w + 5, y - h);
-            vertex(x - w + 5, y - h - 5);
-            vertex(x + w - 5, y - h - 5);
-            vertex(x + w - 5, y - h);
-            vertex(x + w, y - h);
-            vertex(x + w, y - h + 5);
-            vertex(x + w + 5, y - h + 5);
-            vertex(x + w + 5, y + h - 5);
-            vertex(x + w, y + h - 5);
-            vertex(x + w, y + h);
-            vertex(x + w - 5, y + h);
-            vertex(x + w - 5, y + h + 5);
-            vertex(x - w + 5, y + h + 5);
-            vertex(x - w + 5, y + h);
-            vertex(x - w, y + h);
-            vertex(x - w, y + h - 5);
-            vertex(x - w - 5, y + h - 5);
-            vertex(x - w - 5, y - h + 5);
-            vertex(x - w, y - h + 5);
-            endShape(CLOSE);
+            stroke(isSelected ? 255 : 120);
+            strokeWeight(isSelected ? 4 : 1);
+            rect(this.cardX, faction.y, this.cardWidth, this.cardHeight, 10);
+            strokeWeight(1);
 
             // Color swatch on the left: accent ring around the primary color
             let swatchY = faction.y + this.cardHeight / 2;
@@ -150,27 +124,28 @@ class FactionSelectScreen {
                     let drawW = 80; // scale to fit nicely in card slot
                     let drawH = (gemDef.h / gemDef.w) * drawW;
                     image(buttonSprites,
-                        (this.cardX + 60) - drawW / 2, swatchY - drawH / 2, drawW, drawH,
+                        (this.cardX + 90) - drawW / 2, swatchY - drawH / 2, drawW, drawH,
                         gemDef.x, gemDef.y, gemDef.w, gemDef.h);
                 }
             }
 
             // Name and description to the right of the swatch
             fill(255);
-            strokeWeight(8);
+            strokeWeight(15);
             stroke(faction.colors.primary);
             textAlign(LEFT, TOP);
             textSize(28);
-            text(faction.name, this.cardX + 120, faction.y + 25);
+            text(faction.name, this.cardX + 170, faction.y + 35);
             noStroke();
+            fill(255);
             textSize(16);
-            text(faction.desc, this.cardX + 120, faction.y + 65, this.cardWidth - 150);
+            text(faction.desc, this.cardX + 170, faction.y + 80, this.cardWidth - 200);
             textAlign(CENTER, CENTER);
         }
 
         // Confirm button, disabled until a faction is selected
         let btnHovered = this.selected !== null &&
-            this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
+                         this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
         if (btnHovered) {
             anyHovered = true;
         }
@@ -218,7 +193,7 @@ class FactionSelectScreen {
 
     mousePressed() {
         for (let faction of this.factions) {
-            if (this.isOver(this.cardX - 5, faction.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
+            if (this.isOver(this.cardX, faction.y, this.cardWidth, this.cardHeight)) {
                 this.selected = faction;
                 return;
             }
@@ -233,8 +208,8 @@ class FactionSelectScreen {
 
     isOver(x, y, w, h) {
         return mouseX >= x &&
-            mouseX <= x + w &&
-            mouseY >= y &&
-            mouseY <= y + h;
+               mouseX <= x + w &&
+               mouseY >= y &&
+               mouseY <= y + h;
     }
 }

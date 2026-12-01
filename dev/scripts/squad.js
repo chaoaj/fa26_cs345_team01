@@ -128,8 +128,8 @@ class Squad {
 		let avgX = 0;
 		let avgY = 0;
 		for (const troop of this.troops) {
-			avgX += troop.position.x;
-			avgY += troop.position.y;
+			avgX += troop.pos.x;
+			avgY += troop.pos.y;
 		}
 		return new Position(avgX / this.troops.length, avgY / this.troops.length);
 	}
@@ -153,7 +153,7 @@ class Squad {
 		this.avgPos = this.currentPos;
 		this.disPos = 0;
 		for (const troop of this.troops) {
-			const dst = troop.position.distanceTo(this.avgPos) + troop.getDirectionalRadius(this.avgPos);
+			const dst = troop.pos.distanceTo(this.avgPos) + troop.getDirectionalRadius(this.avgPos);
 			if (dst > this.disPos)
 				this.disPos = dst;
 		}

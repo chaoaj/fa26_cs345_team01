@@ -13,39 +13,34 @@ class DifficultySelectScreen {
         this.diffX = RES_X / 2 - this.diffWidth / 2;
 
         this.difficulties = [
-            { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 4.0 },
-            { id: "1", name: "Medium", desc: "Normal economy.", col: [185, 140, 50], mult: 2.0 },
-            { id: "2", name: "Hard", desc: "Tight economy.", col: [185, 75, 80], mult: 1.0 }
+            { id: "0", name: "Easy", desc: "Ample economy.", col: [20, 200, 0], mult: 2.0 },
+            { id: "1", name: "Medium", desc: "Normal economy.", col: [200, 180, 0], mult: 1.0 },
+            { id: "2", name: "Hard", desc: "Tight economy.", col: [200, 20, 0], mult: 0.5 }
         ];
 
         // Stack the buttons vertically, one below the other
-        let startY = 120;
-        this.cardWidth = 700;
-        this.cardHeight = 130;
-        this.cardGap = 30;
-        this.cardX = RES_X / 2 - this.cardWidth / 2;
-
+        let startY = 200;
         for (let i = 0; i < this.difficulties.length; i++) {
-            this.difficulties[i].y = startY + i * (this.cardHeight + this.cardGap);
+            this.difficulties[i].y = startY + i * (this.diffHeight + this.diffGap);
         }
 
         this.btnWidth = BUTTON_OBJECTS.blueButton.w;
         this.btnHeight = BUTTON_OBJECTS.blueButton.h;
         this.btnX = RES_X / 2 - this.btnWidth / 2;
         let lastCard = this.difficulties[this.difficulties.length - 1];
-        this.btnY = lastCard.y + this.cardHeight + 30;
+        this.btnY = lastCard.y + this.diffHeight + 30;
+
         this.selected = null;
 
     }
 
     tickBefore() {
-        if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
+    if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
             image(backgroundImage, 0, 0, RES_X, RES_Y);
         } else {
             // Fallback color while loading
             background(30, 30, 50);
-        }
-    }
+        }    }
 
     tick(dt) {
     }
@@ -60,73 +55,45 @@ class DifficultySelectScreen {
         }
         fill(255);
         textSize(40);
-        text("Select Your Difficulty", RES_X / 2, 70);
+        text("Select Difficulty", RES_X / 2, 70);
 
-        const x = RES_X / 2;
         // Difficulty buttons
         for (let difficulty of this.difficulties) {
-            let isHovered = this.isOver(this.cardX - 5, difficulty.y - 5, this.cardWidth + 10, this.cardHeight + 10);
+            let isHovered = this.isOver(this.diffX, difficulty.y, this.diffWidth, this.diffHeight);
             let isSelected = this.selected === difficulty;
             if (isHovered) {
                 anyHovered = true;
             }
 
-            if (isSelected) {
-                fill(75, 80, 110);
-            } else if (isHovered) {
-                fill(60, 60, 85);
+            if (isHovered) {
+                fill(difficulty.col[0] - 50, difficulty.col[1] - 50, difficulty.col[2] - 50); // darker shade when hovering
             } else {
-                fill(45, 45, 70);
+                fill(difficulty.col);
             }
-            strokeWeight(0);
-            const y = difficulty.y + (this.cardHeight / 2);
-            const w = this.cardWidth / 2;
-            const h = this.cardHeight / 2;
-
-            beginShape();
-            vertex(x - w, y - h);
-            vertex(x - w + 5, y - h);
-            vertex(x - w + 5, y - h - 5);
-            vertex(x + w - 5, y - h - 5);
-            vertex(x + w - 5, y - h);
-            vertex(x + w, y - h);
-            vertex(x + w, y - h + 5);
-            vertex(x + w + 5, y - h + 5);
-            vertex(x + w + 5, y + h - 5);
-            vertex(x + w, y + h - 5);
-            vertex(x + w, y + h);
-            vertex(x + w - 5, y + h);
-            vertex(x + w - 5, y + h + 5);
-            vertex(x - w + 5, y + h + 5);
-            vertex(x - w + 5, y + h);
-            vertex(x - w, y + h);
-            vertex(x - w, y + h - 5);
-            vertex(x - w - 5, y + h - 5);
-            vertex(x - w - 5, y - h + 5);
-            vertex(x - w, y - h + 5);
-            endShape(CLOSE);
+            stroke(isSelected ? 255 : 120);
+            strokeWeight(isSelected ? 4 : 1);
+            rect(this.diffX, difficulty.y, this.diffWidth, this.diffHeight, 10);
+            strokeWeight(1);
 
             // Color swatch on the left
             noStroke();
             fill(difficulty.col);
-            circle(this.cardX + 60, difficulty.y + this.cardHeight / 2, 80);
+            circle(this.diffX + 40, difficulty.y + this.diffHeight / 2, 50);
 
             // Name and description to the right of the swatch
             fill(255);
-            strokeWeight(8);
-            stroke(difficulty.col);
-            textAlign(LEFT, TOP);
-            textSize(28);
-            text(difficulty.name, this.cardX + 120, difficulty.y + 25);
-            noStroke();
+            textAlign(LEFT, CENTER);
             textSize(16);
-            text(difficulty.desc, this.cardX + 120, difficulty.y + 65, this.cardWidth - 150);
+            text(difficulty.name, this.diffX + 80, difficulty.y + 20);
+
+            textSize(12);
+            text(difficulty.desc, this.diffX + 80, difficulty.y + 38);
             textAlign(CENTER, CENTER);
         }
 
         // Confirm button, disabled until a faction is selected
         let btnHovered = this.selected !== null &&
-            this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
+                        this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
         if (btnHovered) {
             anyHovered = true;
         }
@@ -174,7 +141,7 @@ class DifficultySelectScreen {
 
     mousePressed() {
         for (let difficulty of this.difficulties) {
-            if (this.isOver(this.cardX - 5, difficulty.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
+            if (this.isOver(this.diffX, difficulty.y, this.diffWidth, this.diffHeight)) {
                 this.selected = difficulty;
                 return;
             }
@@ -191,8 +158,8 @@ class DifficultySelectScreen {
 
     isOver(x, y, w, h) {
         return mouseX >= x &&
-            mouseX <= x + w &&
-            mouseY >= y &&
-            mouseY <= y + h;
+               mouseX <= x + w &&
+               mouseY >= y &&
+               mouseY <= y + h;
     }
 }
