@@ -66,6 +66,7 @@ class BattleInterfaceUI {
         this.statsIconScale = 0.45;
         this.statsCloseSize = 20;
         this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base);
+        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []);
 		this.btnWidth = 100;
     }
 
@@ -128,8 +129,8 @@ class BattleInterfaceUI {
                 }
                 break;
             case 2: // Abilities
-                for (let i = 0; i < this.cards.length; i++) {
-                    if (this.drawCard(this.cards[i], this.cardX(i))) {
+                for (let i = 0; i < this.abilities.length; i++) {
+                    if (this.drawAbilityCard(this.abilities[i], this.cardX(i))) {
                         anyHovered = true;
                     }
                 }
@@ -241,6 +242,33 @@ class BattleInterfaceUI {
     }
 
     /**
+     * Draw one squad card
+     * @param {Ability} ability     ability this card is for
+     * @param {number} x            left edge of the card
+     * @returns {boolean}           true if the mouse is over the card
+     */
+    drawAbilityCard(ability, x) {
+        const hovered = this.isOver(x, this.cardY, this.cardSize, this.cardSize);
+        const selected = this.selectedAbility === ability;
+
+        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        stroke(selected ? 255 : 150);
+        strokeWeight(1);
+        rect(x, this.cardY, this.cardSize, this.cardSize, 5);
+
+        this.drawAbilityIcon(ability, x + this.cardSize / 2, this.cardY + this.cardSize / 2 - 4);
+
+        // Cost along the bottom of the card
+        noStroke();
+        fill(255);
+        textAlign(CENTER, CENTER);
+        textSize(10);
+        text(`${ability.cost} (${ability.activeCooldown <= 0 ? 'Ready' : `${Math.round(ability.activeCooldown * 10) / 10}s`})`, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
+        strokeWeight(1);
+        return hovered;
+    }
+
+    /**
      * Draw a squad's icon from its iconic troop, or else the first troop it starts with.
      * Falls back to a letter placeholder if there is no troop to draw.
      * @param {SquadBase} squadBase squad type
@@ -265,6 +293,20 @@ class BattleInterfaceUI {
             textSize(18);
             text((squadBase.name ?? "?")[0], cx, cy);
         }
+        pop()
+    }
+
+    /**
+     * Draw a squad's icon from its iconic troop, or else the first troop it starts with.
+     * Falls back to a letter placeholder if there is no troop to draw.
+     * @param {Ability} ability     ability
+     * @param {number} cx           center x
+     * @param {number} cy           center y
+     */
+    drawAbilityIcon(ability, cx, cy) {
+        push();
+        translate(cx, cy);
+        ability.icon.draw([255, 0, 0]);
         pop()
     }
 
@@ -358,6 +400,8 @@ class BattleInterfaceUI {
         for (let i = 0; i < BOTTOM_BAR.length; i++) {
             if (this.isOver(15 + i * (this.btnWidth + this.cardGap), this.cardY - this.barY, this.btnWidth, this.cardSize)) {
                 this.bottomBar = i;
+                this.selectedSquadBase = null;
+                this.selectedAbility = null;
                 return true;
             }
         }
@@ -373,20 +417,45 @@ class BattleInterfaceUI {
         }
 
         // const cards = this.getCards();
-        for (let i = 0; i < this.cards.length; i++) {
-            if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
-                if (this.cards[i].cost > this.currency) {
-                    this.selectedSquadBase = null;
-                    return true;
-                }
-                // Click the selected card again to deselect it
-                this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
+        switch (this.bottomBar) {
+            case 0:
+            case 1:
+                for (let i = 0; i < this.cards.length; i++) {
+                    if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
+                        if (this.cards[i].cost > this.currency) {
+                            this.selectedSquadBase = null;
+                            return true;
+                        }
+                        // Click the selected card again to deselect it
+                        this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
 
-                // The squad stats panel shows this.selectedSquadBase. Clear the map
-                // selection so the card's stats are shown instead of a live squad's
-                this.game.selectedSquad = null;
-                return true;
-            }
+                        // The squad stats panel shows this.selectedSquadBase. Clear the map
+                        // selection so the card's stats are shown instead of a live squad's
+                        this.game.selectedSquad = null;
+                        return true;
+                    }
+                }
+                break;
+            case 2:
+                for (let i = 0; i < this.abilities.length; i++) {
+                    if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
+                        if (this.abilities[i].cost > this.currency) {
+                            this.selectedAbility = null;
+                            return true;
+                        }
+                        // Click the selected card again to deselect it
+                        this.selectedAbility = this.selectedAbility === this.abilities[i] ? null : this.abilities[i];
+
+                        // The squad stats panel shows this.selectedSquadBase. Clear the map
+                        // selection so the card's stats are shown instead of a live squad's
+                        this.game.selectedSquad = null;
+                        this.selectedSquadBase = null;
+                        return true;
+                    }
+                }
+                break;
+            case 3:
+                break;
         }
         return true;
     }

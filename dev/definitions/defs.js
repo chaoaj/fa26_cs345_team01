@@ -490,7 +490,6 @@ const WEAPON_DEFS = {
 	}
 }
 
-
 // defintions for troop objects
 const TROOP_DEFS = {
 	// KNIGHT TROOP (IMPERIAL) -----------------------
@@ -1070,3 +1069,25 @@ const SQUAD_DEFS = {
 	}
 
 };
+
+const ABILITY_DEFS = {
+	spawn_dragon: {
+		name: "Summon Dragon",
+		spawns: 'dragon_squad',
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.AREA,
+		faction: 'imperial_faction',
+		cooldown: 10,
+		icon: new Visual(function(cols) {
+			fill(255, 0, 0);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function(cols, maxtime) {
+			fill(255, 0, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 80);
+		})
+	}
+}

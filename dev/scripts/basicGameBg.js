@@ -376,7 +376,9 @@ class GameScreen {
 		// Game time: scaled by speed, 0 while paused. Use gameDt for anything that should
 		// freeze on pause (timers, troop movement, attacks). Camera movement keeps the real dt
 		const gameDt = dt * this.timeScale;
-
+		for (const ability of Object.values(abilities)) {
+			ability.tick(gameDt);
+		}
 		// battle interface make timer tick down
 		this.ui.waveTime = Math.max(0, this.ui.waveTime - gameDt);
 
@@ -552,6 +554,10 @@ class GameScreen {
 
 		if (this.ui.selectedSquadBase) {
 			this.spawnTroop(mPos);
+			return;
+		} else if (this.ui.selectedAbility) {
+			this.ui.selectedAbility.activate(mPos);
+			this.ui.selectedAbility = null;
 			return;
 		}
 		let selected = null;

@@ -89,11 +89,16 @@ class Troop {
 		this.moveBack = null;
 		this.moveBackTime = 0;
 		this.velocity = new Position(0, 0);
+		this.statusEffects = [];
 		this.id = `${base.id}_${team ? (pi++) : (ei++)}`;
 
 		// walking animation
 		this.animTimer = 0;
 		this.animFrame = 0;
+		// for status effects
+		this.calcArmor = base.armor;
+		this.calcSpeed = base.speed;
+		this.calcReload = 1;
 	}
 
 	get mass() {
@@ -212,6 +217,9 @@ class Troop {
 	 * @param {Troop[]} troops troops to search for a target
 	 */
 	tick(dt) {
+		const stunned = this.processStatusEffects(dt);
+		if (stunned)
+			return;
 		// Targeting
 		let target = this.weapons[0]?.target;
 		if (target == null) {
@@ -231,11 +239,55 @@ class Troop {
 		}
 
 		// Attack
-		this.timer += dt;
+		this.timer += dt * this.calcReload;
 		if (this.timer >= 60 / this.weapons[0].attackSpeed) {
 			this.timer -= 60 / this.weapons[0].attackSpeed;
 			this.attack(target);
 		}
+	}
+
+	/**
+	 * Process status effects
+	 * @param {number} dt delta time
+	 * @returns {boolean} true if stunned and can't act
+	 */
+	processStatusEffects(dt) {
+		let result = false;
+		this.calcSpeed = this.base.speed;
+		this.calcArmor = this.base.armor;
+		this.calcReload = 1;
+		for (const effect of this.statusEffects) {
+			switch (effect.type) {
+				case 'dmg':
+					this.health -= effect.value;
+					break;
+				case 'heal':
+					this.health += effect.value;
+					break;
+				case 'regen':
+					this.health += effect.value * dt;
+					break;
+				case 'speed':
+					this.calcSpeed *= (1 + effect.value);
+					break;
+				case 'toughen':
+					this.calcArmor *= (1 + effect.value);
+					break;
+				case 'reload':
+					this.calcReload *= (1 + effect.value);
+					break;
+				case 'slow':
+					this.calcSpeed *= (1 - effect.value);
+					break;
+				case 'weaken':
+					this.calcArmor *= (1 - effect.value);
+					break;
+				case 'stun':
+					result = true;
+					break;
+			}
+		}
+		return result;
 	}
 
 	getNearestEnemy(troops) {
@@ -326,5 +378,8 @@ function defineItems() {
 	for (const faction of Object.values(factions)) {
 		faction.base = squadBases[faction.base];
 		faction.squads = faction.squads.map(s => squadBases[s]);
+	}
+	for (const [id, config] of Object.entries(ABILITY_DEFS)) {
+		new Ability(id, config);
 	}
 }
