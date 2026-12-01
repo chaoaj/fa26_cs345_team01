@@ -185,14 +185,15 @@ class Troop {
 	}
 
 	draw() {
-		const facingLeft = Math.cos(this.position.angle) < 0;
+		const facingLeft = Math.abs(this.position.angle) > Math.PI / 2;
 		const bOffset = this.base.baseSize.baseOffset;
 		push();
         imageMode(CENTER);
-		translate(this.position.x - bOffset.x, this.position.y - bOffset.y);
+		translate(this.position.x, this.position.y);
 		if (facingLeft) {
 			scale(-1, 1);
 		}
+		translate(-bOffset.x, -bOffset.y)
 		this.visual.draw([255, 0, 0], this.animFrame);
 		// this.visual.draw(this.team.colors);
 		for (const wep of this.weapons) {

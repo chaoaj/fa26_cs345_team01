@@ -23,10 +23,12 @@ function generateContacts(troops) {
     for (const troop of troops) {
         if (troop.velocity.x === 0 && troop.velocity.y === 0 && troop.velocity.angle === 0)
             continue;
+        if (!troop.baseSize.collides)
+            continue;
         for (const collider of mode.colliders) {
             if (collider === troop)
                 continue;
-            if (collider instanceof MapObject && !collider.collides)
+            if (!collider.baseSize.collides)
                 continue;
             const key = troop.id < collider.id
                 ? `${troop.id}:${collider.id}`

@@ -4,7 +4,15 @@ const BASES = {
 		baseH: 10,
 		imageW: 64,
 		imageH: 64,
-		// baseOffset: new Position(0, (64 - 10) / 2)
+		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
+	},
+	DRAGON: {
+		imageW: 96,
+		imageH: 108,
+		baseW: 56,
+		baseH: 28,
+		baseOffset: new Position(-4, 40),
+		collides: false
 	},
 	TOWER: {
 		baseW: 126,
@@ -476,7 +484,6 @@ const TROOP_DEFS = {
 		health: 10,
 		armor: 1,
 		speed: 50,
-		moveTo: null,
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
@@ -505,7 +512,6 @@ const TROOP_DEFS = {
 		health: 7,
 		armor: 0,
 		speed: 45,
-		moveTo: null,
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
@@ -534,7 +540,6 @@ const TROOP_DEFS = {
 		health: 6,
 		armor: 0,
 		speed: 60,
-		moveTo: null,
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
@@ -562,7 +567,6 @@ const TROOP_DEFS = {
 		health: 8,
 		armor: 1,
 		speed: 45,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['crossbowmanWalk'];
@@ -590,7 +594,6 @@ const TROOP_DEFS = {
 		health: 7,
 		armor: 1,
 		speed: 50,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['riflemanWalk'];
@@ -618,7 +621,6 @@ const TROOP_DEFS = {
 		health: 14,
 		armor: 2,
 		speed: 35,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['brawlerWalk'];
@@ -646,7 +648,6 @@ const TROOP_DEFS = {
 		health: 12,
 		armor: 2,
 		speed: 40,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['axeSoldierWalk'];
@@ -674,7 +675,6 @@ const TROOP_DEFS = {
 		health: 8,
 		armor: 1,
 		speed: 45,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['inventorWalk'];
@@ -702,7 +702,7 @@ const TROOP_DEFS = {
 		health: 20,
 		armor: 3,
 		speed: 60,
-		moveTo: null,
+		base: BASES.DRAGON,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['dragonWalk'];
@@ -731,7 +731,6 @@ const TROOP_DEFS = {
 		health: 15,
 		armor: 1,
 		speed: 30,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['reaperWalk'];
@@ -760,7 +759,6 @@ const TROOP_DEFS = {
 		health: 10,
 		armor: 0,
 		speed: 35,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['goblinWalk'];
@@ -788,7 +786,6 @@ const TROOP_DEFS = {
 		health: 15,
 		armor: 1,
 		speed: 25,
-		moveTo: null,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['skeletonWalk'];

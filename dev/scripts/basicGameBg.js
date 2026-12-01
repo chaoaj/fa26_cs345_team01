@@ -464,16 +464,21 @@ class GameScreen {
 			}
 			drawable.draw();
 			if (debugMode) {
+				push();
 				noFill();
 				strokeWeight(2);
 				stroke(255, 255, 255, 75);
 				rectMode(CENTER);
-				rect(drawable.position.x - drawable.baseSize.baseOffset.x, drawable.position.y - drawable.baseSize.baseOffset.y, drawable.baseSize.imageW, drawable.baseSize.imageH);
+				translate(drawable.position.x, drawable.position.y);
+				if (Math.abs(drawable.position.angle) > Math.PI / 2) // Facing left
+					scale(-1, 1);
+				rect(-drawable.baseSize.baseOffset.x, -drawable.baseSize.baseOffset.y, drawable.baseSize.imageW, drawable.baseSize.imageH);
 				if (drawable.baseSize.collides)
 					stroke(255, 0, 0);
 				else
 					stroke(0, 255, 0);
-				rect(drawable.position.x, drawable.position.y, drawable.baseSize.baseW, drawable.baseSize.baseH);
+				rect(0, 0, drawable.baseSize.baseW, drawable.baseSize.baseH);
+				pop();
 			}
 		}
 
