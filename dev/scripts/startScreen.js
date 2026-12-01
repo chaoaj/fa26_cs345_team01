@@ -207,10 +207,14 @@ class StartScreen {
         if (this.isHovered(this.startBtnX, this.startBtnY, this.startBtnW, this.startBtnH)) {
             // Transition to the difficulty selection screen
             mode = new DifficultySelectScreen();
+            // Create w/ random 32-bit seed
+            gameState.random = new M32Random((Math.random() * Math.pow(2, 32)));
             console.log("Start button clicked.");
         } else if (this.isHovered((RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH)) {
             // Transition to the difficulty selection screen
             debugMode = true;
+            // Just use same seed for all debug mode
+            gameState.random = new M32Random('cs_345_game');
             mode = new DifficultySelectScreen();
             console.log("Debug Mode start button clicked.");
         } else if (this.isHovered(this.optBtnX, this.optBtnY, this.optBtnW, this.optBtnH)) {

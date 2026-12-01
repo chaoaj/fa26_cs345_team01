@@ -43,6 +43,7 @@ async function setup() {
         console.error("Failed to load mapObjects.png:", err);
     }
     defineItems();
+    gameState.random = new M32Random('cs345_game');
     camera = new Camera(MAP_W / 2, MAP_H / 2);
     document.oncontextmenu = () => false; // Right click
     // initializeAll(definitions);

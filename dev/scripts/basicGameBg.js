@@ -27,37 +27,24 @@ const MAP_OBJECTS = {
 };
 
 const generalTypes = [
-	{ type: 'treeGreen', prevalence: 120 },
-	{ type: 'treePine', prevalence: 120 },
-	{ type: 'logHorizontal', prevalence: 16 },
-	{ type: 'bush', prevalence: 48 },
-	{ type: 'deadTree', prevalence: 40 },
-	{ type: 'mushroomCluster', prevalence: 5 },
-	{ type: 'tallRock', prevalence: 7 },
-	{ type: 'stump', prevalence: 10 },
-	{ type: 'simpleRock', prevalence: 10 },
-	{ type: 'rockPair', prevalence: 8 },
-	{ type: 'singleMushroom', prevalence: 4 },
-	{ type: 'rockCluster', prevalence: 6 },
-	{ type: 'willowTree', prevalence: 48 },
-	{ type: 'fence', prevalence: 6 },
-	{ type: 'pumpkins', prevalence: 2 },
-	{ type: 'fern', prevalence: 32 },
-	{ type: 'flatRock', prevalence: 7 },
+	{ value: 'treeGreen', weight: 120 },
+	{ value: 'treePine', weight: 120 },
+	{ value: 'logHorizontal', weight: 16 },
+	{ value: 'bush', weight: 48 },
+	{ value: 'deadTree', weight: 40 },
+	{ value: 'mushroomCluster', weight: 5 },
+	{ value: 'tallRock', weight: 7 },
+	{ value: 'stump', weight: 10 },
+	{ value: 'simpleRock', weight: 10 },
+	{ value: 'rockPair', weight: 8 },
+	{ value: 'singleMushroom', weight: 4 },
+	{ value: 'rockCluster', weight: 6 },
+	{ value: 'willowTree', weight: 48 },
+	{ value: 'fence', weight: 6 },
+	{ value: 'pumpkins', weight: 2 },
+	{ value: 'fern', weight: 32 },
+	{ value: 'flatRock', weight: 7 },
 ];
-
-function randomMapObject() {
-	const total = generalTypes.reduce((sum, v) => sum + v.prevalence, 0);
-	let roll = random(total);
-
-	for (const v of generalTypes) {
-		roll -= v.prevalence;
-		if (roll < 0)
-			return v;
-	}
-
-	return generalTypes[generalTypes.length - 1];
-}
 
 class GameScreen {
 	constructor() {
@@ -98,12 +85,13 @@ class GameScreen {
 		this.river = [];
 
 		// Randomly choose whether river is on left or right side
-		this.riverOnLeft = random() < 0.5;
+		this.riverOnLeft = gameState.random.bool();
 
 		let baseRiverX = this.riverOnLeft ? MAP_W * 0.2 : MAP_W * 0.8;
-		let riverSeed = random(1000);
+		let riverSeed = gameState.random.next(1000);
 
 		for (let y = -20; y <= MAP_H + 20; y += 8) {
+			noiseSeed(hashSeed(`${gameState.seed}:river`)); // This way the noise function also uses our seed
 			let offset = map(noise(riverSeed + y * 0.02), 0, 1, -50, 50);
 			let x = baseRiverX + offset;
 
@@ -123,14 +111,14 @@ class GameScreen {
 		let spawnedScarecrow = false;
 		const powered = Math.round(Math.pow(MAP_W / RES_X, 1.8));
 
-		for (let i = 0; i < 300 * powered; i++) {
+		for (let i = 0; i < 350 * powered; i++) {
 			// Pick type first so we know its size properties for proper placement boundaries
 			let type;
-			if (!spawnedScarecrow && random() < 0.15) {
+			if (!spawnedScarecrow && gameState.random.chance(0.15)) {
 				type = 'scarecrow';
 				spawnedScarecrow = true;
 			} else {
-				type = randomMapObject().type;
+				type = gameState.random.weighted(generalTypes);
 			}
 
 			let isWide = (
@@ -145,7 +133,7 @@ class GameScreen {
 			);
 
 			let minY = isTall ? 25 : 0;
-			let y = random(minY, MAP_H);
+			let y = gameState.random.range(minY, MAP_H);
 
 			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
@@ -161,16 +149,16 @@ class GameScreen {
 			let rightSpace = MAP_W - (currentRiverX + riverBuffer);
 
 			let x;
-			let chooseLeft = random(leftSpace + rightSpace) < leftSpace;
+			let chooseLeft = gameState.random.next(leftSpace + rightSpace) < leftSpace;
 
 			if (chooseLeft && leftSpace > 40) {
-				x = random(0, currentRiverX - riverBuffer);
+				x = gameState.random.next(currentRiverX - riverBuffer);
 			} else if (!chooseLeft && rightSpace > 40) {
-				x = random(currentRiverX + riverBuffer, MAP_W);
+				x = gameState.random.range(currentRiverX + riverBuffer, MAP_W);
 			} else {
 				x = leftSpace > rightSpace
-					? random(0, currentRiverX - riverBuffer)
-					: random(currentRiverX + riverBuffer, MAP_W);
+					? gameState.random.next(currentRiverX - riverBuffer)
+					: gameState.random.range(currentRiverX + riverBuffer, MAP_W);
 			}
 
 			// Tower exclusion zone
@@ -203,7 +191,7 @@ class GameScreen {
 
 			let spawnChance = 0.05 + 0.95 * Math.pow(edgeFactor, 4);
 
-			if (!nearTower && !tooClose && random() < spawnChance) {
+			if (!nearTower && !tooClose && gameState.random.chance(spawnChance)) {
 				const mO = new MapObject(`${type}_${i}`, new Position(x, y), {
 					type,
 					visual: new Visual(function (cols) {
@@ -222,7 +210,7 @@ class GameScreen {
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
 		// GRASS TUFT PLACEMENT
 		for (let i = 0; i < 200 * powered; i++) {
-			let y = random(80, MAP_H - 40);
+			let y = gameState.random.range(80, MAP_H - 40);
 			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
 				if (abs(point.y - y) < 8) {
@@ -237,14 +225,14 @@ class GameScreen {
 			let rightSpace = (MAP_W - edgePadding) - (currentRiverX + riverBuffer);
 
 			let x;
-			let chooseLeft = random(leftSpace + rightSpace) < leftSpace;
+			let chooseLeft = gameState.random.next(leftSpace + rightSpace) < leftSpace;
 
 			if (chooseLeft && leftSpace > 20) {
-				x = random(edgePadding, currentRiverX - riverBuffer);
+				x = gameState.random.range(edgePadding, currentRiverX - riverBuffer);
 			} else if (!chooseLeft && rightSpace > 20) {
-				x = random(currentRiverX + riverBuffer, MAP_W - edgePadding);
+				x = gameState.random.range(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			} else {
-				x = leftSpace > rightSpace ? random(edgePadding, currentRiverX - riverBuffer) : random(currentRiverX + riverBuffer, MAP_W - edgePadding);
+				x = leftSpace > rightSpace ? gameState.random.range(edgePadding, currentRiverX - riverBuffer) : gameState.random.range(currentRiverX + riverBuffer, MAP_W - edgePadding);
 			}
 
 			let towerLeft = this.towerX - 75;
@@ -255,7 +243,7 @@ class GameScreen {
 			let nearTower = (x >= towerLeft && x <= towerRight && y >= towerTop && y <= towerBottom);
 
 			if (!nearTower) {
-				let type = random(['grassTuft1', 'grassTuft2']);
+				let type = gameState.random.pick(['grassTuft1', 'grassTuft2']);
 				const base = BASES[type] ?? BASES.DEFAULT;
 				this.registerGrass({
 					position: new Position(x, y),
