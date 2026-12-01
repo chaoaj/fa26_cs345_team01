@@ -23,17 +23,6 @@ class MapObject {
 			scale(-1, 1);
 		}
 		this.visual.draw([255, 0, 0], 0);
-        if (debugMode) {
-		    translate(bOffset.x, bOffset.y);
-            strokeWeight(2);
-            if (this.collides)
-                stroke(255, 0, 0);
-            else
-                stroke(0, 255, 0);
-            noFill();
-            rectMode(CENTER);
-            rect(0, 0, this.baseSize.baseW, this.baseSize.baseH);
-        }
 		pop();
     }
 
