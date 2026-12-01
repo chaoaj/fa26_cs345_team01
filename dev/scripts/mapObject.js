@@ -2,6 +2,7 @@ class MapObject {
 	constructor(id, position, data) {
 		this.id = id;
         this.position = position;
+		this.type = data.type;
 		this.baseSize = data.base ?? BASES.DEFAULT;
 		this.size = data.size ?? this.baseSize.imageW;
 		this.sizeY = data.sizeY ?? this.baseSize.imageH;

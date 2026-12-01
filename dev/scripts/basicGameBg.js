@@ -27,11 +27,11 @@ const MAP_OBJECTS = {
 };
 
 const generalTypes = [
-	{ type: 'treeGreen', prevalence: 40 },
-	{ type: 'treePine', prevalence: 40 },
-	{ type: 'logHorizontal', prevalence: 10 },
-	{ type: 'bush', prevalence: 24 },
-	{ type: 'deadTree', prevalence: 12 },
+	{ type: 'treeGreen', prevalence: 120 },
+	{ type: 'treePine', prevalence: 120 },
+	{ type: 'logHorizontal', prevalence: 16 },
+	{ type: 'bush', prevalence: 48 },
+	{ type: 'deadTree', prevalence: 40 },
 	{ type: 'mushroomCluster', prevalence: 5 },
 	{ type: 'tallRock', prevalence: 7 },
 	{ type: 'stump', prevalence: 10 },
@@ -39,10 +39,10 @@ const generalTypes = [
 	{ type: 'rockPair', prevalence: 8 },
 	{ type: 'singleMushroom', prevalence: 4 },
 	{ type: 'rockCluster', prevalence: 6 },
-	{ type: 'willowTree', prevalence: 16 },
+	{ type: 'willowTree', prevalence: 48 },
 	{ type: 'fence', prevalence: 6 },
 	{ type: 'pumpkins', prevalence: 2 },
-	{ type: 'fern', prevalence: 16 },
+	{ type: 'fern', prevalence: 32 },
 	{ type: 'flatRock', prevalence: 7 },
 ];
 
@@ -144,8 +144,8 @@ class GameScreen {
 				type === 'scarecrow'
 			);
 
-			let minY = isTall ? 150 : 100;
-			let y = random(minY, MAP_H - 60);
+			let minY = isTall ? 25 : 0;
+			let y = random(minY, MAP_H);
 
 			let currentRiverX = MAP_W * 0.5;
 			for (let point of this.river) {
@@ -155,23 +155,22 @@ class GameScreen {
 				}
 			}
 
-			let edgePadding = isWide ? 90 : 70;
 			let riverBuffer = isWide ? 90 : 60;
 
-			let leftSpace = (currentRiverX - riverBuffer) - edgePadding;
-			let rightSpace = (MAP_W - edgePadding) - (currentRiverX + riverBuffer);
+			let leftSpace = (currentRiverX - riverBuffer);
+			let rightSpace = MAP_W - (currentRiverX + riverBuffer);
 
 			let x;
 			let chooseLeft = random(leftSpace + rightSpace) < leftSpace;
 
 			if (chooseLeft && leftSpace > 40) {
-				x = random(edgePadding, currentRiverX - riverBuffer);
+				x = random(0, currentRiverX - riverBuffer);
 			} else if (!chooseLeft && rightSpace > 40) {
-				x = random(currentRiverX + riverBuffer, MAP_W - edgePadding);
+				x = random(currentRiverX + riverBuffer, MAP_W);
 			} else {
 				x = leftSpace > rightSpace
-					? random(edgePadding, currentRiverX - riverBuffer)
-					: random(currentRiverX + riverBuffer, MAP_W - edgePadding);
+					? random(0, currentRiverX - riverBuffer)
+					: random(currentRiverX + riverBuffer, MAP_W);
 			}
 
 			// Tower exclusion zone
@@ -188,7 +187,7 @@ class GameScreen {
 			// Minimum spacing distance
 			let tooClose = false;
 			for (let existing of this.mapObjects) {
-				if (dist(x, y, existing.position.x, existing.position.y) < 65) {
+				if (dist(x, y, existing.position.x, existing.position.y) < existing.getBaseDirectionalRadius(Math.atan2(existing.position.y - y, existing.position.x - x))) {
 					tooClose = true;
 					break;
 				}
