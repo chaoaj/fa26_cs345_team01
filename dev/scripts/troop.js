@@ -286,6 +286,10 @@ class Troop {
 					result = true;
 					break;
 			}
+			effect.length -= dt;
+			if (effect.length <= 0) {
+				this.statusEffects.splice(this.statusEffects.indexOf(effect), 1);
+			}
 		}
 		return result;
 	}
