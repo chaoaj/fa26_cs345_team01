@@ -68,7 +68,7 @@ class GameScreen {
 
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
-		this.ui.currency = 1000 * gameState.economyMultiplier * (debugMode ? 100 : 1);
+		this.ui.currency = 1000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 1;
 		this.ui.waveTime = 90;
 
@@ -450,7 +450,7 @@ class GameScreen {
 					continue;
 			}
 			drawable.draw();
-			if (debugMode) {
+			if (gameState.debugMode) {
 				push();
 				noFill();
 				strokeWeight(2);
@@ -495,31 +495,8 @@ class GameScreen {
 		this.drawables.push(obj);
 	}
 	drawAfter() {
-		// Draw top taskbar
-		noStroke();
-		fill(50, 70, 50);
-		rect(0, 0, RES_X, 60);
-
-		// Taskbar buttons
-		this.drawButton("Build", 20);
-		this.drawButton("Upgrade", 130);
-		this.drawButton("Shop", 240);
-		this.drawButton("Settings", 350);
-
-		// Display selected option
-		fill(255);
-		noStroke();
-		textAlign(LEFT, CENTER);
-		textSize(16);
-		text("Selected: " + this.selected, 15, RES_Y - 20);
-
-		if (this.paused) {
-			this.drawPausedOverlay();
-		}
-
 		// battle interface UI
 		this.ui.draw();
-
 	}
 
 	/**
@@ -536,34 +513,6 @@ class GameScreen {
 		text("PAUSED", RES_X / 2, RES_Y / 2);
 		textSize(16);
 		text("Press Space or click play to resume", RES_X / 2, RES_Y / 2 + 36);
-	}
-
-	drawButton(label, x) {
-		let y = 10;
-
-		let isHovered = mouseX >= x &&
-			mouseX <= x + this.btnWidth &&
-			mouseY >= y &&
-			mouseY <= y + this.btnHeight;
-
-		if (isHovered) {
-			fill(120, 170, 100);
-			cursor(HAND);
-		} else {
-			fill(80, 120, 70);
-			cursor(ARROW);
-		}
-
-		stroke(255);
-		strokeWeight(1);
-		rect(x, y, this.btnWidth, this.btnHeight, 5);
-
-		noStroke();
-		fill(255);
-		textAlign(CENTER, CENTER);
-		textSize(16);
-		text(label, x + this.btnWidth / 2,
-			y + this.btnHeight / 2);
 	}
 
 	mousePressed() {

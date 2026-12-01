@@ -36,15 +36,15 @@ class BattleInterfaceUI {
 
         // Pause button, to the right of the time
         this.pauseWidth = 40;
-        this.pauseHeight = 30;
-        this.pauseX = RES_X / 2 + 50;
+        this.pauseHeight = 38;
+        this.pauseX = RES_X - 180;
         this.pauseY = this.barY + (this.barHeight - this.pauseHeight) / 2;
 
         // Speed button, to the right of the pause button. Cycles through speeds
         this.speeds = [1, 2, 3];
         this.speedWidth = 40;
         this.speedHeight = this.pauseHeight;
-        this.speedX = this.pauseX + this.pauseWidth + 8;
+        this.speedX = this.pauseX + this.cardSize + this.cardGap;
         this.speedY = this.pauseY;
 
         // Squad stats panel, top right below the taskbar. Shows game.selectedSquad (clicked on
@@ -63,6 +63,7 @@ class BattleInterfaceUI {
         this.statsIconScale = 0.45;
         this.statsCloseSize = 20;
         this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base);
+		this.btnWidth = 100;
     }
 
     /**
@@ -77,6 +78,8 @@ class BattleInterfaceUI {
      * Draw the bar
      */
     draw() {
+        this.drawTopBar();
+        // BOTTOM BAR
         let anyHovered = false;
         const midY = this.barY + this.barHeight / 2;
 
@@ -92,12 +95,12 @@ class BattleInterfaceUI {
         text("Gold: " + this.currency, 15, midY);
 
         // Wave time, middle
-        textAlign(CENTER, CENTER);
-        text(this.formatTime(this.waveTime), RES_X / 2, midY);
+        textAlign(RIGHT, CENTER);
+        text(this.formatTime(this.waveTime), RES_X - 15, midY + 10);
 
         // Current wave, right
         textAlign(RIGHT, CENTER);
-        text("Wave " + this.wave, RES_X - 15, midY);
+        text("Wave " + this.wave, RES_X - 15, midY - 10);
 
         // Squad cards
         // const cards = this.getCards();
@@ -131,6 +134,61 @@ class BattleInterfaceUI {
         }
     }
 
+    drawTopBar() {
+		noStroke();
+		fill(50, 70, 50);
+		rect(0, 0, RES_X, this.barHeight);
+
+		// Taskbar buttons
+		this.drawButton("Build", 15);
+		this.drawButton("Upgrade", 15 + (this.btnWidth + this.cardGap));
+		this.drawButton("Shop", 15 + 2 * (this.btnWidth + this.cardGap));
+		this.drawButton("Settings", 15 + 3 * (this.btnWidth + this.cardGap));
+
+		// Display selected option
+        if (gameState.debugMode) {
+            textSize(18);
+            strokeWeight(0);
+            textAlign(RIGHT, CENTER);
+            text(`Seed: ${gameState.seed}`, RES_X - 15, this.barHeight / 2 - 10);
+			textStyle(ITALIC);
+            text(`Debug Mode`, RES_X - 15, this.barHeight / 2 + 10);
+			textStyle(NORMAL);
+        }
+		if (mode.paused) {
+			mode.drawPausedOverlay();
+		}
+    }
+
+    /**
+     * Draw top button
+     * @param {string} label    text
+     * @param {number} x        top corner
+     */
+	drawButton(label, x) {
+		const y = this.cardY - this.barY;
+        const selected = false;
+		const hovered = mouseX >= x &&
+			mouseX <= x + this.btnWidth &&
+			mouseY >= y &&
+			mouseY <= y + this.btnHeight;
+
+        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        if (hovered) {
+            cursor(HAND);
+        }
+        stroke(selected ? 255 : 150);
+        strokeWeight(1);
+		rect(x, y, this.btnWidth, this.cardSize, 5);
+
+		noStroke();
+		fill(255);
+		textAlign(CENTER, CENTER);
+		textSize(18);
+		text(label, x + this.btnWidth / 2,
+			y + this.cardSize / 2);
+	}
+
     /**
      * Draw one squad card
      * @param {SquadBase} squadBase squad type this card is for
@@ -143,7 +201,7 @@ class BattleInterfaceUI {
 
         fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
         stroke(selected ? 255 : 150);
-        strokeWeight(selected ? 3 : 1);
+        strokeWeight(1);
         rect(x, this.cardY, this.cardSize, this.cardSize, 5);
 
         this.drawIcon(squadBase, x + this.cardSize / 2, this.cardY + this.cardSize / 2 - 4);
@@ -192,26 +250,19 @@ class BattleInterfaceUI {
      * @returns {boolean} true if the mouse is over the button
      */
     drawPauseButton() {
-        const hovered = this.isOver(this.pauseX, this.pauseY, this.pauseWidth, this.pauseHeight);
+        const hovered = this.isOver(this.pauseX, this.cardY, this.cardSize, this.cardSize);
         const paused = this.game.paused;
 
         fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
-        stroke(255);
+        stroke(paused ? 255 : 150);
         strokeWeight(1);
-        rect(this.pauseX, this.pauseY, this.pauseWidth, this.pauseHeight, 5);
+        rect(this.pauseX, this.cardY, this.cardSize, this.cardSize, 5);
 
         noStroke();
         fill(255);
-        if (paused) {
-            // Play icon: triangle pointing right
-            triangle(this.pauseX + 14, this.pauseY + 7,
-                     this.pauseX + 14, this.pauseY + 23,
-                     this.pauseX + 28, this.pauseY + 15);
-        } else {
-            // Pause icon: two vertical bars
-            rect(this.pauseX + 12, this.pauseY + 8, 5, 14);
-            rect(this.pauseX + 23, this.pauseY + 8, 5, 14);
-        }
+        textAlign(CENTER, CENTER);
+        textSize(18);
+        text(paused ? '▶' : '❙❙', this.pauseX + this.cardSize / 2, this.cardY + this.cardSize / 2);
 
         return hovered;
     }
@@ -221,19 +272,20 @@ class BattleInterfaceUI {
      * @returns {boolean} true if the mouse is over the button
      */
     drawSpeedButton() {
-        const hovered = this.isOver(this.speedX, this.speedY, this.speedWidth, this.speedHeight);
+        const hovered = this.isOver(this.speedX, this.cardY, this.cardSize, this.cardSize);
+        const unpaused = !this.game.paused;
 
         fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
-        stroke(255);
+        stroke(unpaused ? 255 : 150);
         strokeWeight(1);
-        rect(this.speedX, this.speedY, this.speedWidth, this.speedHeight, 5);
+        rect(this.speedX, this.cardY, this.cardSize, this.cardSize, 5);
 
         noStroke();
         // Grey the label out while paused, since the speed isn't being applied
         fill(this.game.paused ? 170 : 255);
         textAlign(CENTER, CENTER);
-        textSize(14);
-        text(this.game.speed + "x", this.speedX + this.speedWidth / 2, this.speedY + this.speedHeight / 2);
+        textSize(18);
+        text(this.game.speed + "x", this.speedX + this.cardSize / 2, this.cardY + this.cardSize / 2);
 
         return hovered;
     }

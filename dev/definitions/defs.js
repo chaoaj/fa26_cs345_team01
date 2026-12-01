@@ -6,6 +6,14 @@ const BASES = {
 		imageH: 64,
 		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
 	},
+	DEFAULT_NO_COLLISION: {
+		baseW: 20,
+		baseH: 10,
+		imageW: 64,
+		imageH: 64,
+		collides: false
+		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
+	},
 	DRAGON: {
 		imageW: 96,
 		imageH: 108,
@@ -13,6 +21,13 @@ const BASES = {
 		baseH: 28,
 		baseOffset: new Position(-4, 40),
 		collides: false
+	},
+	GOBLIN: {
+		imageW: 64,
+		imageH: 38,
+		baseW: 24,
+		baseH: 8,
+		baseOffset: new Position(-4, 15)
 	},
 	TOWER: {
 		baseW: 126,
@@ -731,6 +746,7 @@ const TROOP_DEFS = {
 		health: 15,
 		armor: 1,
 		speed: 30,
+		base: BASES.DEFAULT_NO_COLLISION,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['reaperWalk'];
@@ -759,6 +775,7 @@ const TROOP_DEFS = {
 		health: 10,
 		armor: 0,
 		speed: 35,
+		base: BASES.GOBLIN,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
 			let frames = TROOP_OBJECTS['goblinWalk'];
@@ -962,15 +979,15 @@ const SQUAD_DEFS = {
 			{ troop: 'axeSoldier', count: 4 }
 		],
 		formation: [
-			new Position(0, -35),
-			new Position(-35, 0),
 			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
 			new Position(0, 35)
 		]
 	},
 	// steampunk inventor squad
-		steampunk_inventor: {
-		name: 'Inventor Gunwomen',
+	steampunk_inventor: {
+		name: 'Inventor Gun-Women',
 		faction: 'steamPunk_faction',
 		cost: 1400,
 		pros: ['High damage', 'Good mobility'],
@@ -979,16 +996,16 @@ const SQUAD_DEFS = {
 			{ troop: 'inventor', count: 3 }
 		],
 		formation: [
-			new Position(0, -35),
-			new Position(-35, 0),
 			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
 			new Position(0, 35)
 		]
 	},
 
 	// spirit bound dragon squad
 	dragon_squad: {
-		name: 'Dragon Squad',
+		name: 'Dragon',
 		faction: 'spiritBound_faction',
 		cost: 2000,
 		pros: ['High damage', 'Good armor', 'Fast movement'],
@@ -997,13 +1014,13 @@ const SQUAD_DEFS = {
 			{ troop: 'dragon', count: 1 }
 		],
 		formation: [
-			new Position(0, -35),
+			new Position(0, 0),
 		]
 	},
 
 	// enemy reaper squad
 	reaper_squad: {
-		name: 'Reaper Squad',
+		name: 'Reapers',
 		faction: 'enemy_faction',
 		cost: 1200,
 		pros: ['High damage', 'Fast movement'],
@@ -1012,15 +1029,14 @@ const SQUAD_DEFS = {
 			{ troop: 'reaper', count: 3 }
 		],
 		formation: [
-			new Position(0, -35),
-			new Position(-35, 0),
-			new Position(35, 0),
-			new Position(0, 35)
+			new Position(20, 0),
+			new Position(-20, 22.5),
+			new Position(-20, -22.5)
 		]
 	},
 	// enemy goblin squad
 	goblin_squad: {
-		name: 'Goblin Squad',
+		name: 'Goblins',
 		faction: 'enemy_faction',
 		cost: 1000,
 		pros: ['Fast movement', 'Low cost'],
@@ -1029,28 +1045,28 @@ const SQUAD_DEFS = {
 			{ troop: 'goblin', count: 4 }
 		],
 		formation: [
-			new Position(0, -35),
-			new Position(-35, 0),
 			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
 			new Position(0, 35)
 		]
-        },
-        // enemy skeleton squad
+	},
+	// enemy skeleton squad
 	skeleton_squad: {
-                name: 'Skeleton Squad',
-                faction: 'enemy_faction',
-                cost: 1200,
-                pros: ['High damage', 'Good armor'],
-                cons: ['Slow movement'],
-                startingTroops: [
-                        { troop: 'skeleton', count: 4 }
-                ],
-                formation: [
-                        new Position(0, -35),
-                        new Position(-35, 0),
-                        new Position(35, 0),
-                        new Position(0, 35)
-                ]
-        }
+		name: 'Skeletons',
+		faction: 'enemy_faction',
+		cost: 1200,
+		pros: ['High damage', 'Good armor'],
+		cons: ['Slow movement'],
+		startingTroops: [
+			{ troop: 'skeleton', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	}
 
 };
