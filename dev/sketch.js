@@ -8,6 +8,7 @@
 
 let mapSprites;
 let troopSprites;
+let enemySprites;
 let backgroundImage;
 let buttonSprites;
 let pixelFont;
@@ -32,6 +33,7 @@ async function setup() {
     try {
         mapSprites = await loadImageAsync('../assets/mapObjects.png');
         troopSprites = await loadImageAsync('../assets/troopObjects.png');
+        enemySprites = await loadImageAsync('../assets/enemyObjects.png');
         backgroundImage = await loadImageAsync('../assets/woodBackground.png');
         buttonSprites = await loadImageAsync('../assets/buttons.png');
         pixelFont = await loadFontAsync('../assets/pixelFont/PublicPixel.ttf');

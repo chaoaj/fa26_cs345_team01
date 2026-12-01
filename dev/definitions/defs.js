@@ -218,6 +218,34 @@ const TROOP_OBJECTS = {
 		{ x: 144, y: 268, w: 48, h: 54 }
 	],
 
+	// Reaper sprite & walking frames (ENEMY)
+	reaper: { x: 0, y: 0, w: 32, h: 32 },
+	reaperWalk: [
+		{ x: 0, y: 0, w: 32, h: 32 },
+		{ x: 32, y: 0, w: 32, h: 32 },
+		{ x: 64, y: 0, w: 32, h: 32 },
+		{ x: 32, y: 0, w: 32, h: 32 },
+		{ x: 96, y: 0, w: 32, h: 32 }
+	],
+
+	// Goblin sprite & walking frames (ENEMY)
+	goblin: { x: 0, y: 45, w: 32, h: 19 },
+	goblinWalk: [
+		{ x: 0, y: 45, w: 32, h: 19 },
+		{ x: 32, y: 45, w: 32, h: 19 },
+		{ x: 64, y: 45, w: 32, h: 19 },
+		{ x: 96, y: 45, w: 32, h: 19 }
+	],
+
+	// Skeleton sprite & walking frames (ENEMY)
+	skeleton: { x: 0, y: 64, w: 32, h: 32 },
+	skeletonWalk: [
+		{ x: 0, y: 64, w: 32, h: 32 },
+		{ x: 32, y: 64, w: 32, h: 32 },
+		{ x: 64, y: 64, w: 32, h: 32 },
+		{ x: 96, y: 64, w: 32, h: 32 }
+	],
+
 	// troop weapons sprite
 	sword: { x: 128, y: 0, w: 32, h: 32 },
 	bow: { x: 160, y: 0, w: 32, h: 32 },
@@ -227,7 +255,9 @@ const TROOP_OBJECTS = {
 	steam_rifle: { x: 128, y: 128, w: 32, h: 32 },
 	steam_wrench: { x: 128, y: 160, w: 32, h: 32 },
 	axe: { x: 144, y: 207, w: 17, h: 17 },
-	pistol: { x: 128, y: 240, w: 16, h: 16 }
+	pistol: { x: 128, y: 240, w: 16, h: 16 },
+	scythe: { x: 128, y: 0, w: 16, h: 32 },
+	club: { x: 128, y: 48, w: 16, h: 16 },
 };
 
 // defintions for weapon objects
@@ -395,6 +425,43 @@ const WEAPON_DEFS = {
 			let destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+
+	// scythe weapon (ENEMY)
+	scythe: {
+		name: 'Scythe',
+		type: 'melee',
+		damage: 6,
+		attackSpeed: 1.0,
+		range: 16,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['scythe'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	// club weapon (ENEMY)
+	club: {
+		name: 'Club',
+		type: 'melee',
+		damage: 5,
+		attackSpeed: 1.2,
+		range: 14,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['club'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		})
 	}
@@ -657,6 +724,92 @@ const TROOP_DEFS = {
 		]
 	},
 
+	// ENEMY TROOPS --------------------------------
+	// REAPER ENEMY --------------------
+	reaper: {
+		name: 'Reaper',
+		health: 15,
+		armor: 1,
+		speed: 30,
+		moveTo: null,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['reaperWalk'];
+			let frameIndex = Math.min(frame, 2);
+			let cut = frames[frameIndex];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'scythe',
+				offset: new Position(30, -5),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	// GOBLIN ENEMY --------------------
+	goblin: {
+		name: 'Goblin',
+		health: 10,
+		armor: 0,
+		speed: 35,
+		moveTo: null,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['goblinWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'club',
+				offset: new Position(25, 1),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	// SKELETON ENEMY --------------------
+	skeleton: {
+		name: 'Skeleton',
+		health: 15,
+		armor: 1,
+		speed: 25,
+		moveTo: null,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['skeletonWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'sword',
+				offset: new Position(28, -5),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
 	// centeral base
 	base: {
 		name: 'Central Base',
@@ -849,6 +1002,58 @@ const SQUAD_DEFS = {
 		formation: [
 			new Position(0, -35),
 		]
-	}
+	},
+
+	// enemy reaper squad
+	reaper_squad: {
+		name: 'Reaper Squad',
+		faction: 'enemy_faction',
+		cost: 1200,
+		pros: ['High damage', 'Fast movement'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'reaper', count: 3 }
+		],
+		formation: [
+			new Position(0, -35),
+			new Position(-35, 0),
+			new Position(35, 0),
+			new Position(0, 35)
+		]
+	},
+	// enemy goblin squad
+	goblin_squad: {
+		name: 'Goblin Squad',
+		faction: 'enemy_faction',
+		cost: 1000,
+		pros: ['Fast movement', 'Low cost'],
+		cons: ['Low health', 'Low damage'],
+		startingTroops: [
+			{ troop: 'goblin', count: 4 }
+		],
+		formation: [
+			new Position(0, -35),
+			new Position(-35, 0),
+			new Position(35, 0),
+			new Position(0, 35)
+		]
+        },
+        // enemy skeleton squad
+	skeleton_squad: {
+                name: 'Skeleton Squad',
+                faction: 'enemy_faction',
+                cost: 1200,
+                pros: ['High damage', 'Good armor'],
+                cons: ['Slow movement'],
+                startingTroops: [
+                        { troop: 'skeleton', count: 4 }
+                ],
+                formation: [
+                        new Position(0, -35),
+                        new Position(-35, 0),
+                        new Position(35, 0),
+                        new Position(0, 35)
+                ]
+        }
 
 };
