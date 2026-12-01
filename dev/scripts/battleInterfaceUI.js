@@ -6,6 +6,8 @@
 // Pause / speed (done)
 // Call squad UI (Shows Squad stats) (done)
 
+const BOTTOM_BAR = ["Troops", "Upgrades", "Abilities", "Settings"];
+
 /**
  * Utility bar across the bottom of the battle screen: currency, squad cards, wave time
  * with a pause button, and the current wave.
@@ -20,6 +22,7 @@ class BattleInterfaceUI {
         this.game = game;
         this.barHeight = 60;
         this.barY = RES_Y - this.barHeight; // top edge of the bar
+        this.bottomBar = 0;
 
         // Placeholders until the game has real state for these
         this.currency = 0;
@@ -109,10 +112,30 @@ class BattleInterfaceUI {
         //         anyHovered = true;
         //     }
         // }
-        for (let i = 0; i < this.cards.length; i++) {
-            if (this.drawCard(this.cards[i], this.cardX(i))) {
-                anyHovered = true;
-            }
+        switch (this.bottomBar) {
+            case 0: // Troops
+                for (let i = 0; i < this.cards.length; i++) {
+                    if (this.drawCard(this.cards[i], this.cardX(i))) {
+                        anyHovered = true;
+                    }
+                }
+                break;
+            case 1: // Upgrades
+                for (let i = 0; i < this.cards.length; i++) {
+                    if (this.drawCard(this.cards[i], this.cardX(i))) {
+                        anyHovered = true;
+                    }
+                }
+                break;
+            case 2: // Abilities
+                for (let i = 0; i < this.cards.length; i++) {
+                    if (this.drawCard(this.cards[i], this.cardX(i))) {
+                        anyHovered = true;
+                    }
+                }
+                break;
+            case 3: // Settings
+                break;
         }
 
         // Pause button
@@ -140,10 +163,9 @@ class BattleInterfaceUI {
 		rect(0, 0, RES_X, this.barHeight);
 
 		// Taskbar buttons
-		this.drawButton("Build", 15);
-		this.drawButton("Upgrade", 15 + (this.btnWidth + this.cardGap));
-		this.drawButton("Shop", 15 + 2 * (this.btnWidth + this.cardGap));
-		this.drawButton("Settings", 15 + 3 * (this.btnWidth + this.cardGap));
+        for (let i = 0; i < BOTTOM_BAR.length; i++) {
+            this.drawButton(BOTTOM_BAR[i], 15 + i * (this.btnWidth + this.cardGap), i);
+        }
 
 		// Display selected option
         if (gameState.debugMode) {
@@ -164,10 +186,11 @@ class BattleInterfaceUI {
      * Draw top button
      * @param {string} label    text
      * @param {number} x        top corner
+     * @param {number} i        index in array
      */
-	drawButton(label, x) {
+	drawButton(label, x, i) {
 		const y = this.cardY - this.barY;
-        const selected = false;
+        const selected = this.bottomBar === i;
 		const hovered = mouseX >= x &&
 			mouseX <= x + this.btnWidth &&
 			mouseY >= y &&
@@ -328,8 +351,15 @@ class BattleInterfaceUI {
             return true;
         }
 
-        if (mouseY < this.barY) {
+        if (mouseY < this.barY && mouseY > this.barHeight) {
             return false;
+        }
+
+        for (let i = 0; i < BOTTOM_BAR.length; i++) {
+            if (this.isOver(15 + i * (this.btnWidth + this.cardGap), this.cardY - this.barY, this.btnWidth, this.cardSize)) {
+                this.bottomBar = i;
+                return true;
+            }
         }
 
         if (this.isOver(this.pauseX, this.pauseY, this.pauseWidth, this.pauseHeight)) {

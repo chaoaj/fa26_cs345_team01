@@ -546,18 +546,6 @@ class GameScreen {
 			return;
 		}
 
-		if (mouseY >= 10 && mouseY <= 50) {
-			if (mouseX >= 20 && mouseX <= 120) {
-				this.selected = "Build";
-			} else if (mouseX >= 130 && mouseX <= 230) {
-				this.selected = "Upgrade";
-			} else if (mouseX >= 240 && mouseX <= 340) {
-				this.selected = "Shop";
-			} else if (mouseX >= 350 && mouseX <= 450) {
-				this.selected = "Settings";
-			}
-		}
-
 		if (mouseY < 60) {
 			return;
 		}
