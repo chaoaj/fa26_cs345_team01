@@ -130,11 +130,15 @@ class Ability {
                         || this.team === AbilityTeam.ENEMY && trp.team) {
                         continue;
                     }
-                    const dst = trp.position.distanceTo(center);
-                    const sizeBase = trp.getDirectionalRadius(center);
-                    if (dst > sizeBase * 1.25) {
-                        continue;
-                    }
+					const lPos = new Position(trp.position.x, trp.position.y);
+					const bOffset = trp.baseSize.baseOffset;
+					lPos.y -= bOffset.y;
+					lPos.x += (trp.facingLeft ? 1 : -1) * bOffset.x
+					const dst = lPos.distanceTo(mPos) - (trp.getDirectionalRadius(center) / 2);
+					const sizeBase = trp.getDirectionalRadius(mPos);
+					if (dst > sizeBase * 1.1) {
+						continue;
+					}
                     const cDst = dst - sizeBase;
                     if (cDst < maxDst) {
                         maxDst = cDst;
