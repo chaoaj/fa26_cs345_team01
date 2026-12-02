@@ -366,6 +366,9 @@ class Troop {
 		if (this.squad.troops.length === 0) {
 			this.squad.dead = true;
 		}
+		if (!this.playerOwned) {
+			mode.ui.currency += this.squad.base.curPer;
+		}
 	}
 
 	attack(weapon) {
@@ -373,7 +376,6 @@ class Troop {
 			return;
 		const target = weapon.target;
 		const baseWeapon = weapon.mount.weapon;
-		console.log(`${this.id} attacking ${target.id} with ${baseWeapon.name}`)
 		const wPos = new Position(this.position.x, this.position.y);
 		wPos.y += weapon.mount.offset.y;
 		wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
