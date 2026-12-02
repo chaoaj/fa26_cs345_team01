@@ -163,7 +163,7 @@ class Troop {
 		}
 
 		// Calculate distance to move this frame
-		const step = Math.min(this.base.speed * dt, distance);
+		const step = Math.min(this.calcSpeed * dt, distance);
 		this.velocity.x += (dx / distance) * step;
 		this.velocity.y += (dy / distance) * step;
 		this.velocity.angle = Math.atan2(dy, dx);

@@ -30,6 +30,7 @@ class Ability {
         this.cooldown = data.cooldown ?? 0;
         this.activeCooldown = 0;
         this.cost = data.cost ?? 0;
+        this.visualTime = data.visualTime ?? 1;
 
         this.type = data.type;
         this.team = data.team;
@@ -101,7 +102,7 @@ class Ability {
         if (this.show > 0) {
             push();
             translate(this.showCenter.x, this.showCenter.y);
-            this.visual.draw(this.show, 1);
+            this.visual.draw(this.show, this.visualTime);
             pop();
             this.show -= dt;
         }
@@ -176,7 +177,7 @@ class Ability {
             }
         }
         this.activeCooldown = this.cooldown;
-        this.show = 1;
+        this.show = this.visualTime;
         this.showCenter = center;
         mode.currency -= this.cost;
     }
