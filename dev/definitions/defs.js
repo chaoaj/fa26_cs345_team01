@@ -47,6 +47,18 @@ const BASES = {
 		imageW: 27,
 		imageH: 27
 	},
+	BOLT: {
+		baseW: 19.5,
+		baseH: 18,
+		imageW: 19.5,
+		imageH: 18
+	},
+	BULLET: {
+		baseW: 16.5,
+		baseH: 16.5,
+		imageW: 16.5,
+		imageH: 16.5
+	},
 	treeGreen: {
 		baseW: 44, baseH: 32,
 		imageW: 64, imageH: 128,
@@ -294,7 +306,9 @@ const TROOP_OBJECTS = {
 	scythe: { x: 128, y: 0, w: 16, h: 32 },
 	club: { x: 128, y: 48, w: 16, h: 16 },
 	fireball: { x: 174, y: 46, w: 9, h: 9 },
-	arrow: { x: 171, y: 69, w: 18, h: 18 }
+	arrow: { x: 171, y: 69, w: 18, h: 18 },
+	bolt: { x: 169, y: 107, w: 13, h: 12 },
+	bullet: { x: 170, y: 138, w: 11, h: 11 }
 };
 
 // defintions for weapon objects
@@ -304,7 +318,7 @@ const WEAPON_DEFS = {
 		name: 'Sword',
 		type: 'melee',
 		damage: 3,
-		attackSpeed: 1.5,
+		attackSpeed: 3,
 		range: 64,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['sword'];
@@ -323,7 +337,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 2,
 		attackSpeed: 4,
-		range: 800,
+		range: 1000,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['arrow'];
@@ -335,7 +349,8 @@ const WEAPON_DEFS = {
 				}
 			}),
 			speed: 240,
-			base: BASES.ARROW
+			base: BASES.ARROW,
+			offset: new Position(0, -TROOP_OBJECTS.bow.h)
 		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['bow'];
@@ -366,7 +381,8 @@ const WEAPON_DEFS = {
 				}
 			}),
 			speed: 240,
-			base: BASES.FIREBALL
+			base: BASES.FIREBALL,
+			offset: new Position(0, -TROOP_OBJECTS.wand.h)
 		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['wand'];
@@ -384,7 +400,7 @@ const WEAPON_DEFS = {
 		name: 'Dagger',
 		type: 'melee',
 		damage: 2.5,
-		attackSpeed: 1.2,
+		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['dagger'];
@@ -402,8 +418,23 @@ const WEAPON_DEFS = {
 		name: 'Crossbow',
 		type: 'projectile',
 		damage: 4,
-		attackSpeed: 0.6,
-		range: 120,
+		ap: 2,
+		attackSpeed: 5,
+		range: 1000,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['bolt'];
+				let scaleFactor = 1.5;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 240,
+			base: BASES.BOLT,
+			offset: new Position(0, -TROOP_OBJECTS.crossbow.h)
+		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['crossbow'];
 			let scaleFactor = 2;
@@ -420,8 +451,23 @@ const WEAPON_DEFS = {
 		name: 'Steam Rifle',
 		type: 'projectile',
 		damage: 4,
-		attackSpeed: 0.8,
-		range: 130,
+		ap: 3,
+		attackSpeed: 6,
+		range: 1200,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['bullet'];
+				let scaleFactor = 1.5;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 250,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
+		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['steam_rifle'];
 			let scaleFactor = 2;
@@ -438,8 +484,8 @@ const WEAPON_DEFS = {
 		name: 'Steam Wrench',
 		type: 'melee',
 		damage: 4,
-		attackSpeed: 1,
-		range: 12,
+		attackSpeed: 4,
+		range: 32,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['steam_wrench'];
 			let scaleFactor = 2;
@@ -456,8 +502,9 @@ const WEAPON_DEFS = {
 		name: 'Axe',
 		type: 'melee',
 		damage: 5,
-		attackSpeed: 1.2,
-		range: 14,
+		ap: 1,
+		attackSpeed: 3.5,
+		range: 48,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['axe'];
 			let scaleFactor = 2;
@@ -474,8 +521,22 @@ const WEAPON_DEFS = {
 		name: 'Pistol',
 		type: 'projectile',
 		damage: 5,
-		attackSpeed: 1.2,
-		range: 14,
+		attackSpeed: 6,
+		range: 900,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['bullet'];
+				let scaleFactor = 1.5;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 250,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
+		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['pistol'];
 			let scaleFactor = 2;
@@ -493,8 +554,9 @@ const WEAPON_DEFS = {
 		name: 'Scythe',
 		type: 'melee',
 		damage: 6,
-		attackSpeed: 1.0,
-		range: 16,
+		ap: 2,
+		attackSpeed: 15,
+		range: 48,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['scythe'];
 			let scaleFactor = 2;
@@ -511,8 +573,9 @@ const WEAPON_DEFS = {
 		name: 'Club',
 		type: 'melee',
 		damage: 5,
-		attackSpeed: 1.2,
-		range: 14,
+		ap: 2,
+		attackSpeed: 3,
+		range: 32,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['club'];
 			let scaleFactor = 2;

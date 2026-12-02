@@ -367,7 +367,8 @@ class Troop {
 				damageTroop(this, target, baseWeapon.damage, baseWeapon.ap);
 				break;
 			case 'projectile':
-				new ProjectileInstance(wPos, wPos.angleTo(target.position), this, baseWeapon)
+				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset)
+				new ProjectileInstance(pPos, pPos.angleTo(target.position), this, baseWeapon)
 				// TODO FIRE
 				break;
 		}
