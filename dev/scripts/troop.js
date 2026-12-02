@@ -100,6 +100,7 @@ class Troop {
 		this.calcArmor = base.armor;
 		this.calcSpeed = base.speed;
 		this.calcReload = 1;
+		this.stunned = false;
 	}
 
 	get mass() {
@@ -125,7 +126,7 @@ class Troop {
 	}
 
 	updateMovement(dt) {
-		if (this.base.static)
+		if (this.base.static || this.stunned)
 			return;
 		this.moveBackTime -= dt;
 		if (this.moveTo === null) {
@@ -222,9 +223,12 @@ class Troop {
 	 * @param {Troop[]} troops troops to search for a target
 	 */
 	tick(dt) {
-		const stunned = this.processStatusEffects(dt);
-		if (stunned)
+		this.stunned = this.processStatusEffects(dt);
+		if (this.stunned)
 			return;
+		if (this.isInRiver()) {
+			this.calcSpeed *= 0.5;
+		}
 		// Targeting
 		let target = this.weapons[0]?.target;
 		if (!target || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
@@ -317,6 +321,20 @@ class Troop {
 			}
 		}
 		return result;
+	}
+
+	isInRiver(buffer = 16) {
+		const index = Math.floor((this.position.y + 20) / 8);
+		const p1 = mode.river[index];
+		const p2 = mode.river[index + 1];
+
+		if (!p1 || !p2)
+			return false;
+
+		const t = constrain((this.position.y - p1.y) / (p2.y - p1.y), 0, 1);
+		const riverX = lerp(p1.x, p2.x, t);
+
+		return Math.abs(this.position.x - riverX) < buffer + this.baseSize.baseW / 2;
 	}
 
 	/**
