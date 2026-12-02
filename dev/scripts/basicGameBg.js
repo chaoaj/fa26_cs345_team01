@@ -54,6 +54,7 @@ class GameScreen {
 		this.troops = [];
 		this.colliders = [];
 		this.drawables = [];
+		this.projectiles = [];
 		this.playerSquads = new Set();
 		this.enemySquads = new Set();
 		this.playerTeam = { colors: TEAMS.PLAYER };
@@ -76,7 +77,7 @@ class GameScreen {
 		this.towerY = MAP_H / 2;
 		const squadBase = squadBases.base;
 		this.tower = new Squad(this.towerX, this.towerY, 0, squadBase, true, this);
-
+		const enemy = new Squad(this.towerX - 300, this.towerY, 0, squadBases.goblin_squad, false, this);
 		// Central base health
 		this.baseMaxHealth = troopBases.base ? troopBases.base.health : 100;
 		this.baseHealth = this.baseMaxHealth;
@@ -357,7 +358,11 @@ class GameScreen {
 			solveCollisions(contacts, 5);
 			for (const troop of this.troops) {
 				troop.finishMovement(gameDt);
+				troop.tick(gameDt);
 			}
+		}
+		for (const proj of this.projectiles) {
+			proj.tick(gameDt);
 		}
 		const sel = {};
 		if (this.ui.selectedAbility) {
@@ -386,17 +391,6 @@ class GameScreen {
 					break;
 			}
 		}
-		if (this.selectedSquad) {
-			stroke(255, 215, 0);
-			noFill();
-			for (const troop of this.selectedSquad.troops) {
-				if (troop.id in sel)
-					continue;
-				const base = troop.baseSize;
-				strokeWeight(base.baseH / 3);
-				ellipse(troop.position.x, troop.position.y, base.baseW * 2, base.baseH * 2);
-			}
-		}
 		for (const drawable of this.drawables) {
 			if (!camera.isInBounds(drawable.position, drawable.baseSize))
 				continue;
@@ -423,12 +417,20 @@ class GameScreen {
 				if (camera.zoom < 1 && dx * dx + dy * dy > 1)
 					continue;
 			}
-			if (drawable instanceof Troop && drawable.id in sel) {
-				stroke(0, 255, 0);
-				noFill();
-				const base = drawable.baseSize;
-				strokeWeight(base.baseH / 3);
-				ellipse(drawable.position.x, drawable.position.y, base.baseW * 2, base.baseH * 2);
+			if (drawable instanceof Troop) {
+				if (drawable.id in sel) {
+					stroke(0, 255, 0);
+					noFill();
+					const base = drawable.baseSize;
+					strokeWeight(base.baseH / 3);
+					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2, base.baseH * 2);
+				} else if (drawable.squad === this.selectedSquad) {
+					stroke(255, 215, 0);
+					noFill();
+					const base = drawable.baseSize;
+					strokeWeight(base.baseH / 3);
+					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2, base.baseH * 2);
+				}
 			}
 			drawable.draw();
 			if (gameState.debugMode) {
@@ -455,6 +457,11 @@ class GameScreen {
 		this.registerCollider(obj);
 		this.registerDraw(obj);
 	}
+	removeTroop(troop) {
+		this.troops.splice(this.troops.indexOf(troop), 1);
+		this.colliders.splice(this.colliders.indexOf(troop), 1);
+		this.drawables.splice(this.drawables.indexOf(troop), 1);
+	}
 	registerMapObj(obj) {
 		this.mapObjects.push(obj);
 		if (obj.collides) {
@@ -468,6 +475,14 @@ class GameScreen {
 	}
 	registerCollider(obj) {
 		this.colliders.push(obj);
+	}
+	registerProjectile(obj) {
+		this.registerDraw(obj);
+		this.projectiles.push(obj);
+	}
+	removeProjectile(obj) {
+		this.projectiles.splice(this.projectiles.indexOf(obj), 1);
+		this.drawables.splice(this.drawables.indexOf(obj), 1);
 	}
 	registerDraw(obj) {
 		this.drawables.push(obj);
@@ -508,8 +523,35 @@ class GameScreen {
 
 		// Right-click moves the currently selected squad to mPos
 		if (isRightClick) {
-			if (mouseY >= 60 && mouseY < this.ui.barY && this.selectedSquad) {
-				this.moveSquadTo(this.selectedSquad, mPos);
+			if (mouseY >= 60 && mouseY < this.ui.barY && this.selectedSquad && this.selectedSquad.playerOwned) {
+				let selected = null;
+				let maxDst = Infinity;
+				for (const trp of this.troops) {
+					if (trp.team)
+						continue;
+					const lPos = new Position(trp.position.x, trp.position.y);
+					const bOffset = trp.baseSize.baseOffset;
+					lPos.y -= bOffset.y;
+					lPos.x += (trp.facingLeft ? 1 : -1) * bOffset.x
+					const dst = lPos.distanceTo(mPos);
+					const sizeBase = trp.getDirectionalRadius(mPos);
+					if (dst > sizeBase * 1.1) {
+						continue;
+					}
+					const cDst = dst - sizeBase;
+					if (cDst < maxDst) {
+						maxDst = cDst;
+						selected = trp;
+					}
+					if (cDst < 0) {
+						break;
+					}
+				}
+				if (selected) {
+					this.selectedSquad.orderAttack(selected.squad);
+				} else {
+					this.moveSquadTo(this.selectedSquad, mPos);
+				}
 			}
 			return;
 		}
@@ -539,7 +581,11 @@ class GameScreen {
 		let selected = null;
 		let maxDst = Infinity;
 		for (const trp of this.troops) {
-			const dst = trp.position.distanceTo(mPos);
+			const lPos = new Position(trp.position.x, trp.position.y);
+			const bOffset = trp.baseSize.baseOffset;
+			lPos.y -= bOffset.y;
+			lPos.x += (trp.facingLeft ? 1 : -1) * bOffset.x
+			const dst = lPos.distanceTo(mPos);
 			const sizeBase = trp.getDirectionalRadius(mPos);
 			if (dst > sizeBase * 1.25) {
 				continue;

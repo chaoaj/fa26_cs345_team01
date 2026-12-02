@@ -11,7 +11,6 @@ class TroopBase {
 		this.weapons = data.weapons ?? [];
 		this.visual = data.visual ?? null;
 		this.static = data.static ?? false;
-		this.timer = 0;
 		this.baseSize = data.base ?? BASES.DEFAULT;
 		this.size = data.size ?? this.baseSize.imageW;
 		this.sizeY = data.sizeY ?? this.baseSize.imageH;
@@ -85,6 +84,8 @@ class Troop {
 			reload: 0,
 			target: null
 		}));
+		this.minRange = this.weapons.length > 0 ? this.weapons.reduce((min, r) => r.mount.weapon.range < min ? r.mount.weapon.range : min, Infinity) : 1;
+		this.minRange *= 0.9;
 		this.moveTo = base.moveTo;
 		this.moveBack = null;
 		this.moveBackTime = 0;
@@ -111,6 +112,10 @@ class Troop {
 
 	get baseSize() {
 		return this.base.baseSize;
+	}
+
+	get facingLeft() {
+		return Math.cos(this.position.angle) < 0;
 	}
 
 	orderMove(position) {
@@ -190,7 +195,7 @@ class Troop {
 	}
 
 	draw() {
-		const facingLeft = Math.abs(this.position.angle) > Math.PI / 2;
+		const facingLeft = this.facingLeft;
 		const bOffset = this.base.baseSize.baseOffset;
 		push();
         imageMode(CENTER);
@@ -222,27 +227,32 @@ class Troop {
 			return;
 		// Targeting
 		let target = this.weapons[0]?.target;
-		if (target == null) {
-			target = this.getNearestEnemy(troops);
+		if (!target || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
+			target = this.getNearestEnemy(mode.troops, this.facingLeft);
+			if (!target && !this.moveTo) {
+				const newAngle = this.position.angle + Math.PI;
+				const correctAngle = Math.atan2(Math.sin(newAngle), Math.cos(newAngle))
+				target = this.getNearestEnemy(mode.troops, !this.facingLeft);
+				if (target) {
+					this.position.angle = correctAngle;
+				}
+			}
 		}
 		for (const weapon of this.weapons) {
-			weapon.target = target;
-		}
-
-		// TODO Implement Movement
-		if (target != null) {
-			if (this.weapons[0].range >= this.position.distanceTo(target.position)) {
-				this.moveTo = null;
-			} else {
-				this.moveTo = target.position;
+			weapon.reload -= dt * this.calcReload;
+			if (!this.checkTarget(weapon, weapon.target))
+				weapon.target = target;
+			// Handle attack/reset reload logic
+			if (weapon.reload <= 0) {
+				this.attack(weapon);
 			}
 		}
 
-		// Attack
-		this.timer += dt * this.calcReload;
-		if (this.timer >= 60 / this.weapons[0].attackSpeed) {
-			this.timer -= 60 / this.weapons[0].attackSpeed;
-			this.attack(target);
+		// Move if Attack Order
+		if (target !== null && this.squad.attack && !this.moveTo) {
+			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
+			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
+			this.moveTo = tPos;
 		}
 	}
 
@@ -294,7 +304,13 @@ class Troop {
 		return result;
 	}
 
-	getNearestEnemy(troops) {
+	/**
+	 * Get nearest enemy in direction. True for to left, false for to right
+	 * @param {Troop[]} troops 	troops
+	 * @param {boolean} dir 	true for closest on left, false for closest on right
+	 * @returns {Troop}			target
+	 */
+	getNearestEnemy(troops, dir) {
 		let nearestEnemy = null;
 		let nearestDistance = Infinity;
 
@@ -302,9 +318,10 @@ class Troop {
 			if (troop === this || troop.team === this.team || troop.health <= 0) {
 				continue;
 			}
-
+			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
+				continue;
 			const distance = this.position.distanceTo(troop.position);
-			if (distance < nearestDistance) {
+			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
 				nearestEnemy = troop;
 				nearestDistance = distance;
 			}
@@ -312,19 +329,49 @@ class Troop {
 		return nearestEnemy;
 	}
 
-	damage(amount) {
-		this.health -= (amount - this.armor);
+	checkTarget(weapon, target) {
+		if (!target || target.health <= 0 || target.team === this.team) {
+			return false;
+		}
+		const wPos = new Position(this.position.x, this.position.y);
+		wPos.y += weapon.mount.offset.y;
+		wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
+		const facing = this.facingLeft;
+		const wFacing = Math.cos(wPos.angleTo(target.position)) < 0;
+		if (facing !== wFacing)
+			return false;
+		const dst = wPos.distanceTo(target.position) - target.getBaseDirectionalRadius(wPos);
+		return dst <= weapon.mount.weapon.range;
 	}
 
-	attack(target) {
-		if (target != null && this.weapons[0].range >= this.position.distanceTo(target.position)) {
-			if (this.weapons[0].type === 'melee') {
-				target.damage(this.weapons[0].damage);
-			} else if (this.weapons[0].type === 'projectile') {
-				// TODO Implement projectile attack logic
-			}
-
+	die() {
+		mode.removeTroop(this);
+		this.squad.troops.splice(this.squad.troops.indexOf(this), 1);
+		this.squad.allTroops[this.base.id].count--;
+		if (this.squad.troops.length === 0) {
+			this.squad.dead = true;
 		}
+	}
+
+	attack(weapon) {
+		if (!this.checkTarget(weapon, weapon.target))
+			return;
+		const target = weapon.target;
+		const baseWeapon = weapon.mount.weapon;
+		console.log(`${this.id} attacking ${target.id} with ${baseWeapon.name}`)
+		const wPos = new Position(this.position.x, this.position.y);
+		wPos.y += weapon.mount.offset.y;
+		wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
+		switch (baseWeapon.type) {
+			case 'melee':
+				damageTroop(this, target, baseWeapon.damage, baseWeapon.ap);
+				break;
+			case 'projectile':
+				new ProjectileInstance(wPos, wPos.angleTo(target.position), this, baseWeapon)
+				// TODO FIRE
+				break;
+		}
+		weapon.reload = baseWeapon.attackSpeed;
 	}
 
     getDirectionalRadius(pos) {
@@ -334,6 +381,21 @@ class Troop {
     getBaseDirectionalRadius(pos) {
 		return this.base.getBaseDirectionalRadius(pos.angleTo(this.position));
     }
+}
+
+function damageTroop(dealer, target, dmg, ap) {
+	const effectiveArmor = target.calcArmor - ap;
+	const effectiveDMG = dmg * Math.max(1 - (effectiveArmor * 0.1), 0.05);
+	target.health -= effectiveDMG;
+	if (target.health <= 0) {
+		target.die();
+		dealer.squad.allTroops[dealer.base.id].kills++;
+		if (target.squad.dead) {
+			dealer.squad.attack = null;
+			const sPos = dealer.squad.currentPos;
+			dealer.squad.move(sPos.x, sPos.y);
+		}
+	}
 }
 
 function defineItems() {

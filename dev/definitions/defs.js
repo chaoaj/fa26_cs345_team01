@@ -35,6 +35,18 @@ const BASES = {
 		imageW: 192,
 		imageH: 324
 	},
+	FIREBALL: {
+		baseW: 18,
+		baseH: 18,
+		imageW: 18,
+		imageH: 18
+	},
+	ARROW: {
+		baseW: 27,
+		baseH: 27,
+		imageW: 27,
+		imageH: 27
+	},
 	treeGreen: {
 		baseW: 44, baseH: 32,
 		imageW: 64, imageH: 128,
@@ -281,6 +293,8 @@ const TROOP_OBJECTS = {
 	pistol: { x: 128, y: 240, w: 16, h: 16 },
 	scythe: { x: 128, y: 0, w: 16, h: 32 },
 	club: { x: 128, y: 48, w: 16, h: 16 },
+	fireball: { x: 174, y: 46, w: 9, h: 9 },
+	arrow: { x: 171, y: 69, w: 18, h: 18 }
 };
 
 // defintions for weapon objects
@@ -291,7 +305,7 @@ const WEAPON_DEFS = {
 		type: 'melee',
 		damage: 3,
 		attackSpeed: 1.5,
-		range: 10,
+		range: 64,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['sword'];
 			let scaleFactor = 2;
@@ -308,8 +322,21 @@ const WEAPON_DEFS = {
 		name: 'Bow',
 		type: 'projectile',
 		damage: 2,
-		attackSpeed: 0.5,
-		range: 100,
+		attackSpeed: 4,
+		range: 800,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['arrow'];
+				let scaleFactor = 1.5;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 240,
+			base: BASES.ARROW
+		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['bow'];
 			let scaleFactor = 2;
@@ -326,12 +353,20 @@ const WEAPON_DEFS = {
 		name: 'Wand',
 		type: 'projectile',
 		damage: 5,
-		attackSpeed: 0.75,
-		range: 110,
+		attackSpeed: 5,
+		range: 800,
 		projectile: {
-			kind: 'fireball',
-			radius: 6,
-			speed: 240
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['fireball'];
+				let scaleFactor = 2;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 240,
+			base: BASES.FIREBALL
 		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['wand'];
@@ -350,7 +385,7 @@ const WEAPON_DEFS = {
 		type: 'melee',
 		damage: 2.5,
 		attackSpeed: 1.2,
-		range: 7,
+		range: 32,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['dagger'];
 			let scaleFactor = 2;

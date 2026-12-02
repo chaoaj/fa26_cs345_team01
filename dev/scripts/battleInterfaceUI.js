@@ -509,12 +509,10 @@ class BattleInterfaceUI {
      */
     getSquadHealth(squad) {
         let current = 0;
-        let max = 0;
         for (const troop of squad.troops) {
             current += Math.max(0, troop.health);
-            max += troop.base.health;
         }
-        return { current, max };
+        return { current, max: squad.maxHealth };
     }
 
     /**

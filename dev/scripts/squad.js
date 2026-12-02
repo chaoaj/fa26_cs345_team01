@@ -98,6 +98,7 @@ class Squad {
 		this.allTroops = {};
 		this.attack = null;
 		this.dead = false;
+		this.maxHealth = 0;
 		for (let i = 0; i < base.startingTroops.length; i++) { // Spawn count of troops
 			const troop = base.startingTroops[i].troop;
 			for (let j = 0; j < base.startingTroops[i].count; j++) {
@@ -114,6 +115,7 @@ class Squad {
 				kills: 0,
 				i: i
 			}
+			this.maxHealth += base.startingTroops[i].count * troop.health;
 		}
 
 		// Data to reform squad after every 20% losses
@@ -150,6 +152,8 @@ class Squad {
 	 * @param {number} dt	delta time in seconds
 	 */
 	tick(dt) {
+		if (this.dead)
+			return;
 		this.avgPos = this.currentPos;
 		this.disPos = 0;
 		for (const troop of this.troops) {
@@ -200,39 +204,10 @@ class Squad {
 	 * @param {Squad} squad squad to attack
 	 */
 	orderAttack(squad) {
+		console.log(`${this.base.name} ordered to attack ${squad.base.name}`)
 		this.attack = squad;
 		if (this.base.static)
 			return;
-		let maxRange = 0;
-		for (const troopEntry of Object.values(this.allTroops)) {
-			for (const mount of troopEntry.base.weapons) {
-				if (mount.weapon.range[1] > maxRange)
-					maxRange = mount.weapon.range[1];
-			}
-		}
-		for (const troop of this.troops) {
-			for (const wep of troop.weapons) {
-				troop.getTarget(wep, wep.mount.weapon);
-			}
-		}
-
-		const squadPos = squad.currentPos;
-		const ownPos = this.currentPos;
-
-		const diff = squadPos.subtract(ownPos);
-		const distance = diff.distance;
-
-		console.log(`${this.base.name} is attacking ${squad.base.name}`)
-		if (distance <= maxRange)
-			return;
-		squadPos.angle = squadPos.angleTo(ownPos);
-		// Point maxRange away from the enemy squad
-		const attackPos = squadPos.addOffset(
-			maxRange,
-			0
-		);
-
-		this.move(attackPos.x, attackPos.y);
 	}
 
 	/**
