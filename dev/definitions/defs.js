@@ -1302,8 +1302,8 @@ const ABILITY_DEFS = {
 			ellipse(0, 0, 80);
 		})
 	},
-	buff_area: {
-		name: "Buff Area",
+	buff_squad: {
+		name: "Buff Squad",
 		regen: 0.25,
 		toughen: 1,
 		speed: 1,
@@ -1311,8 +1311,7 @@ const ABILITY_DEFS = {
 		length: 4,
 		type: AbilityType.BUFF,
 		team: AbilityTeam.OWN,
-		target: AbilityTarget.AREA,
-		radius: 100,
+		target: AbilityTarget.SQUAD,
 		faction: 'spiritbound',
 		cooldown: 5,
 		cost: 1000,
@@ -1322,9 +1321,6 @@ const ABILITY_DEFS = {
 			ellipse(0, 0, 30);
 		}),
 		visual: new Visual(function (cols, maxtime) {
-			fill(0, 255, 0, cols / maxtime * 100);
-			strokeWeight(0);
-			ellipse(0, 0, 200);
 		})
 	},
 	artillery_barrage: {
