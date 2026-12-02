@@ -321,6 +321,15 @@ class GameScreen {
 		// Game time: scaled by speed, 0 while paused. Use gameDt for anything that should
 		// freeze on pause (timers, troop movement, attacks). Camera movement keeps the real dt
 		const gameDt = dt * this.timeScale;
+
+    // check base health (triggger game over is health <= 0)
+    if (this.tower?.troops) {
+			this.baseHealth = this.tower.troops.reduce((sum, t) => sum + Math.max(0, t.health), 0);
+		}
+		if (this.baseHealth <= 0) {
+			mode = new GameOverScreen();
+			return;
+		}
 		for (const ability of Object.values(abilities)) {
 			ability.tick(gameDt);
 		}
