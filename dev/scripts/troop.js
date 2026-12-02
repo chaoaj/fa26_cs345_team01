@@ -18,9 +18,9 @@ class TroopBase {
 		troopBases[id] = this;
 	}
 
-	draw(size=this.size) {
+	draw(size = this.size) {
 		push();
-        imageMode(CENTER);
+		imageMode(CENTER);
 		scale(size / this.maxSize);
 		this.visual.draw([255, 0, 0], 0);
 		// this.visual.draw(this.team.colors);
@@ -33,17 +33,17 @@ class TroopBase {
 		pop();
 	}
 
-    getDirectionalRadius(angle) {
-        if (this.size == this.sizeY)
-            return this.size / 2;
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
+	getDirectionalRadius(angle) {
+		if (this.size == this.sizeY)
+			return this.size / 2;
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
 
-        return Math.sqrt(
-            this.size * this.size * cos * cos +
-            this.sizeY * this.sizeY * sin * sin
-        ) / 2;
-    }
+		return Math.sqrt(
+			this.size * this.size * cos * cos +
+			this.sizeY * this.sizeY * sin * sin
+		) / 2;
+	}
 
 	getBaseDirectionalRadius(angle) {
 		const w = this.baseSize.baseW / 2;
@@ -198,7 +198,7 @@ class Troop {
 		const facingLeft = this.facingLeft;
 		const bOffset = this.base.baseSize.baseOffset;
 		push();
-        imageMode(CENTER);
+		imageMode(CENTER);
 		translate(this.position.x, this.position.y);
 		if (facingLeft) {
 			scale(-1, 1);
@@ -371,7 +371,10 @@ class Troop {
 				const accuracy = baseWeapon.projectile.accuracy;
 				const variance = (1 - accuracy / 100) * Math.PI / 4;
 				const randomAngle = gameState.random.range(-variance, variance);
-				const calcDir = pPos.angleTo(target.position) + randomAngle;
+				const tPos = new Position(target.position.x, target.position.y);
+				tPos.y -= target.baseSize.baseOffset.y + target.baseSize.hitOffset.y;
+				tPos.x += (target.facingLeft ? 1 : -1) * (target.baseSize.baseOffset.x - target.baseSize.hitOffset.x);
+				const calcDir = pPos.angleTo(tPos) + randomAngle;
 				const dir = Math.atan2(Math.sin(calcDir), Math.cos(calcDir))
 				new ProjectileInstance(pPos, dir, this, baseWeapon)
 				break;
@@ -379,13 +382,13 @@ class Troop {
 		weapon.reload = baseWeapon.attackSpeed;
 	}
 
-    getDirectionalRadius(pos) {
+	getDirectionalRadius(pos) {
 		return this.base.getDirectionalRadius(pos.angleTo(this.position));
-    }
+	}
 
-    getBaseDirectionalRadius(pos) {
+	getBaseDirectionalRadius(pos) {
 		return this.base.getBaseDirectionalRadius(pos.angleTo(this.position));
-    }
+	}
 }
 
 function damageTroop(dealer, target, dmg, ap) {

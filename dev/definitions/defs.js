@@ -4,6 +4,8 @@ const BASES = {
 		baseH: 10,
 		imageW: 64,
 		imageH: 64,
+		hitW: 24,
+		hitH: 52
 		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
 	},
 	DEFAULT_NO_COLLISION: {
@@ -11,7 +13,9 @@ const BASES = {
 		baseH: 10,
 		imageW: 64,
 		imageH: 64,
-		collides: false
+		collides: false,
+		hitW: 24,
+		hitH: 52
 		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
 	},
 	DRAGON: {
@@ -20,20 +24,28 @@ const BASES = {
 		baseW: 56,
 		baseH: 28,
 		baseOffset: new Position(-4, 40),
-		collides: false
+		collides: false,
+		hitW: 56,
+		hitH: 32,
+		hitOffset: new Position(-4, -6)
 	},
 	GOBLIN: {
 		imageW: 64,
 		imageH: 38,
 		baseW: 24,
 		baseH: 8,
-		baseOffset: new Position(-4, 15)
+		baseOffset: new Position(-4, 15),
+		hitW: 24,
+		hitH: 32,
+		hitOffset: new Position(-3, -2)
 	},
 	TOWER: {
 		baseW: 126,
 		baseH: 96,
 		imageW: 192,
-		imageH: 324
+		imageH: 324,
+		hitW: 124,
+		hitH: 260
 	},
 	FIREBALL: {
 		baseW: 18,
@@ -49,142 +61,187 @@ const BASES = {
 	},
 	ARROW: {
 		baseW: 27,
-		baseH: 27,
+		baseH: 5,
 		imageW: 27,
-		imageH: 27
+		imageH: 27,
+		baseOffset: new Position(0, 0),
+		hitW: 27,
+		hitH: 6,
+		hitOffset: new Position(0, -1)
 	},
 	BOLT: {
 		baseW: 19.5,
-		baseH: 18,
+		baseH: 6,
 		imageW: 19.5,
-		imageH: 18
+		imageH: 18,
+		baseOffset: new Position(0, 0),
+		hitW: 19.5,
+		hitH: 6,
+		hitOffset: new Position(0, 0)
 	},
 	BULLET: {
 		baseW: 16.5,
-		baseH: 16.5,
+		baseH: 4,
 		imageW: 16.5,
-		imageH: 16.5
+		imageH: 16.5,
+		baseOffset: new Position(0, 0),
+		hitW: 16.5,
+		hitH: 4,
+		hitOffset: new Position(0, 0)
 	},
 	treeGreen: {
 		baseW: 44, baseH: 32,
 		imageW: 64, imageH: 128,
-		baseOffset: new Position(7, 44)
+		baseOffset: new Position(7, 44),
+		hitW: 14, hitH: 96,
+		hitOffset: new Position(6, 8)
 	},
 	treePine: {
 		baseW: 40, baseH: 32,
 		imageW: 64, imageH: 128,
-		baseOffset: new Position(5, 40)
+		baseOffset: new Position(5, 40),
+		hitW: 14, hitH: 96,
+		hitOffset: new Position(4, 8)
 	},
 	logHorizontal: {
 		baseW: 100, baseH: 32,
 		imageW: 128, imageH: 64,
-		baseOffset: new Position(0, 0)
+		baseOffset: new Position(0, 0),
+		hittable: false
 	},
 	bush: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
 		collides: false,
-		baseOffset: new Position(0, 0)
+		baseOffset: new Position(0, 0),
+		hittable: false
 	},
 	deadTree: {
 		baseW: 50, baseH: 32,
 		imageW: 64, imageH: 128,
-		baseOffset: new Position(3, 36)
+		baseOffset: new Position(3, 36),
+		hitW: 12, hitH: 96,
+		hitOffset: new Position(1, 8)
 	},
 	mushroomCluster: {
 		baseW: 32, baseH: 10,
 		imageW: 64, imageH: 64,
 		collides: false,
-		baseOffset: new Position(4, 20)
+		baseOffset: new Position(4, 20),
+		hittable: false
 	},
 	tallRock: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(0, 6)
+		baseOffset: new Position(0, 6),
+		hitW: 36, hitH: 48,
+		hitOffset: new Position(0, -4)
 	},
 	stump: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(6, 12)
+		baseOffset: new Position(6, 12),
+		hittable: false
 	},
 	simpleRock: {
 		baseW: 52, baseH: 28,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(4, 8)
+		baseOffset: new Position(4, 8),
+		hittable: false
 	},
 	rockPair: {
 		baseW: 48, baseH: 20,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(0, 6)
+		baseOffset: new Position(0, 6),
+		hittable: false
 	},
 	singleMushroom: {
 		baseW: 16, baseH: 10,
 		imageW: 64, imageH: 64,
 		collides: false,
-		baseOffset: new Position(-4, 20)
+		baseOffset: new Position(-4, 20),
+		hittable: false
 	},
 	rockCluster: {
 		baseW: 64, baseH: 32,
 		imageW: 128, imageH: 64,
-		baseOffset: new Position(2, 6)
+		baseOffset: new Position(2, 6),
+		hitW: 48, hitH: 44,
+		hitOffset: new Position(2, -2)
 	},
 	willowTree: {
 		baseW: 56, baseH: 32,
 		imageW: 128, imageH: 128,
-		baseOffset: new Position(0, 44)
+		baseOffset: new Position(0, 44),
+		hitW: 18, hitH: 96,
+		hitOffset: new Position(3, 12)
 	},
 	fence: {
 		baseW: 108, baseH: 32,
 		imageW: 128, imageH: 64,
-		baseOffset: new Position(-1, 12)
+		baseOffset: new Position(-1, 12),
+		hitW: 108, hitH: 28,
+		hitOffset: new Position(-1, -2)
 	},
 	scarecrow: {
 		baseW: 22, baseH: 36,
 		imageW: 64, imageH: 128,
-		baseOffset: new Position(0, 28)
+		baseOffset: new Position(0, 28),
+		hittable: false
 	},
 	pumpkins: {
 		baseW: 48, baseH: 32,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(0, 10)
+		baseOffset: new Position(0, 10),
+		hitW: 44, hitH: 32,
+		hitOffset: new Position(0, 5)
 	},
 	fern: {
 		baseW: 32, baseH: 10,
 		imageW: 64, imageH: 64,
 		collides: false,
-		baseOffset: new Position(2, 18)
+		baseOffset: new Position(2, 18),
+		hittable: false
 	},
 	flatRock: {
 		baseW: 56, baseH: 24,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(2, 4)
+		baseOffset: new Position(2, 4),
+		hittable: false
 	},
 	grassTuft1: {
 		imageW: 38.4, imageH: 38.4,
 		baseW: 20, baseH: 16,
 		baseOffset: new Position(-2, 8),
-		collides: false
+		collides: false,
+		hittable: false
 	},
 	grassTuft2: {
 		imageW: 38.4, imageH: 38.4,
 		baseW: 20, baseH: 16,
 		baseOffset: new Position(0, 8),
-		collides: false
-	},
-	tower: {
-		baseW: 84, baseH: 64,
-		imageW: 128, imageH: 216
+		collides: false,
+		hittable: false
 	}
 };
 
 function calculateOffsets() {
 	for (const value of Object.values(BASES)) {
-		if (!('collides' in value)) {
+		if (!('collides' in value))
 			value.collides = true;
+		if (!('hittable' in value))
+			value.hittable = true;
+		if (!('baseOffset' in value)) {
+			value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);
 		}
-		if ('baseOffset' in value)
-			continue;
-		value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);
+		if (value.hittable) {
+			if (!('hitW' in value))
+				value.hitW = value.baseW;
+			if (!('hitH' in value))
+				value.hitH = value.baseH;
+			if (!('hitOffset' in value))
+				value.hitOffset = new Position(0, (value.imageH - value.hitH) / 2);
+		}
 	}
 }
 calculateOffsets();
@@ -405,7 +462,7 @@ const WEAPON_DEFS = {
 	fire_breath: {
 		name: 'Fiery Breath',
 		type: 'projectile',
-		damage: 0.25,
+		damage: 0.5,
 		ap: 2,
 		attackSpeed: 0.1,
 		range: 200,

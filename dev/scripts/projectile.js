@@ -36,9 +36,9 @@ class ProjectileInstance {
             return;
         }
         this.lifespan -= dt;
-        const nPos = this.position.addOffset(this.baseProj.speed * dt, 0, 0);
-		const dx = nPos.x - this.position.x;
-		const dy = nPos.y - this.position.y;
+        const nPos = this.position.addOffset(this.toRemove ? 0 : this.baseProj.speed * dt, 0, 0);
+        const dx = nPos.x - this.position.x;
+        const dy = nPos.y - this.position.y;
         this.velocity = new Position(dx, dy);
         if (this.position.x < 0 || this.position.x > MAP_W || this.position.y < 0 || this.position.y > MAP_H) {
             mode.removeProjectile(this);
@@ -47,14 +47,16 @@ class ProjectileInstance {
         if (this.toRemove) {
             this.continueOn--;
         } else {
-            for (const trp of mode.troops) {
-                if (trp.team === this.team || trp.health <= 0)
+            for (const trp of mode.drawables) {
+                if (!trp.baseSize.hittable)
                     continue;
-                if (getTroopContact(trp, this)) {
-                    damageTroop(this.shooter, trp, this.weapon.damage, this.weapon.ap);
+                if ((trp instanceof Troop && (trp.team === this.team || trp.health <= 0)) || (trp instanceof ProjectileInstance))
+                    continue;
+                if (getProjContact(trp, this)) {
+                    if (trp instanceof Troop)
+                        damageTroop(this.shooter, trp, this.weapon.damage, this.weapon.ap);
                     this.toRemove = true;
-                    this.position = nPos;
-                    return;
+                    this.continueOn = 2;
                 }
             }
         }
@@ -67,16 +69,95 @@ class ProjectileInstance {
 
     getBaseDirectionalRadius(oAngle) {
         const angle = oAngle - this.position.angle;
-		const w = this.baseSize.baseW / 2;
-		const h = this.baseSize.baseH / 2;
+        const w = this.baseSize.baseW / 2;
+        const h = this.baseSize.baseH / 2;
 
-		const cos = Math.cos(angle);
-		const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
 
-		// Just in case we divide by 0, do Infinity instead of NaN
-		return Math.min(
-			Math.abs(cos) > 0.000001 ? w / Math.abs(cos) : Infinity,
-			Math.abs(sin) > 0.000001 ? h / Math.abs(sin) : Infinity
-		);
+        // Just in case we divide by 0, do Infinity instead of NaN
+        return Math.min(
+            Math.abs(cos) > 0.000001 ? w / Math.abs(cos) : Infinity,
+            Math.abs(sin) > 0.000001 ? h / Math.abs(sin) : Infinity
+        );
     }
+}
+
+/**
+ * Checks if there's a troop contact
+ * @param {Troop} a              troop
+ * @param {ProjectileInstance} b projectile
+ * @returns {bolean}             if collides
+ */
+function getProjContact(a, b) {
+    const aPos = a.position.add(a.velocity);
+    const bPos = b.position.add(b.velocity);
+
+    const aBase = a.base ?? a;
+
+    function getCorners(obj, pos) {
+        const base = obj.baseSize;
+        const leftFacing = obj instanceof Troop && obj.facingLeft;
+
+        const ox = base.hitOffset.x - base.baseOffset.x;
+        const oy = base.hitOffset.y - base.baseOffset.y;
+
+        const offsetX = ox * (leftFacing ? -1 : 1);
+        const offsetY = oy;
+
+        const hw = base.hitW / 2;
+        const hh = base.hitH / 2;
+
+        const cos = Math.cos(pos.angle);
+        const sin = Math.sin(pos.angle);
+
+        const cx = pos.x + offsetX * cos - offsetY * sin;
+        const cy = pos.y + offsetX * sin + offsetY * cos;
+
+        return [
+            [-hw, -hh],
+            [hw, -hh],
+            [hw, hh],
+            [-hw, hh]
+        ].map(([x, y]) => ({
+            x: cx + x * cos - y * sin,
+            y: cy + x * sin + y * cos
+        }));
+    }
+
+    const cornersA = getCorners(a, aPos);
+    const cornersB = getCorners(b, bPos);
+
+    function overlaps(corners1, corners2) {
+        for (let i = 0; i < 4; i++) {
+            const p1 = corners1[i];
+            const p2 = corners1[(i + 1) % 4];
+
+            const axisX = -(p2.y - p1.y);
+            const axisY = p2.x - p1.x;
+
+            let minA = Infinity, maxA = -Infinity;
+            let minB = Infinity, maxB = -Infinity;
+
+            for (const p of corners1) {
+                const projection = p.x * axisX + p.y * axisY;
+                minA = Math.min(minA, projection);
+                maxA = Math.max(maxA, projection);
+            }
+
+            for (const p of corners2) {
+                const projection = p.x * axisX + p.y * axisY;
+                minB = Math.min(minB, projection);
+                maxB = Math.max(maxB, projection);
+            }
+
+            if (maxA < minB || maxB < minA)
+                return false;
+        }
+
+        return true;
+    }
+
+    return overlaps(cornersA, cornersB) &&
+           overlaps(cornersB, cornersA);
 }

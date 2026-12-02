@@ -440,9 +440,17 @@ class GameScreen {
 				stroke(255, 255, 255, 75);
 				rectMode(CENTER);
 				translate(drawable.position.x, drawable.position.y);
+				if (drawable instanceof ProjectileInstance) {
+					rotate(drawable.position.angle);
+					strokeWeight(1);
+				}
 				if (Math.abs(drawable.position.angle) > Math.PI / 2) // Facing left
 					scale(-1, 1);
 				rect(-drawable.baseSize.baseOffset.x, -drawable.baseSize.baseOffset.y, drawable.baseSize.imageW, drawable.baseSize.imageH);
+				if (drawable.baseSize.hittable) {
+					stroke(0, 0, 255);
+					rect(drawable.baseSize.hitOffset.x - drawable.baseSize.baseOffset.x, drawable.baseSize.hitOffset.y - drawable.baseSize.baseOffset.y, drawable.baseSize.hitW, drawable.baseSize.hitH)
+				}
 				if (drawable.baseSize.collides)
 					stroke(255, 0, 0);
 				else
