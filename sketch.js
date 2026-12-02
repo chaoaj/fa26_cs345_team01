@@ -8,6 +8,11 @@
 
 let mapSprites;
 let troopSprites;
+let enemySprites;
+let backgroundImage;
+let buttonSprites;
+let attackSprites;
+let pixelFont;
 let assetsLoaded = false;
 
 // Team colors, set to defaults to begin
@@ -19,6 +24,9 @@ const TEAMS = {
 //let mPos = new Position();
 // Current game mode
 let mode;
+let gameState = {
+    debugMode: false  
+};
 
 // Initialize all
 async function setup() {
@@ -27,12 +35,18 @@ async function setup() {
     try {
         mapSprites = await loadImageAsync('./assets/mapObjects.png');
         troopSprites = await loadImageAsync('./assets/troopObjects.png');
+        attackSprites = await loadImageAsync('./assets/animation/troopAttack.png');
+        enemySprites = await loadImageAsync('./assets/enemyObjects.png');
+        backgroundImage = await loadImageAsync('./assets/woodBackground.png');
+        buttonSprites = await loadImageAsync('./assets/buttons.png');
+        pixelFont = await loadFontAsync('./assets/pixelFont/PublicPixel.ttf');
         assetsLoaded = true;
         console.log("All sprite sheets loaded successfully!");
     } catch (err) {
         console.error("Failed to load mapObjects.png:", err);
     }
     defineItems();
+    gameState.random = new M32Random('cs345_game');
     camera = new Camera(MAP_W / 2, MAP_H / 2);
     document.oncontextmenu = () => false; // Right click
     // initializeAll(definitions);
@@ -50,6 +64,15 @@ function loadImageAsync(path) {
     });
 }
 
+function loadFontAsync(path) {
+    return new Promise((resolve, reject) => {
+        loadFont(path,
+            font => resolve(font),
+            err => reject(err)
+        );
+    });
+}
+
 /**
  * Draw function. Run mode tickBefore, calculate dt, begin camera, mode tick, end camera, drawAfter
  */
@@ -61,7 +84,9 @@ function draw() {
     camera.begin();
     mode.tick(dt);
     camera.end();
+    push();
     mode.drawAfter();
+    pop();
 }
 
 // Run mode functions
