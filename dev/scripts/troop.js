@@ -276,6 +276,15 @@ class Troop {
 					break;
 				case 'regen':
 					this.health += effect.value * dt;
+					if (this.health > this.base.health)
+						this.health = this.base.health;
+					break;
+				case 'dot':
+					this.health -= effect.value * dt;
+					if (this.health <= 0) {
+						this.die();
+						return true;
+					}
 					break;
 				case 'speed':
 					this.calcSpeed *= (1 + effect.value);

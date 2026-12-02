@@ -5,7 +5,8 @@ const BASES = {
 		imageW: 64,
 		imageH: 64,
 		hitW: 24,
-		hitH: 52
+		hitH: 52,
+		hitOffset: new Position(0, 2)
 		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
 	},
 	DEFAULT_NO_COLLISION: {
@@ -15,7 +16,8 @@ const BASES = {
 		imageH: 64,
 		collides: false,
 		hitW: 24,
-		hitH: 52
+		hitH: 52,
+		hitOffset: new Position(0, 2)
 		// baseOffset: new Position(0, (64 - 10) / 2) // Auto Calculated
 	},
 	DRAGON: {
@@ -1288,10 +1290,35 @@ const ABILITY_DEFS = {
 		target: AbilityTarget.AREA,
 		radius: 100,
 		faction: 'imperial_faction',
+		cooldown: 0,
+		cost: 2000,
+		icon: new Visual(function(cols) {
+			fill(0, 255, 0);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function(cols, maxtime) {
+			fill(0, 255, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 200);
+		})
+	},
+	buff_area: {
+		name: "Buff Area",
+		regen: 0.25,
+		toughen: 1,
+		speed: 1,
+		reload: 0.25,
+		length: 4,
+		type: AbilityType.BUFF,
+		team: AbilityTeam.OWN,
+		target: AbilityTarget.AREA,
+		radius: 100,
+		faction: 'imperial_faction',
 		cooldown: 5,
 		cost: 1000,
 		icon: new Visual(function(cols) {
-			fill(0, 255, 0);
+			fill(0, 0, 255);
 			strokeWeight(0);
 			ellipse(0, 0, 30);
 		}),

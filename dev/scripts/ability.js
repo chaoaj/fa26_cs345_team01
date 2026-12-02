@@ -44,38 +44,28 @@ class Ability {
                 length: at === AbilityType.DIRECT ? 0 : data.length
             })
         };
-
-        switch (this.type) {
-            case AbilityType.DIRECT:
-                if ('dmg' in data)
-                    addEffect(this.type, 'dmg', data.dmg);
-                if ('heal' in data)
-                    addEffect(this.type, 'heal', data.heal);
-                if ('spawns' in data)
-                    addEffect(this.type, 'spawns', squadBases[data.spawns]);
-                break;
-
-            case AbilityType.BUFF:
-                if ('regen' in data)
-                    addEffect(this.type, 'regen', data.regen);
-                if ('speed' in data)
-                    addEffect(this.type, 'speed', data.speed);
-                if ('reload' in data)
-                    addEffect(this.type, 'reload', data.reload);
-                if ('toughen' in data)
-                    addEffect(this.type, 'toughen', data.toughen);
-                break;
-
-            case AbilityType.DEBUFF:
-                if ('slow' in data)
-                    addEffect(this.type, 'slow', data.slow);
-                if ('weaken' in data)
-                    addEffect(this.type, 'weaken', data.weaken);
-                if ('stun' in data)
-                    addEffect(this.type, 'stun', data.stun);
-                break;
-        }
-
+        if ('dmg' in data)
+            addEffect(this.type, 'dmg', data.dmg);
+        if ('heal' in data)
+            addEffect(this.type, 'heal', data.heal);
+        if ('spawns' in data)
+            addEffect(this.type, 'spawns', squadBases[data.spawns]);
+        if ('regen' in data)
+            addEffect(this.type, 'regen', data.regen);
+        if ('speed' in data)
+            addEffect(this.type, 'speed', data.speed);
+        if ('reload' in data)
+            addEffect(this.type, 'reload', data.reload);
+        if ('toughen' in data)
+            addEffect(this.type, 'toughen', data.toughen);
+        if ('slow' in data)
+            addEffect(this.type, 'slow', data.slow);
+        if ('weaken' in data)
+            addEffect(this.type, 'weaken', data.weaken);
+        if ('stun' in data)
+            addEffect(this.type, 'stun', data.stun);
+        if ('dot' in data)
+            addEffect(this.type, 'dot', data.dot);
         this.effectBundle = eb;
         switch (this.target) {
             case AbilityTarget.SQUAD:
@@ -93,7 +83,7 @@ class Ability {
     }
 
     get canActivate() {
-        return this.activeCooldown <= 0 && mode.currency >= this.cost;
+        return this.activeCooldown <= 0 && mode.ui.currency >= this.cost;
     }
 
     get iconText() {
@@ -198,6 +188,56 @@ class Ability {
         this.activeCooldown = this.cooldown;
         this.show = this.visualTime;
         this.showCenter = center;
-        mode.currency -= this.cost;
+        mode.ui.currency -= this.cost;
+    }
+}
+
+/**
+ * Get a readable ability type
+ * @param {Ability} ability
+ * @returns {string}
+ */
+function getAbilityType(ability) {
+    switch (ability.type) {
+        case AbilityType.DIRECT: return "Direct";
+        case AbilityType.BUFF: return "Buff";
+        case AbilityType.DEBUFF: return "Debuff";
+        default: return "Unknown";
+    }
+}
+
+/**
+ * Get a readable ability target
+ * @param {Ability} ability
+ * @returns {string}
+ */
+function getAbilityTarget(ability) {
+    switch (ability.target) {
+        case AbilityTarget.SQUAD: return "Single squad";
+        case AbilityTarget.AREA: return "Area";
+        case AbilityTarget.POINT: return "Location";
+        default: return "Unknown";
+    }
+}
+
+/**
+ * Get a readable effect description
+ * @param {{type: string, value: any, length: number}} effect
+ * @returns {string}
+ */
+function getAbilityEffectText(effect) {
+    switch (effect.type) {
+        case "dmg": return `Damage: ${effect.value}`;
+        case "heal": return `Healing: ${effect.value}`;
+        case "spawns": return `Summons: ${effect.value.name}`;
+        case "regen": return `Regeneration: ${effect.value}/s`;
+        case "speed": return `Movement speed: +${effect.value * 100}%`;
+        case "reload": return `Reload speed: +${effect.value * 100}%`;
+        case "toughen": return `Armor: +${effect.value}`;
+        case "slow": return `Slow: ${effect.value * 100}%`;
+        case "weaken": return `Armor: -${effect.value}`;
+        case "stun": return `Stun: ${effect.value}`;
+        case "dot": return `Damage over time: ${effect.value}/s`;
+        default: return `${effect.type}: ${effect.value}`;
     }
 }

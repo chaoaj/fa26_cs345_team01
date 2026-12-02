@@ -17,7 +17,7 @@ class BattleInterfaceUI {
      * @param {{colors: number[]}} team team whose colors the squad cards are drawn in
      * @param {GameScreen} game          game whose pause/speed state the buttons control
      */
-    constructor (team, game) {
+    constructor(team, game) {
         this.team = team;
         this.game = game;
         this.barHeight = 60;
@@ -67,7 +67,7 @@ class BattleInterfaceUI {
         this.statsCloseSize = 20;
         this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base);
         this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []);
-		this.btnWidth = 100;
+        this.btnWidth = 100;
     }
 
     /**
@@ -150,7 +150,10 @@ class BattleInterfaceUI {
         }
 
         // Squad stats panel
-        this.drawSquadStats();
+        if (this.selectedAbility)
+            this.drawAbilityStats();
+        else
+            this.drawSquadStats();
 
         // Only set the hand here, so the rest of the screen keeps its own cursor
         if (anyHovered) {
@@ -159,28 +162,28 @@ class BattleInterfaceUI {
     }
 
     drawTopBar() {
-		noStroke();
-		fill(50, 70, 50);
-		rect(0, 0, RES_X, this.barHeight);
+        noStroke();
+        fill(50, 70, 50);
+        rect(0, 0, RES_X, this.barHeight);
 
-		// Taskbar buttons
+        // Taskbar buttons
         for (let i = 0; i < BOTTOM_BAR.length; i++) {
             this.drawButton(BOTTOM_BAR[i], 15 + i * (this.btnWidth + this.cardGap), i);
         }
 
-		// Display selected option
+        // Display selected option
         if (gameState.debugMode) {
             textSize(18);
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
             text(`Seed: ${gameState.seed}`, RES_X - 15, this.barHeight / 2 - 10);
-			textStyle(ITALIC);
+            textStyle(ITALIC);
             text(`Debug Mode`, RES_X - 15, this.barHeight / 2 + 10);
-			textStyle(NORMAL);
+            textStyle(NORMAL);
         }
-		if (mode.paused) {
-			mode.drawPausedOverlay();
-		}
+        if (mode.paused) {
+            mode.drawPausedOverlay();
+        }
     }
 
     /**
@@ -189,13 +192,13 @@ class BattleInterfaceUI {
      * @param {number} x        top corner
      * @param {number} i        index in array
      */
-	drawButton(label, x, i) {
-		const y = this.cardY - this.barY;
+    drawButton(label, x, i) {
+        const y = this.cardY - this.barY;
         const selected = this.bottomBar === i;
-		const hovered = mouseX >= x &&
-			mouseX <= x + this.btnWidth &&
-			mouseY >= y &&
-			mouseY <= y + this.btnHeight;
+        const hovered = mouseX >= x &&
+            mouseX <= x + this.btnWidth &&
+            mouseY >= y &&
+            mouseY <= y + this.btnHeight;
 
         fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
         if (hovered) {
@@ -203,15 +206,15 @@ class BattleInterfaceUI {
         }
         stroke(selected ? 255 : 150);
         strokeWeight(1);
-		rect(x, y, this.btnWidth, this.cardSize, 5);
+        rect(x, y, this.btnWidth, this.cardSize, 5);
 
-		noStroke();
-		fill(255);
-		textAlign(CENTER, CENTER);
-		textSize(18);
-		text(label, x + this.btnWidth / 2,
-			y + this.cardSize / 2);
-	}
+        noStroke();
+        fill(255);
+        textAlign(CENTER, CENTER);
+        textSize(18);
+        text(label, x + this.btnWidth / 2,
+            y + this.cardSize / 2);
+    }
 
     /**
      * Draw one squad card
@@ -439,10 +442,10 @@ class BattleInterfaceUI {
             case 2:
                 for (let i = 0; i < this.abilities.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
-                        if (this.abilities[i].cost > this.currency) {
-                            this.selectedAbility = null;
-                            return true;
-                        }
+                        // if (this.abilities[i].cost > this.currency || this.abilities[i].activeCooldown > 0) {
+                        //     this.selectedAbility = null;
+                        //     return true;
+                        // }
                         // Click the selected card again to deselect it
                         this.selectedAbility = this.selectedAbility === this.abilities[i] ? null : this.abilities[i];
 
@@ -465,7 +468,7 @@ class BattleInterfaceUI {
 
     /**
      * What to show: a live squad takes priority over a squad type
-     * @returns {{squad: Squad|null, base: SquadBase|null}|null} null if nothing is selected
+     * @returns {{squad: Squad|null, base: SquadBase|null}|Ability|null} null if nothing is selected
      */
     getStatsSelection() {
         const squad = this.game.selectedSquad ?? null;
@@ -475,6 +478,10 @@ class BattleInterfaceUI {
         const base = this.selectedSquadBase ?? null;
         if (base) {
             return { squad: null, base };
+        }
+        const ability = this.selectedAbility ?? null;
+        if (ability) {
+            return ability;
         }
         return null;
     }
@@ -553,7 +560,7 @@ class BattleInterfaceUI {
             summary.push("Units: " + totalUnits + " / " + maxUnits);
             summary.push("Status: " + this.getSquadStatus(squad));
         } else {
-            summary.push("Cost: " + base.cost);
+            summary.push("Cost: " + (base.cost === 0 ? 'Free' : base.cost));
             summary.push("Units: " + totalUnits);
             if (base.static) {
                 summary.push("Static (can't be moved)");
@@ -636,6 +643,110 @@ class BattleInterfaceUI {
     }
 
     /**
+     * Draw the ability stats panel, if an ability is selected
+     */
+    drawAbilityStats() {
+        const ability = this.selectedAbility;
+        if (!ability) {
+            this.statsHeight = 0;
+            return;
+        }
+
+        const left = this.statsX + this.statsPadding;
+        const right = this.statsX + this.statsWidth - this.statsPadding;
+
+        // Summary
+        const summary = [
+            `Cost: ${(ability.cost === 0 ? 'Free' : ability.cost)}`,
+            `Cooldown: ${ability.cooldown === 0 ? 'None' : `${ability.activeCooldown.toFixed(1)}s / ${ability.cooldown.toFixed(1)}s`}`,
+            `Type: ${getAbilityType(ability)}`,
+            `Target: ${getAbilityTarget(ability)}`
+        ];
+
+        if (ability.target == AbilityTarget.AREA) {
+            summary.push(
+                `Radius: ${ability.radius}${ability.radiusY !== ability.radius ? ` x ${ability.radiusY}` : ""}`
+            );
+        }
+
+        // Effects
+        const effects = ability.effectBundle;
+
+        // Calculate height
+        let h = this.statsPadding + this.statsTitleHeight;
+        h += summary.length * this.statsLineHeight;
+        h += 10 + this.statsLineHeight;
+        h += effects.length * 15;
+        h += this.statsPadding;
+
+        this.statsHeight = h;
+
+        // Background
+        push();
+        stroke(255);
+        strokeWeight(1);
+        fill(40, 60, 40, 235);
+        rect(this.statsX, this.statsY, this.statsWidth, this.statsHeight, 6);
+
+        this.drawStatsCloseButton();
+
+        // Title
+        let y = this.statsY + this.statsPadding;
+        noStroke();
+        fill(255);
+        textAlign(LEFT, TOP);
+        textSize(18);
+        textStyle(BOLD);
+        text(ability.name ?? "Ability", left, y,
+            right - left - this.statsCloseSize - 4);
+        textStyle(NORMAL);
+        y += this.statsTitleHeight;
+
+        // Summary
+        textSize(14);
+        fill(220);
+        for (const line of summary) {
+            text(line, left, y);
+            y += this.statsLineHeight;
+        }
+
+        // Divider
+        y += 4;
+        stroke(150);
+        line(left, y, right, y);
+        noStroke();
+        y += 6;
+
+        // Effects heading
+        fill(255);
+        textSize(14);
+        textStyle(BOLD);
+        text("Effects", left, y);
+        textStyle(NORMAL);
+        y += this.statsLineHeight;
+
+        // Effects list
+        for (const effect of effects) {
+            const description = getAbilityEffectText(effect);
+
+            fill(220);
+            textSize(13);
+            text(description, left, y);
+
+            if (effect.length > 0) {
+                fill(170);
+                textAlign(RIGHT, TOP);
+                text(`${effect.length}s`, right, y);
+                textAlign(LEFT, TOP);
+            }
+
+            y += 15;
+        }
+
+        pop();
+    }
+
+    /**
      * One unit type: icon, "Name x count", stats line and weapons line
      */
     drawUnitRow(row, left, y, right) {
@@ -678,7 +789,7 @@ class BattleInterfaceUI {
             const weapons = (troop.weapons ?? [])
                 .map(mount => mount.weapon)
                 .filter(w => w)
-                .map(w => w.name + " (" + w.damage + " dmg, " + w.range + " rng)");
+                .map(w => w.name + ` (${w.damage} dmg, ${w.range} rng, ${w.attackSpeed.toFixed(1)}s)`);
             text(weapons.length ? weapons.join(", ") : "No weapons", textX, y + 34, right - textX);
         }
     }
@@ -751,9 +862,9 @@ class BattleInterfaceUI {
         const pad = 6;
         strokeWeight(2);
         line(this.statsCloseX() + pad, this.statsCloseY() + pad,
-             this.statsCloseX() + this.statsCloseSize - pad, this.statsCloseY() + this.statsCloseSize - pad);
+            this.statsCloseX() + this.statsCloseSize - pad, this.statsCloseY() + this.statsCloseSize - pad);
         line(this.statsCloseX() + this.statsCloseSize - pad, this.statsCloseY() + pad,
-             this.statsCloseX() + pad, this.statsCloseY() + this.statsCloseSize - pad);
+            this.statsCloseX() + pad, this.statsCloseY() + this.statsCloseSize - pad);
         strokeWeight(1);
 
         if (hovered) {
@@ -767,6 +878,7 @@ class BattleInterfaceUI {
     closeSquadStats() {
         this.game.selectedSquad = null;
         this.selectedSquadBase = null;
+        this.selectedAbility = null;
     }
 
     /**
@@ -785,8 +897,8 @@ class BattleInterfaceUI {
 
     isOver(x, y, w, h) {
         return mouseX >= x &&
-               mouseX <= x + w &&
-               mouseY >= y &&
-               mouseY <= y + h;
+            mouseX <= x + w &&
+            mouseY >= y &&
+            mouseY <= y + h;
     }
 }

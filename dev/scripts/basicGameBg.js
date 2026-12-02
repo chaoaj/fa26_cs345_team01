@@ -376,7 +376,11 @@ class GameScreen {
 					break;
 				case AbilityTarget.AREA:
 					push();
-					fill(255, 215, 0, 50);
+					if (this.ui.currency >= this.ui.selectedAbility.cost && this.ui.selectedAbility.activeCooldown <= 0) {
+						fill(255, 215, 0, 50);
+					} else {
+						fill(255, 0, 0, 50);
+					}
 					noStroke();
 					ellipse(center.x, center.y, this.ui.selectedAbility.radius * 2);
 					pop();
@@ -384,7 +388,11 @@ class GameScreen {
 				case AbilityTarget.POINT:
 					push();
 					noFill();
-					stroke(255, 215, 0);
+					if (this.ui.currency >= this.ui.selectedAbility.cost && this.ui.selectedAbility.activeCooldown <= 0) {
+						stroke(255, 215, 0);
+					} else {
+						stroke(255, 0, 0);
+					}
 					strokeWeight(this.ui.selectedAbility.radiusY / 3);
 					ellipse(center.x, center.y, this.ui.selectedAbility.radius * 2, this.ui.selectedAbility.radiusY * 2);
 					pop();
@@ -419,7 +427,11 @@ class GameScreen {
 			}
 			if (drawable instanceof Troop) {
 				if (drawable.id in sel) {
-					stroke(0, 255, 0);
+					if (this.ui.currency >= this.ui.selectedAbility.cost && this.ui.selectedAbility.activeCooldown <= 0) {
+						stroke(0, 255, 0);
+					} else {
+						stroke(255, 0, 0);
+					}
 					noFill();
 					const base = drawable.baseSize;
 					strokeWeight(base.baseH / 3);
@@ -436,13 +448,12 @@ class GameScreen {
 			if (gameState.debugMode) {
 				push();
 				noFill();
-				strokeWeight(2);
+				strokeWeight(1);
 				stroke(255, 255, 255, 75);
 				rectMode(CENTER);
 				translate(drawable.position.x, drawable.position.y);
 				if (drawable instanceof ProjectileInstance) {
 					rotate(drawable.position.angle);
-					strokeWeight(1);
 				}
 				if (Math.abs(drawable.position.angle) > Math.PI / 2) // Facing left
 					scale(-1, 1);
@@ -581,7 +592,7 @@ class GameScreen {
 		if (this.ui.selectedSquadBase) {
 			this.spawnTroop(mPos);
 			return;
-		} else if (this.ui.selectedAbility) {
+		} else if (this.ui.selectedAbility && this.ui.currency >= this.ui.selectedAbility.cost && this.ui.selectedAbility.activeCooldown <= 0) {
 			this.ui.selectedAbility.activate(mPos);
 			this.ui.selectedAbility = null;
 			return;

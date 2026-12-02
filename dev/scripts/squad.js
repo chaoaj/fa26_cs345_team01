@@ -197,6 +197,7 @@ class Squad {
 			this.troops[i].orderMove(this.getFormationPosition(i));
 			// this.troops[i].moveLoc = this.getFormationPosition(i);
 		}
+		this.attack = null;
 	}
 
 	/**
