@@ -212,12 +212,33 @@ function getAbilityType(ability) {
  * @returns {string}
  */
 function getAbilityTarget(ability) {
-    switch (ability.target) {
-        case AbilityTarget.SQUAD: return "Single squad";
-        case AbilityTarget.AREA: return "Area";
-        case AbilityTarget.POINT: return "Location";
-        default: return "Unknown";
+    let result = [];
+    switch (ability.team) {
+        case AbilityTeam.OWN:
+            result.push('Own');
+            break;
+        case AbilityTeam.ENEMY:
+            result.push('Enemy');
+            break;
+        case AbilityTeam.NONE:
+            result.push('Any');
+            break;
     }
+    switch (ability.target) {
+        case AbilityTarget.SQUAD:
+            result.push('Squad');
+            break;
+        case AbilityTarget.AREA:
+            result.push('in Area');
+            break;
+        case AbilityTarget.POINT:
+            result = ['Point'];
+            break;
+        default:
+            result = ['Unknown']
+            break;
+    }
+    return result.join(' ');
 }
 
 /**
