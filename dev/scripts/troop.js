@@ -237,6 +237,10 @@ class Troop {
 		if (this.isInRiver()) {
 			this.calcSpeed *= 0.5;
 		}
+
+    // auto agro if not being commanded
+		this.autoAggro(500);
+
 		// Targeting
 		let target = this.weapons[0]?.target;
 		if (!target || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
@@ -372,6 +376,47 @@ class Troop {
 		return nearestEnemy;
 	}
 
+  autoAggro(range = 40) {
+		if (this.squad?.attack || this.moveTo || !mode?.troops)
+			return;
+
+		let closest = null;
+		let closestDist = range;
+
+		for (const troop of mode.troops) {
+			if (!troop || troop === this || troop.team === this.team || troop.health <= 0)
+				continue;
+			const d = this.position.distanceTo(troop.position);
+			if (d <= closestDist) {
+				closest = troop;
+				closestDist = d;
+			}
+		}
+
+		if (!closest)
+			return;
+
+		for (const w of this.weapons) {
+			w.target = closest;
+		}
+
+		// Stop walking once in attack range (e.g., ~30px or weapon.range for archers)
+		const leadWeapon = this.weapons[0];
+		const inRange = leadWeapon
+			? this.position.distanceTo(closest.position) - closest.getBaseDirectionalRadius(this.position) <= leadWeapon.mount.weapon.range
+			: closestDist <= 1;
+
+		if (!inRange) {
+			this.moveTo = new Position(
+				closest.position.x,
+				closest.position.y,
+				this.position.angleTo(closest.position)
+			);
+		} else {
+			this.position.angle = this.position.angleTo(closest.position);
+		}
+	}
+  
 	checkTarget(weapon, target) {
 		if (!target || target.health <= 0 || target.team === this.team) {
 			return false;
