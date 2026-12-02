@@ -270,6 +270,10 @@ class Troop {
 			switch (effect.type) {
 				case 'dmg':
 					this.health -= effect.value;
+					if (this.health <= 0) {
+						this.die();
+						return true;
+					}
 					break;
 				case 'heal':
 					this.health += effect.value;
