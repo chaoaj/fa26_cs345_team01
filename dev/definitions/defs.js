@@ -224,12 +224,12 @@ const TROOP_OBJECTS = {
 	],
 
 	// Inventor Gunwoman sprite & walking frames (STEAMPUNK)
-	inventor: { x: 0, y: 224, w: 32, h: 32 },
+	inventor: { x: 0, y: 225, w: 32, h: 32 },
 	inventorWalk: [
-		{ x: 0, y: 224, w: 32, h: 32 },
-		{ x: 32, y: 224, w: 32, h: 32 },
-		{ x: 64, y: 224, w: 32, h: 32 },
-		{ x: 96, y: 224, w: 32, h: 32 }
+		{ x: 0, y: 225, w: 32, h: 32 },
+		{ x: 32, y: 225, w: 32, h: 32 },
+		{ x: 64, y: 225, w: 32, h: 32 },
+		{ x: 96, y: 225, w: 32, h: 32 }
 	],
 
 	// Dragon sprite & walking frames (SPIRIT BOUND)
