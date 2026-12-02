@@ -103,14 +103,24 @@ class FactionSelectScreen {
                 anyHovered = true;
             }
 
+            drawingContext.shadowOffsetX = 0;
+            drawingContext.shadowOffsetY = 4;
+            drawingContext.shadowBlur = 8;
+            drawingContext.shadowColor = color(0, 0, 0, 100);
+
             if (isSelected) {
                 fill(75, 80, 110);
+                stroke(255);
+                strokeWeight(3);
             } else if (isHovered) {
                 fill(60, 60, 85);
+                stroke(30, 30, 50);
+                strokeWeight(2);
             } else {
                 fill(45, 45, 70);
+                stroke(30, 30, 50);
+                strokeWeight(2);
             }
-            strokeWeight(0);
             const y = faction.y + (this.cardHeight / 2);
             const w = this.cardWidth / 2;
             const h = this.cardHeight / 2;
