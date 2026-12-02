@@ -96,6 +96,16 @@ class Troop {
 		// walking animation
 		this.animTimer = 0;
 		this.animFrame = 0;
+
+    // attack status and animation
+		this.attacking = false;      // true while an enemy target is locked
+		this.inAttackRange = false;  // true while a weapon can hit its target
+		this.attackAnimating = false;
+		this.attackTimer = 0;
+		this.attackFrame = 0;
+		this.chaseDest = null;       // where we are walking to reach the locked target
+		this.isMelee = this.weapons.length > 0 && this.weapons.every(w => w.mount.weapon.type === 'melee');
+
 		// for status effects
 		this.calcArmor = base.armor;
 		this.calcSpeed = base.speed;
@@ -180,6 +190,10 @@ class Troop {
 		// this.position.angle = Math.atan2(dy, dx);
 	}
 
+  updateAttackState() {
+		this.attacking = this.weapons.some(w => w.target && w.target.health > 0 && w.target.team !== this.team);
+	}
+
 	finishMovement() {
 		if (this.moveTo === null && this.velocity.distance > 0 && !this.moveBack) {
 			this.moveBack = new Position(
@@ -258,6 +272,8 @@ class Troop {
 			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
 			this.moveTo = tPos;
 		}
+
+    this.updateAttackState(); 
 	}
 
 	/**

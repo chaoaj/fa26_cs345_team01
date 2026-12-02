@@ -129,6 +129,10 @@ class Troop {
 		this.moveTo = new Position(position.x, position.y, position.angle);
 	}
 
+	updateAttackState() {
+		this.attacking = this.weapons.some(w => w.target && w.target.health > 0 && w.target.team !== this.team);
+	}
+
 	updateMovement(dt) {
 		if (this.base.static || this.stunned)
 			return;
@@ -262,6 +266,8 @@ class Troop {
 			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
 			this.moveTo = tPos;
 		}
+    
+    this.updateAttackState(); 
 	}
 
 	/**
