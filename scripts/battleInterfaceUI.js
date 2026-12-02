@@ -562,6 +562,14 @@ class BattleInterfaceUI {
         if (squad.attack) {
             return "Attacking " + squad.attack.base.name;
         }
+
+        // A troop with a locked, living enemy target means the squad is attacking
+        const attacker = squad.troops.find(t => t.attacking);
+        if (attacker) {
+            const target = attacker.weapons.find(w => w.target && w.target.health > 0)?.target;
+            return target?.squad ? "Attacking " + target.squad.base.name : "Attacking";
+        }
+
         if (squad.troops.some(t => t.moveTo)) {
             return "Moving";
         }
