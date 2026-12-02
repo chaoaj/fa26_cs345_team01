@@ -249,7 +249,7 @@ class Troop {
 		}
 
 		// Move if Attack Order
-		if (target !== null && this.squad.attack && !this.moveTo) {
+		if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
 			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
 			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
 			this.moveTo = tPos;
