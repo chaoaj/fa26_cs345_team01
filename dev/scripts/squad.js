@@ -17,7 +17,7 @@ class SquadBase {
 
 		this.startingTroops = config.startingTroops ?? [];			// Should be array of Objects { troop: string (id), count: number }
 		this.formation = config.formation ?? [new Position(0, 0)];	// Array of positions for formation
-
+		this.faction = config.faction;
         // Description
 		this.pros = config.pros ?? [];
 		this.cons = config.cons ?? [];

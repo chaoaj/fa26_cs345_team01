@@ -65,8 +65,8 @@ class BattleInterfaceUI {
         this.statsIconBox = 36;
         this.statsIconScale = 0.45;
         this.statsCloseSize = 20;
-        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base);
-        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []);
+        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base && s.faction === gameState.faction.id);
+        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).filter(s => s.faction === gameState.faction.id);
         this.btnWidth = 100;
     }
 

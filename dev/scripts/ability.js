@@ -27,7 +27,7 @@ class Ability {
         this.name = data.name;
         this.visual = data.visual;
         this.icon = data.icon;
-        this.faction = factions[data.faction];
+        this.faction = data.faction;
         this.cooldown = data.cooldown ?? 0;
         this.activeCooldown = 0;
         this.cost = data.cost ?? 0;

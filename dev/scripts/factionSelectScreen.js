@@ -230,6 +230,7 @@ class FactionSelectScreen {
         for (let faction of this.factions) {
             if (this.isOver(this.cardX - 5, faction.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
                 this.selected = faction;
+                gameState.faction = faction;
                 return;
             }
         }
