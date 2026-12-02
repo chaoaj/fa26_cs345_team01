@@ -86,8 +86,8 @@ const BASES = {
 		imageH: 16.5,
 		baseOffset: new Position(0, 0),
 		hitW: 16.5,
-		hitH: 4,
-		hitOffset: new Position(0, 0)
+		hitH: 6,
+		hitOffset: new Position(0, 1)
 	},
 	treeGreen: {
 		baseW: 44, baseH: 32,

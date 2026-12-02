@@ -44,7 +44,7 @@ class BattleInterfaceUI {
         this.pauseY = this.barY + (this.barHeight - this.pauseHeight) / 2;
 
         // Speed button, to the right of the pause button. Cycles through speeds
-        this.speeds = [1, 2, 3];
+        this.speeds = [0.5, 1, 2, 3];
         this.speedWidth = 40;
         this.speedHeight = this.pauseHeight;
         this.speedX = this.pauseX + this.cardSize + this.cardGap;

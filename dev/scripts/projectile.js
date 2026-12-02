@@ -36,7 +36,7 @@ class ProjectileInstance {
             return;
         }
         this.lifespan -= dt;
-        const nPos = this.position.addOffset(this.toRemove ? 0 : this.baseProj.speed * dt, 0, 0);
+        const nPos = this.position.addOffset(this.continueOn <= 1 ? 0 : this.baseProj.speed * dt, 0, 0);
         const dx = nPos.x - this.position.x;
         const dy = nPos.y - this.position.y;
         this.velocity = new Position(dx, dy);
