@@ -334,7 +334,6 @@ const TROOP_OBJECTS = {
 	reaper: { x: 0, y: 0, w: 32, h: 32 },
 	reaperWalk: [
 		{ x: 0, y: 0, w: 32, h: 32 },
-		{ x: 32, y: 0, w: 32, h: 32 },
 		{ x: 64, y: 0, w: 32, h: 32 },
 		{ x: 32, y: 0, w: 32, h: 32 },
 		{ x: 96, y: 0, w: 32, h: 32 }
