@@ -134,8 +134,8 @@ class Ability {
 					const bOffset = trp.baseSize.baseOffset;
 					lPos.y -= bOffset.y;
 					lPos.x += (trp.facingLeft ? 1 : -1) * bOffset.x
-					const dst = lPos.distanceTo(mPos) - (trp.getDirectionalRadius(center) / 2);
-					const sizeBase = trp.getDirectionalRadius(mPos);
+					const dst = lPos.distanceTo(center) - (trp.getDirectionalRadius(center) / 2);
+					const sizeBase = trp.getDirectionalRadius(center);
 					if (dst > sizeBase * 1.1) {
 						continue;
 					}
