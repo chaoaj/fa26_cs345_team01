@@ -41,6 +41,12 @@ const BASES = {
 		imageW: 18,
 		imageH: 18
 	},
+	FIRE_BREATH: {
+		baseW: 27,
+		baseH: 27,
+		imageW: 27,
+		imageH: 27
+	},
 	ARROW: {
 		baseW: 27,
 		baseH: 27,
@@ -392,6 +398,33 @@ const WEAPON_DEFS = {
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
+		})
+	},
+
+	// Fire breath
+	fire_breath: {
+		name: 'Fiery Breath',
+		type: 'projectile',
+		damage: 0.25,
+		ap: 2,
+		attackSpeed: 0.1,
+		range: 200,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['fireball'];
+				let scaleFactor = 3;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 100,
+			accuracy: 75,
+			base: BASES.FIRE_BREATH,
+			offset: new Position(0, 0)
+		},
+		visual: new Visual(function (cols) {
 		})
 	},
 
@@ -827,12 +860,12 @@ const TROOP_DEFS = {
 			}
 		}),
 		weapons: [
-			/*{
-				weapon: 'fireball',
-				offset: new Position(30, 14),
+			{
+				weapon: 'fire_breath',
+				offset: new Position(48, -60),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
-			}*/
+			}
 		]
 	},
 

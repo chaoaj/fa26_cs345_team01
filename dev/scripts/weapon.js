@@ -19,6 +19,8 @@ class WeaponBase {
 		this.visual = data.visual ?? null;
 		if (this.type === 'projectile') {
 			this.projectile = data.projectile;
+			if (!('accuracy' in this.projectile))
+				this.projectile.accuracy = 100;
 		}
 		weaponBases[id] = this;
 	}

@@ -9,6 +9,7 @@ class ProjectileInstance {
         this.baseSize = this.baseProj.base;
         this.toRemove = false;
         this.continueOn = 2;
+        this.lifespan = weapon.range / this.baseProj.speed;
         mode.registerProjectile(this);
     }
 
@@ -30,10 +31,11 @@ class ProjectileInstance {
     }
 
     tick(dt) {
-        if (this.toRemove && this.continueOn <= 0) {
+        if (this.lifespan <= 0 || (this.toRemove && this.continueOn <= 0)) {
             this.remove();
             return;
         }
+        this.lifespan -= dt;
         const nPos = this.position.addOffset(this.baseProj.speed * dt, 0, 0);
 		const dx = nPos.x - this.position.x;
 		const dy = nPos.y - this.position.y;

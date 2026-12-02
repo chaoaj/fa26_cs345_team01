@@ -367,9 +367,13 @@ class Troop {
 				damageTroop(this, target, baseWeapon.damage, baseWeapon.ap);
 				break;
 			case 'projectile':
-				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset)
-				new ProjectileInstance(pPos, pPos.angleTo(target.position), this, baseWeapon)
-				// TODO FIRE
+				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset);
+				const accuracy = baseWeapon.projectile.accuracy;
+				const variance = (1 - accuracy / 100) * Math.PI / 4;
+				const randomAngle = gameState.random.range(-variance, variance);
+				const calcDir = pPos.angleTo(target.position) + randomAngle;
+				const dir = Math.atan2(Math.sin(calcDir), Math.cos(calcDir))
+				new ProjectileInstance(pPos, dir, this, baseWeapon)
 				break;
 		}
 		weapon.reload = baseWeapon.attackSpeed;
