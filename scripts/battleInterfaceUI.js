@@ -87,6 +87,33 @@ class BattleInterfaceUI {
      */
     draw() {
         this.drawTopBar();
+        // RULER
+        push();
+        let txt = '10';
+        let length = 10 * camera.zoom;
+        while (length < 50) {
+            length *= 10;
+            txt += '0'
+        }
+        strokeWeight(2);
+        stroke(255);
+        let x = 1;
+        while(x < RES_X) {
+            line(x, this.barY - 1, x, this.barY - 9);
+            x += length;
+        }
+        line(0, this.barY - 1, RES_X, this.barY - 1);
+        fill(255);
+        strokeWeight(0)
+        textAlign(CENTER, CENTER);
+        textSize(12);
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 0;
+        drawingContext.shadowBlur = 8;
+        drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+        text(txt, length / 2, this.barY - 9);
+        pop();
+
         // BOTTOM BAR
         let anyHovered = false;
         const midY = this.barY + this.barHeight / 2;
