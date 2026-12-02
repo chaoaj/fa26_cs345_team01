@@ -1076,9 +1076,11 @@ const ABILITY_DEFS = {
 		spawns: 'dragon_squad',
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.NONE,
-		target: AbilityTarget.AREA,
+		target: AbilityTarget.POINT,
 		faction: 'imperial_faction',
 		cooldown: 10,
+		radius: 56,
+		radiusY: 28,
 		icon: new Visual(function(cols) {
 			fill(255, 0, 0);
 			strokeWeight(0);
@@ -1088,6 +1090,27 @@ const ABILITY_DEFS = {
 			fill(255, 0, 0, cols / maxtime * 100);
 			strokeWeight(0);
 			ellipse(0, 0, 80);
+		})
+	},
+	heal_area: {
+		name: "Heal Area",
+		heal: 10,
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.OWN,
+		target: AbilityTarget.AREA,
+		radius: 100,
+		faction: 'imperial_faction',
+		cooldown: 5,
+		cost: 1000,
+		icon: new Visual(function(cols) {
+			fill(0, 255, 0);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function(cols, maxtime) {
+			fill(0, 255, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 200);
 		})
 	}
 }

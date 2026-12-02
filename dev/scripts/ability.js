@@ -13,8 +13,9 @@ const AbilityTeam = Object.freeze({
 })
 
 const AbilityTarget = Object.freeze({
-    SQUAD: true,    // One squad only
-    AREA: false,    // Area effect
+    SQUAD: 0,   // One squad only
+    AREA: 1,    // Area effect
+    POINT: 2    // Summons only
 })
 
 /**
@@ -80,7 +81,12 @@ class Ability {
             case AbilityTarget.SQUAD:
                 break;
             case AbilityTarget.AREA:
-                this.radius = data.radius;
+                this.radius = data.radius ?? 64;
+                this.radiusY = data.radiusY ?? data.radius ?? 32;
+                break;
+            case AbilityTarget.POINT:
+                this.radius = data.radius ?? 32;
+                this.radiusY = data.radiusY ?? data.radius ?? 32;
                 break;
         }
         abilities[id] = this;
@@ -88,6 +94,17 @@ class Ability {
 
     get canActivate() {
         return this.activeCooldown <= 0 && mode.currency >= this.cost;
+    }
+
+    get iconText() {
+        let string = '';
+        if (this.cost > 0) {
+            string += this.cost;
+            string += this.activeCooldown <= 0 ? '' : ` (${(Math.ceil(this.activeCooldown * 10) / 10).toFixed(1)}s)`;
+        } else {
+            string += this.activeCooldown <= 0 ? 'Ready' : `${(Math.ceil(this.activeCooldown * 10) / 10).toFixed(1)}s`;
+        }
+        return string;
     }
 
     /**
@@ -155,6 +172,8 @@ class Ability {
                     results.push(trp);
                 }
                 return results;
+            case AbilityTarget.POINT:
+                return [];
         }
     }
 

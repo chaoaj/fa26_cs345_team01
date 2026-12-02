@@ -263,7 +263,7 @@ class BattleInterfaceUI {
         fill(255);
         textAlign(CENTER, CENTER);
         textSize(10);
-        text(`${ability.cost} (${ability.activeCooldown <= 0 ? 'Ready' : `${Math.round(ability.activeCooldown * 10) / 10}s`})`, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
+        text(ability.iconText, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
         strokeWeight(1);
         return hovered;
     }

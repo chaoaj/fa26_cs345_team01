@@ -346,16 +346,6 @@ class GameScreen {
 		}
 		// Draw river first
 		this.drawRiver();
-
-		if (this.selectedSquad) {
-			for (const troop of this.selectedSquad.troops) {
-				noFill();
-				stroke(255, 215, 0);
-				const base = troop.base.baseSize;
-				strokeWeight(base.baseH / 3);
-				ellipse(troop.position.x, troop.position.y, base.baseW * 2, base.baseH * 2);
-			}
-		}
 		// this.troops.sort((a, b) => a.position.y - b.position.y);
 		this.drawables.sort((a, b) => (a.position.y + a.baseSize.baseH / 2) - (b.position.y + b.baseSize.baseH / 2));
 		if (gameDt > 0) {
@@ -367,6 +357,44 @@ class GameScreen {
 			solveCollisions(contacts, 5);
 			for (const troop of this.troops) {
 				troop.finishMovement(gameDt);
+			}
+		}
+		const sel = {};
+		if (this.ui.selectedAbility) {
+			const center = camera.screenToWorld(mouseX, mouseY);
+			const targets = this.ui.selectedAbility.getTargets(center);
+			for (const t of targets) {
+				sel[t.id] = true;
+			}
+			switch (this.ui.selectedAbility.target) {
+				case AbilityTarget.SQUAD:
+					break;
+				case AbilityTarget.AREA:
+					push();
+					fill(255, 215, 0, 50);
+					noStroke();
+					ellipse(center.x, center.y, this.ui.selectedAbility.radius * 2);
+					pop();
+					break;
+				case AbilityTarget.POINT:
+					push();
+					noFill();
+					stroke(255, 215, 0);
+					strokeWeight(this.ui.selectedAbility.radiusY / 3);
+					ellipse(center.x, center.y, this.ui.selectedAbility.radius * 2, this.ui.selectedAbility.radiusY * 2);
+					pop();
+					break;
+			}
+		}
+		if (this.selectedSquad) {
+			stroke(255, 215, 0);
+			noFill();
+			for (const troop of this.selectedSquad.troops) {
+				if (troop.id in sel)
+					continue;
+				const base = troop.baseSize;
+				strokeWeight(base.baseH / 3);
+				ellipse(troop.position.x, troop.position.y, base.baseW * 2, base.baseH * 2);
 			}
 		}
 		for (const drawable of this.drawables) {
@@ -394,6 +422,13 @@ class GameScreen {
 
 				if (camera.zoom < 1 && dx * dx + dy * dy > 1)
 					continue;
+			}
+			if (drawable instanceof Troop && drawable.id in sel) {
+				stroke(0, 255, 0);
+				noFill();
+				const base = drawable.baseSize;
+				strokeWeight(base.baseH / 3);
+				ellipse(drawable.position.x, drawable.position.y, base.baseW * 2, base.baseH * 2);
 			}
 			drawable.draw();
 			if (gameState.debugMode) {
