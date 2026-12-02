@@ -1,167 +1,461 @@
 const troopBases = {};
 
 class TroopBase {
-    constructor (id, data) {
-        this.id = id;
-        this.name = data.name;
-        this.health = data.health ?? 10;
-        this.armor = data.armor ?? 0;
-        this.size = data.size ?? 10;
-        this.speed = data.speed ?? 50;
-        this.moveTo = data.moveTo ?? null;
-        this.weapons = data.weapons ?? [];
-        this.visual = data.visual ?? null;
-        this.timer = 0;
-        troopBases[id] = this;
-    }
+	constructor(id, data) {
+		this.id = id;
+		this.name = data.name;
+		this.health = data.health ?? 10;
+		this.armor = data.armor ?? 0;
+		this.speed = data.speed ?? 50;
+		this.moveTo = data.moveTo ?? null;
+		this.weapons = data.weapons ?? [];
+		this.visual = data.visual ?? null;
+		this.static = data.static ?? false;
+		this.baseSize = data.base ?? BASES.DEFAULT;
+		this.size = data.size ?? this.baseSize.imageW;
+		this.sizeY = data.sizeY ?? this.baseSize.imageH;
+		this.maxSize = Math.max(this.size, this.sizeY);
+		troopBases[id] = this;
+	}
+
+	draw(size = this.size) {
+		push();
+		imageMode(CENTER);
+		scale(size / this.maxSize);
+		this.visual.draw([255, 0, 0], 0);
+		// this.visual.draw(this.team.colors);
+		for (const wep of this.weapons) {
+			push()
+			translate(wep.offset.x, wep.offset.y);
+			wep.weapon.visual.draw([255, 0, 0]);
+			pop();
+		}
+		pop();
+	}
+
+	getDirectionalRadius(angle) {
+		if (this.size == this.sizeY)
+			return this.size / 2;
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
+
+		return Math.sqrt(
+			this.size * this.size * cos * cos +
+			this.sizeY * this.sizeY * sin * sin
+		) / 2;
+	}
+
+	getBaseDirectionalRadius(angle) {
+		const w = this.baseSize.baseW / 2;
+		const h = this.baseSize.baseH / 2;
+
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
+
+		// Just in case we divide by 0, do Infinity instead of NaN
+		return Math.min(
+			Math.abs(cos) > 0.000001 ? w / Math.abs(cos) : Infinity,
+			Math.abs(sin) > 0.000001 ? h / Math.abs(sin) : Infinity
+		);
+	}
+
+	get mass() {
+		return this.baseSize.baseW * this.baseSize.baseH;
+	}
+
+	get invMass() {
+		return this.static ? 0 : 1 / this.mass;
+	}
 }
 
+let ei = 0;
+let pi = 0;
+
 class Troop {
-    constructor (position, team, base) {
-        this.base = base;
-        this.health = base.health;
-        this.position = position;
-        this.team = team;
-        this.visual = base.visual;
-        this.weapons = base.weapons.map(w => ({
-            mount: w,
-            angle: w.startingAngle,
-            reload: 0,
-            target: null
-        }));
-        this.moveTo = base.moveTo;
-    }
+	constructor(position, team, base) {
+		this.base = base;
+		this.health = base.health;
+		this.position = position;
+		this.team = team;
+		this.visual = base.visual;
+		this.weapons = base.weapons.map(w => ({
+			mount: w,
+			angle: w.startingAngle,
+			reload: 0,
+			target: null
+		}));
+		this.minRange = this.weapons.length > 0 ? this.weapons.reduce((min, r) => r.mount.weapon.range < min ? r.mount.weapon.range : min, Infinity) : 1;
+		this.minRange *= 0.9;
+		this.moveTo = base.moveTo;
+		this.moveBack = null;
+		this.moveBackTime = 0;
+		this.velocity = new Position(0, 0);
+		this.statusEffects = [];
+		this.id = `${base.id}_${team ? (pi++) : (ei++)}`;
 
-    orderMove(position) {
-        this.moveTo = new Position(position.x, position.y, position.angle);
-    }
+		// walking animation
+		this.animTimer = 0;
+		this.animFrame = 0;
+		// for status effects
+		this.calcArmor = base.armor;
+		this.calcSpeed = base.speed;
+		this.calcReload = 1;
+		this.stunned = false;
+	}
 
-    updateMovement(dt) {
+	get mass() {
+		return this.base.mass;
+	}
 
-        if (this.moveTo === null) {
-            return;
-        }
+	get invMass() {
+		return this.base.invMass;
+	}
 
-        const dx = this.moveTo.x - this.position.x;
-        const dy = this.moveTo.y - this.position.y;
-        const distance = Math.hypot(dx, dy);
+	get baseSize() {
+		return this.base.baseSize;
+	}
 
-        // Stop when destination is reached
-        if (distance <= 1) {
-            this.position.x = this.moveTo.x;
-            this.position.y = this.moveTo.y;
-            this.position.angle = this.moveTo.angle;
-            this.moveTo = null;
-            return;
-        }
+	get facingLeft() {
+		return Math.cos(this.position.angle) < 0;
+	}
 
-        // Calculate distance to move this frame
-        const step = Math.min(this.base.speed * dt, distance);
+	orderMove(position) {
+		if (this.base.static)
+			return;
+		this.moveTo = new Position(position.x, position.y, position.angle);
+	}
 
-        this.position.x += (dx / distance) * step;
-        this.position.y += (dy / distance) * step;
+	updateMovement(dt) {
+		if (this.base.static || this.stunned)
+			return;
+		this.moveBackTime -= dt;
+		if (this.moveTo === null) {
+			if (this.moveBack && this.moveBackTime <= 0) {
+				this.moveTo = this.moveBack;
+				this.moveBack = null;
+				this.moveBackTime = 0;
+			} else {
+				this.animTimer = 0;
+				this.animFrame = 0;
+				return;
+			}
+		} else {
+			this.moveBack = null;
+			this.moveBackTime = 0;
+		}
 
-        // Face movement direction
-        this.position.angle = Math.atan2(dy, dx);
-    }
+		const dx = this.moveTo.x - this.position.x;
+		const dy = this.moveTo.y - this.position.y;
+		const distance = Math.hypot(dx, dy);
 
-    draw() {
-        push();
-        translate(this.position.x, this.position.y);
-        rotate(this.position.angle);
-        this.visual.draw([255, 0, 0]);
-        // this.visual.draw(this.team.colors);
-        for (const wep of this.weapons) {
-            push()
-            translate(wep.mount.offset.x, wep.mount.offset.y);
-            rotate(wep.angle);
-            wep.mount.weapon.visual.draw([255, 0, 0]);
-            pop();
-        }
-        pop();
-    }
+		// Stop when destination is reached
+		if (distance <= 1) {
+			this.position.x = this.moveTo.x;
+			this.position.y = this.moveTo.y;
+			this.position.angle = this.moveTo.angle;
+			this.moveTo = null;
+			// stops walking animation
+			this.animTimer = 0;
+			this.animFrame = 0;
+			return;
+		}
 
-    /**
-     * DO STUFF
-     * @param {number} dt change since last time function called
-     * @param {Troop[]} troops troops to search for a target
-     */
-    tick(dt) {
-        // Targeting
-        let target = this.weapons[0]?.target;
-        if (target == null) {
-            target = this.getNearestEnemy(troops);
-        }
-        for (const weapon of this.weapons) {
-            weapon.target = target;
-        }
+		// Advance walk animation (8 frames per second)
+		this.animTimer += dt;
+		const frameDuration = 1 / 8;
+		if (this.animTimer >= frameDuration) {
+			this.animTimer -= frameDuration;
+			this.animFrame++;
+		}
 
-        // TODO Implement Movement
-        if (target != null) {
-            if (this.weapons[0].range >= this.position.distanceTo(target.position)) {
-                this.moveTo = null;
-            } else {
-                this.moveTo = target.position;
-            }
-        }
+		// Calculate distance to move this frame
+		const step = Math.min(this.calcSpeed * dt, distance);
+		this.velocity.x += (dx / distance) * step;
+		this.velocity.y += (dy / distance) * step;
+		this.velocity.angle = Math.atan2(dy, dx);
+		// this.position.x += (dx / distance) * step;
+		// this.position.y += (dy / distance) * step;
 
-        // Attack
-        this.timer += dt;
-        if (this.timer >= 60 / this.weapons[0].attackSpeed) {
-            this.timer -= 60 / this.weapons[0].attackSpeed;
-            this.attack(target);
-        }
-    }
+		// // Face movement direction
+		// this.position.angle = Math.atan2(dy, dx);
+	}
 
-    getNearestEnemy(troops) {
-        let nearestEnemy = null;
-        let nearestDistance = Infinity;
+	finishMovement() {
+		if (this.moveTo === null && this.velocity.distance > 0 && !this.moveBack) {
+			this.moveBack = new Position(
+				this.position.x,
+				this.position.y,
+				this.position.angle
+			);
+			this.moveBackTime = 0.5;
+		}
+		this.position = this.position.add(this.velocity);
+		this.position.angle = this.velocity.angle;
+		this.velocity.x = 0;
+		this.velocity.y = 0;
+	}
 
-        for (const troop of troops) {
-            if (troop === this || troop.team === this.team || troop.health <= 0) {
-                continue;
-            }
+	draw() {
+		const facingLeft = this.facingLeft;
+		const bOffset = this.base.baseSize.baseOffset;
+		push();
+		imageMode(CENTER);
+		translate(this.position.x, this.position.y);
+		if (facingLeft) {
+			scale(-1, 1);
+		}
+		translate(-bOffset.x, -bOffset.y)
+		this.visual.draw([255, 0, 0], this.animFrame);
+		// this.visual.draw(this.team.colors);
+		for (const wep of this.weapons) {
+			push()
+			translate(wep.mount.offset.x, wep.mount.offset.y);
+			rotate(wep.angle);
+			wep.mount.weapon.visual.draw([255, 0, 0]);
+			pop();
+		}
+		pop();
+	}
 
-            const distance = this.position.distanceTo(troop.position);
-            if (distance < nearestDistance) {
-                nearestEnemy = troop;
-                nearestDistance = distance;
-            }
-        }
-        return nearestEnemy;
-    }
+	/**
+	 * DO STUFF
+	 * @param {number} dt change since last time function called
+	 * @param {Troop[]} troops troops to search for a target
+	 */
+	tick(dt) {
+		this.stunned = this.processStatusEffects(dt);
+		if (this.stunned)
+			return;
+		if (this.isInRiver()) {
+			this.calcSpeed *= 0.5;
+		}
+		// Targeting
+		let target = this.weapons[0]?.target;
+		if (!target || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
+			target = this.getNearestEnemy(mode.troops, this.facingLeft);
+			if (!target && !this.moveTo) {
+				const newAngle = this.position.angle + Math.PI;
+				const correctAngle = Math.atan2(Math.sin(newAngle), Math.cos(newAngle))
+				target = this.getNearestEnemy(mode.troops, !this.facingLeft);
+				if (target) {
+					this.position.angle = correctAngle;
+				}
+			}
+		}
+		for (const weapon of this.weapons) {
+			weapon.reload -= dt * this.calcReload;
+			if (!this.checkTarget(weapon, weapon.target))
+				weapon.target = target;
+			// Handle attack/reset reload logic
+			if (weapon.reload <= 0) {
+				this.attack(weapon);
+			}
+		}
 
-    damage(amount) {
-        this.health -= (amount - this.armor);
-    }
+		// Move if Attack Order
+		if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
+			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
+			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
+			this.moveTo = tPos;
+		}
+	}
 
-    attack(target) {
-        if (target != null && this.weapons[0].range >= this.position.distanceTo(target.position)) {
-            if (this.weapons[0].type === 'melee') {
-                target.damage(this.weapons[0].damage);
-            } else if (this.weapons[0].type === 'projectile') {
-                // TODO Implement projectile attack logic
-            }
+	/**
+	 * Process status effects
+	 * @param {number} dt delta time
+	 * @returns {boolean} true if stunned and can't act
+	 */
+	processStatusEffects(dt) {
+		let result = false;
+		this.calcSpeed = this.base.speed;
+		this.calcArmor = this.base.armor;
+		this.calcReload = 1;
+		for (const effect of this.statusEffects) {
+			switch (effect.type) {
+				case 'dmg':
+					this.health -= effect.value;
+					if (this.health <= 0) {
+						this.die();
+						return true;
+					}
+					break;
+				case 'heal':
+					this.health += effect.value;
+					if (this.health > this.base.health)
+						this.health = this.base.health;
+					break;
+				case 'regen':
+					this.health += effect.value * dt;
+					if (this.health > this.base.health)
+						this.health = this.base.health;
+					break;
+				case 'dot':
+					this.health -= effect.value * dt;
+					if (this.health <= 0) {
+						this.die();
+						return true;
+					}
+					break;
+				case 'speed':
+					this.calcSpeed *= (1 + effect.value);
+					break;
+				case 'toughen':
+					this.calcArmor *= (1 + effect.value);
+					break;
+				case 'reload':
+					this.calcReload *= (1 + effect.value);
+					break;
+				case 'slow':
+					this.calcSpeed *= (1 - effect.value);
+					break;
+				case 'weaken':
+					this.calcArmor *= (1 - effect.value);
+					break;
+				case 'stun':
+					result = true;
+					break;
+			}
+			effect.length -= dt;
+			if (effect.length <= 0) {
+				this.statusEffects.splice(this.statusEffects.indexOf(effect), 1);
+			}
+		}
+		return result;
+	}
 
-        }
-    }
+	isInRiver(buffer = 16) {
+		const index = Math.floor((this.position.y + 20) / 8);
+		const p1 = mode.river[index];
+		const p2 = mode.river[index + 1];
+
+		if (!p1 || !p2)
+			return false;
+
+		const t = constrain((this.position.y - p1.y) / (p2.y - p1.y), 0, 1);
+		const riverX = lerp(p1.x, p2.x, t);
+
+		return Math.abs(this.position.x - riverX) < buffer + this.baseSize.baseW / 2;
+	}
+
+	/**
+	 * Get nearest enemy in direction. True for to left, false for to right
+	 * @param {Troop[]} troops 	troops
+	 * @param {boolean} dir 	true for closest on left, false for closest on right
+	 * @returns {Troop}			target
+	 */
+	getNearestEnemy(troops, dir) {
+		let nearestEnemy = null;
+		let nearestDistance = Infinity;
+
+		for (const troop of troops) {
+			if (troop === this || troop.team === this.team || troop.health <= 0) {
+				continue;
+			}
+			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
+				continue;
+			const distance = this.position.distanceTo(troop.position);
+			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
+				nearestEnemy = troop;
+				nearestDistance = distance;
+			}
+		}
+		return nearestEnemy;
+	}
+
+	checkTarget(weapon, target) {
+		if (!target || target.health <= 0 || target.team === this.team) {
+			return false;
+		}
+		const wPos = new Position(this.position.x, this.position.y);
+		wPos.y += weapon.mount.offset.y;
+		wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
+		const facing = this.facingLeft;
+		const wFacing = Math.cos(wPos.angleTo(target.position)) < 0;
+		if (facing !== wFacing)
+			return false;
+		const dst = wPos.distanceTo(target.position) - target.getBaseDirectionalRadius(wPos);
+		return dst <= weapon.mount.weapon.range;
+	}
+
+	die() {
+		mode.removeTroop(this);
+		this.squad.troops.splice(this.squad.troops.indexOf(this), 1);
+		this.squad.allTroops[this.base.id].count--;
+		if (this.squad.troops.length === 0) {
+			this.squad.dead = true;
+		}
+		if (!this.playerOwned) {
+			mode.ui.currency += this.squad.base.curPer;
+		}
+	}
+
+	attack(weapon) {
+		if (!this.checkTarget(weapon, weapon.target))
+			return;
+		const target = weapon.target;
+		const baseWeapon = weapon.mount.weapon;
+		const wPos = new Position(this.position.x, this.position.y);
+		wPos.y += weapon.mount.offset.y;
+		wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
+		switch (baseWeapon.type) {
+			case 'melee':
+				damageTroop(this, target, baseWeapon.damage, baseWeapon.ap);
+				break;
+			case 'projectile':
+				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset);
+				const accuracy = baseWeapon.projectile.accuracy;
+				const variance = (1 - accuracy / 100) * Math.PI / 4;
+				const randomAngle = gameState.random.range(-variance, variance);
+				const tPos = new Position(target.position.x, target.position.y);
+				tPos.y -= target.baseSize.baseOffset.y + target.baseSize.hitOffset.y;
+				tPos.x += (target.facingLeft ? 1 : -1) * (target.baseSize.baseOffset.x - target.baseSize.hitOffset.x);
+				const calcDir = pPos.angleTo(tPos) + randomAngle;
+				const dir = Math.atan2(Math.sin(calcDir), Math.cos(calcDir))
+				new ProjectileInstance(pPos, dir, this, baseWeapon)
+				break;
+		}
+		weapon.reload = baseWeapon.attackSpeed;
+	}
+
+	getDirectionalRadius(pos) {
+		return this.base.getDirectionalRadius(pos.angleTo(this.position));
+	}
+
+	getBaseDirectionalRadius(pos) {
+		return this.base.getBaseDirectionalRadius(pos.angleTo(this.position));
+	}
+}
+
+function damageTroop(dealer, target, dmg, ap) {
+	const effectiveArmor = target.calcArmor - ap;
+	const effectiveDMG = dmg * Math.max(1 - (effectiveArmor * 0.1), 0.05);
+	target.health -= effectiveDMG;
+	if (target.health <= 0) {
+		target.die();
+		dealer.squad.allTroops[dealer.base.id].kills++;
+		if (target.squad.dead) {
+			dealer.squad.attack = null;
+			const sPos = dealer.squad.currentPos;
+			dealer.squad.move(sPos.x, sPos.y);
+		}
+	}
 }
 
 function defineItems() {
-    for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-        for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-            new WeaponBase(id, data);
-        }
-    }
-    for (const [id, data] of Object.entries(TROOP_DEFS)) {
-        const troop = new TroopBase(id, data);
-        troop.weapons = troop.weapons.map(w => ({
-            weapon: weaponBases[w.weapon],
-            offset: w.offset,
-            startingAngle: w.startingAngle,
-            turnRange: w.turnRange
-        }));
-    }
+	for (const [id, data] of Object.entries(WEAPON_DEFS)) {
+		for (const [id, data] of Object.entries(WEAPON_DEFS)) {
+			new WeaponBase(id, data);
+		}
+	}
+	for (const [id, data] of Object.entries(TROOP_DEFS)) {
+		const troop = new TroopBase(id, data);
+		troop.weapons = troop.weapons.map(w => ({
+			weapon: weaponBases[w.weapon],
+			offset: w.offset,
+			startingAngle: w.startingAngle,
+			turnRange: w.turnRange
+		}));
+	}
 	// SQUADS
 	for (const [id, config] of Object.entries(SQUAD_DEFS)) {
 		const squad = new SquadBase(
@@ -193,5 +487,8 @@ function defineItems() {
 	for (const faction of Object.values(factions)) {
 		faction.base = squadBases[faction.base];
 		faction.squads = faction.squads.map(s => squadBases[s]);
+	}
+	for (const [id, config] of Object.entries(ABILITY_DEFS)) {
+		new Ability(id, config);
 	}
 }

@@ -2,8 +2,9 @@
 const CAMERA_SPEED = 500;
 let RES_X = 1280;
 let RES_Y = 720;
-let MAP_W = RES_X;
-let MAP_H = RES_Y;
+const mScale = 3;
+let MAP_W = RES_X * mScale;
+let MAP_H = RES_Y * mScale;
 
 // Can't zoom out beyond bounds of map
 let minZoom = Math.max(
@@ -73,20 +74,29 @@ class Camera {
 
     /**
      * Check if object at (x, y) with radius r is on screen and should be drawn
-     * @param {number} x    center x
-     * @param {number} y    center y
-     * @param {number} r    radius
-     * @returns {boolean}   if onscreen
+     * @param {Position} pos    position
+     * @param {Object} base     base info
+     * @returns {boolean}       if onscreen
      */
-    isInBounds(x, y, r) {
+    isInBounds(pos, base) {
         const halfWidth = RES_X / (2 * this.zoom);
         const halfHeight = RES_Y / (2 * this.zoom);
-
+        const { imageW, imageH, baseOffset } = base;
+        const { x, y } = baseOffset;
+        const bounds = {
+            top:    imageH / 2 + y,
+            bottom: imageH / 2 - y,
+            left:   imageW / 2 + x,
+            right:  imageW / 2 - x
+        };
+        if (Math.min(imageH, imageW) * this.zoom < 5) {
+            return false;
+        }
         return (
-            x >= this.x - halfWidth - r &&
-            x <= this.x + halfWidth + r &&
-            y >= this.y - halfHeight - r &&
-            y <= this.y + halfHeight + r
+            pos.x >= this.x - halfWidth - bounds.right &&
+            pos.x <= this.x + halfWidth + bounds.left &&
+            pos.y >= this.y - halfHeight - bounds.bottom &&
+            pos.y <= this.y + halfHeight + bounds.top
         );
     }
 
@@ -116,8 +126,8 @@ class Camera {
 
         this.y = constrain(
             this.y,
-            halfHeight,
-            MAP_H - halfHeight
+            halfHeight - (halfHeight / 12),
+            MAP_H - halfHeight + (halfHeight / 12)
         );
     }
 

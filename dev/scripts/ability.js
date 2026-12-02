@@ -27,7 +27,7 @@ class Ability {
         this.name = data.name;
         this.visual = data.visual;
         this.icon = data.icon;
-        this.faction = factions[data.faction];
+        this.faction = data.faction;
         this.cooldown = data.cooldown ?? 0;
         this.activeCooldown = 0;
         this.cost = data.cost ?? 0;
@@ -130,11 +130,15 @@ class Ability {
                         || this.team === AbilityTeam.ENEMY && trp.team) {
                         continue;
                     }
-                    const dst = trp.position.distanceTo(center);
-                    const sizeBase = trp.getDirectionalRadius(center);
-                    if (dst > sizeBase * 1.25) {
-                        continue;
-                    }
+					const lPos = new Position(trp.position.x, trp.position.y);
+					const bOffset = trp.baseSize.baseOffset;
+					lPos.y -= bOffset.y;
+					lPos.x += (trp.facingLeft ? 1 : -1) * bOffset.x
+					const dst = lPos.distanceTo(center) - (trp.getDirectionalRadius(center) / 2);
+					const sizeBase = trp.getDirectionalRadius(center);
+					if (dst > sizeBase * 1.1) {
+						continue;
+					}
                     const cDst = dst - sizeBase;
                     if (cDst < maxDst) {
                         maxDst = cDst;
@@ -212,12 +216,33 @@ function getAbilityType(ability) {
  * @returns {string}
  */
 function getAbilityTarget(ability) {
-    switch (ability.target) {
-        case AbilityTarget.SQUAD: return "Single squad";
-        case AbilityTarget.AREA: return "Area";
-        case AbilityTarget.POINT: return "Location";
-        default: return "Unknown";
+    let result = [];
+    switch (ability.team) {
+        case AbilityTeam.OWN:
+            result.push('Own');
+            break;
+        case AbilityTeam.ENEMY:
+            result.push('Enemy');
+            break;
+        case AbilityTeam.NONE:
+            result.push('Any');
+            break;
     }
+    switch (ability.target) {
+        case AbilityTarget.SQUAD:
+            result.push('Squad');
+            break;
+        case AbilityTarget.AREA:
+            result.push('in Area');
+            break;
+        case AbilityTarget.POINT:
+            result = ['Point'];
+            break;
+        default:
+            result = ['Unknown']
+            break;
+    }
+    return result.join(' ');
 }
 
 /**

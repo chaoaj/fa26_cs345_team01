@@ -17,12 +17,13 @@ class SquadBase {
 
 		this.startingTroops = config.startingTroops ?? [];			// Should be array of Objects { troop: string (id), count: number }
 		this.formation = config.formation ?? [new Position(0, 0)];	// Array of positions for formation
-
+		this.faction = config.faction;
         // Description
 		this.pros = config.pros ?? [];
 		this.cons = config.cons ?? [];
         // Cost
 		this.cost = config.cost ?? 1000;
+		this.base = config.base ?? false;
 
         // Which one shows up as the icon
 		if ('iconicTroop' in config)
@@ -97,6 +98,7 @@ class Squad {
 		this.allTroops = {};
 		this.attack = null;
 		this.dead = false;
+		this.maxHealth = 0;
 		for (let i = 0; i < base.startingTroops.length; i++) { // Spawn count of troops
 			const troop = base.startingTroops[i].troop;
 			for (let j = 0; j < base.startingTroops[i].count; j++) {
@@ -104,7 +106,7 @@ class Squad {
 				const newTroop = new Troop(position, playerOwned, troop);
 				newTroop.squad = this;
 				this.troops.push(newTroop);
-				mode.troops.push(newTroop);
+				mode.registerTroop(newTroop);
 			}
 			this.allTroops[troop.id] = { // Used for squad stats
 				base: troop,
@@ -113,6 +115,7 @@ class Squad {
 				kills: 0,
 				i: i
 			}
+			this.maxHealth += base.startingTroops[i].count * troop.health;
 		}
 
 		// Data to reform squad after every 20% losses
@@ -127,8 +130,8 @@ class Squad {
 		let avgX = 0;
 		let avgY = 0;
 		for (const troop of this.troops) {
-			avgX += troop.pos.x;
-			avgY += troop.pos.y;
+			avgX += troop.position.x;
+			avgY += troop.position.y;
 		}
 		return new Position(avgX / this.troops.length, avgY / this.troops.length);
 	}
@@ -149,10 +152,12 @@ class Squad {
 	 * @param {number} dt	delta time in seconds
 	 */
 	tick(dt) {
+		if (this.dead)
+			return;
 		this.avgPos = this.currentPos;
 		this.disPos = 0;
 		for (const troop of this.troops) {
-			const dst = troop.pos.distanceTo(this.avgPos) + troop.getDirectionalRadius(this.avgPos);
+			const dst = troop.position.distanceTo(this.avgPos) + troop.getDirectionalRadius(this.avgPos);
 			if (dst > this.disPos)
 				this.disPos = dst;
 		}
@@ -192,6 +197,7 @@ class Squad {
 			this.troops[i].orderMove(this.getFormationPosition(i));
 			// this.troops[i].moveLoc = this.getFormationPosition(i);
 		}
+		this.attack = null;
 	}
 
 	/**
@@ -199,39 +205,10 @@ class Squad {
 	 * @param {Squad} squad squad to attack
 	 */
 	orderAttack(squad) {
+		console.log(`${this.base.name} ordered to attack ${squad.base.name}`)
 		this.attack = squad;
 		if (this.base.static)
 			return;
-		let maxRange = 0;
-		for (const troopEntry of Object.values(this.allTroops)) {
-			for (const mount of troopEntry.base.weapons) {
-				if (mount.weapon.range[1] > maxRange)
-					maxRange = mount.weapon.range[1];
-			}
-		}
-		for (const troop of this.troops) {
-			for (const wep of troop.weapons) {
-				troop.getTarget(wep, wep.mount.weapon);
-			}
-		}
-
-		const squadPos = squad.currentPos;
-		const ownPos = this.currentPos;
-
-		const diff = squadPos.subtract(ownPos);
-		const distance = diff.distance;
-
-		console.log(`${this.base.name} is attacking ${squad.base.name}`)
-		if (distance <= maxRange)
-			return;
-		squadPos.angle = squadPos.angleTo(ownPos);
-		// Point maxRange away from the enemy squad
-		const attackPos = squadPos.addOffset(
-			maxRange,
-			0
-		);
-
-		this.move(attackPos.x, attackPos.y);
 	}
 
 	/**

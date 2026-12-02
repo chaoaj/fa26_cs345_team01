@@ -1057,7 +1057,7 @@ const TROOP_DEFS = {
 const SQUAD_DEFS = {
 	base: {
 		name: 'Base',
-		faction: 'imperial_faction',
+		faction: 'imperial',
 		cost: 1000,
 		base: true,
 		pros: [],
@@ -1072,7 +1072,7 @@ const SQUAD_DEFS = {
 	// knight squad
 	basic_squad: {
 		name: 'Knight Squad',
-		faction: 'imperial_faction',
+		faction: 'imperial',
 		cost: 1000,
 		pros: ['Cheap & dependable'],
 		cons: ['too basic'],
@@ -1092,7 +1092,7 @@ const SQUAD_DEFS = {
 	// imperial crossbow squad
 	imperial_squad: {
 		name: 'Crossbow Squad',
-		faction: 'imperial_faction',
+		faction: 'imperial',
 		cost: 1300,
 		pros: ['Long range volleys', 'Armored'],
 		cons: ['Slow to reload'],
@@ -1110,7 +1110,7 @@ const SQUAD_DEFS = {
 	// wizard squad
 	wizard_squad: {
 		name: 'Wizard Squad',
-		faction: 'spiritBound_faction',
+		faction: 'spiritbound',
 		cost: 1400,
 		pros: ['Heavy hitting range'],
 		cons: ['Slow (they are old)'],
@@ -1126,7 +1126,7 @@ const SQUAD_DEFS = {
 	// elf squad
 	elf_squad: {
 		name: 'Elf Squad',
-		faction: 'spiritBound_faction',
+		faction: 'spiritbound',
 		cost: 1200,
 		pros: [],
 		cons: [],
@@ -1143,7 +1143,7 @@ const SQUAD_DEFS = {
 	// steampunk brawler squad
 	steamPunk_melee: {
 		name: 'Steam Brawlers',
-		faction: 'steamPunk_faction',
+		faction: 'steampunk',
 		cost: 1500,
 		pros: ['Very tanky', 'Hits hard up close'],
 		cons: ['Slow moving'],
@@ -1160,7 +1160,7 @@ const SQUAD_DEFS = {
 	// steampunk rifleman squad
 	steamPunk_ranged: {
 		name: 'Brass Riflemen',
-		faction: 'steamPunk_faction',
+		faction: 'steampunk',
 		cost: 1200,
 		pros: ['Longest range', 'Fast firing'],
 		cons: ['Fragile'],
@@ -1178,7 +1178,7 @@ const SQUAD_DEFS = {
 	// imperial axe soldier squad
 	imperial_axe: {
 		name: 'Axe Soldiers',
-		faction: 'imperial_faction',
+		faction: 'imperial',
 		cost: 1500,
 		pros: ['High damage', 'Good armor'],
 		cons: ['Slow movement'],
@@ -1195,7 +1195,7 @@ const SQUAD_DEFS = {
 	// steampunk inventor squad
 	steampunk_inventor: {
 		name: 'Inventor Gun-Women',
-		faction: 'steamPunk_faction',
+		faction: 'steampunk',
 		cost: 1400,
 		pros: ['High damage', 'Good mobility'],
 		cons: ['Low health'],
@@ -1213,7 +1213,7 @@ const SQUAD_DEFS = {
 	// spirit bound dragon squad
 	dragon_squad: {
 		name: 'Dragon',
-		faction: 'spiritBound_faction',
+		faction: 'spiritbound',
 		cost: 2000,
 		pros: ['High damage', 'Good armor', 'Fast movement'],
 		cons: ['Expensive', 'Requires special training'],
@@ -1279,27 +1279,6 @@ const SQUAD_DEFS = {
 };
 
 const ABILITY_DEFS = {
-	spawn_dragon: {
-		name: "Summon Dragon",
-		spawns: 'dragon_squad',
-		type: AbilityType.DIRECT,
-		team: AbilityTeam.NONE,
-		target: AbilityTarget.POINT,
-		faction: 'imperial_faction',
-		cooldown: 10,
-		radius: 56,
-		radiusY: 28,
-		icon: new Visual(function(cols) {
-			fill(255, 0, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
-		}),
-		visual: new Visual(function(cols, maxtime) {
-			fill(255, 0, 0, cols / maxtime * 100);
-			strokeWeight(0);
-			ellipse(0, 0, 80);
-		})
-	},
 	heal_area: {
 		name: "Heal Area",
 		heal: 10,
@@ -1307,22 +1286,43 @@ const ABILITY_DEFS = {
 		team: AbilityTeam.OWN,
 		target: AbilityTarget.AREA,
 		radius: 100,
-		faction: 'imperial_faction',
+		faction: 'imperial',
 		cooldown: 0,
 		cost: 2000,
-		icon: new Visual(function(cols) {
+		icon: new Visual(function (cols) {
 			fill(0, 255, 0);
 			strokeWeight(0);
 			ellipse(0, 0, 30);
 		}),
-		visual: new Visual(function(cols, maxtime) {
+		visual: new Visual(function (cols, maxtime) {
 			fill(0, 255, 0, cols / maxtime * 100);
 			strokeWeight(0);
 			ellipse(0, 0, 200);
 		})
 	},
-	buff_area: {
-		name: "Buff Area",
+	spawn_dragon: {
+		name: "Summon Dragon",
+		spawns: 'dragon_squad',
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.POINT,
+		faction: 'spiritbound',
+		cooldown: 10,
+		radius: 56,
+		radiusY: 28,
+		icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(255, 0, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 80);
+		})
+	},
+	buff_squad: {
+		name: "Buff Squad",
 		regen: 0.25,
 		toughen: 1,
 		speed: 1,
@@ -1330,20 +1330,84 @@ const ABILITY_DEFS = {
 		length: 4,
 		type: AbilityType.BUFF,
 		team: AbilityTeam.OWN,
-		target: AbilityTarget.AREA,
-		radius: 100,
-		faction: 'imperial_faction',
+		target: AbilityTarget.SQUAD,
+		faction: 'spiritbound',
 		cooldown: 5,
 		cost: 1000,
-		icon: new Visual(function(cols) {
+		icon: new Visual(function (cols) {
 			fill(0, 0, 255);
 			strokeWeight(0);
 			ellipse(0, 0, 30);
 		}),
-		visual: new Visual(function(cols, maxtime) {
-			fill(0, 255, 0, cols / maxtime * 100);
-			strokeWeight(0);
-			ellipse(0, 0, 200);
+		visual: new Visual(function (cols, maxtime) {
 		})
-	}
+	},
+	artillery_barrage: {
+		name: "Artillery Barrage",
+		dmg: 10,
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.AREA,
+		radius: 100,
+		faction: 'steampunk',
+		cooldown: 5,
+		cost: 2000,
+		visualTime: 2,
+		icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			let cut = TROOP_OBJECTS['fireball'];
+
+			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
+				return;
+
+			// Generate positions once at the beginning of the animation
+			if (cols === maxtime || !this.fireballPositions) {
+				const count = 5;
+				const radius = 50;
+
+				this.fireballPositions = Array.from({ length: count }, () => {
+					let angle = gameState.random.next(TWO_PI);
+					let distance = gameState.random.range(radius * 0.3, radius);
+
+					return {
+						x: Math.cos(angle) * distance,
+						y: Math.sin(angle) * distance,
+						delay: gameState.random.next(maxtime * 0.5)
+					};
+				});
+				const min = this.fireballPositions.reduce((min, p) => p.delay < min ? p.delay : min, Infinity);
+				this.fireballPositions.forEach(p => p.delay -= min)
+			}
+
+			const fireballDuration = maxtime * 0.4;
+			const elapsed = maxtime - cols;
+
+			imageMode(CENTER);
+			noStroke();
+
+			for (const pos of this.fireballPositions) {
+				let progress = (elapsed - pos.delay) / fireballDuration;
+
+				if (progress < 0 || progress > 1)
+					continue;
+
+				let scale = 10 * (0.4 + progress * 0.8);
+				let alpha = 255 * (1 - progress);
+
+				push();
+				translate(pos.x, pos.y);
+				tint(255, alpha);
+				image(attackSprites, 0, 0,
+					cut.w * scale, cut.h * scale,
+					cut.x, cut.y, cut.w, cut.h);
+				pop();
+			}
+
+			noTint();
+		})
+	},
 }

@@ -593,9 +593,11 @@ class GameScreen {
 			this.spawnTroop(mPos);
 			return;
 		} else if (this.ui.selectedAbility && this.ui.currency >= this.ui.selectedAbility.cost && this.ui.selectedAbility.activeCooldown <= 0) {
-			this.ui.selectedAbility.activate(mPos);
-			this.ui.selectedAbility = null;
-			return;
+			if (this.ui.selectedAbility.target !== AbilityTarget.SQUAD || this.ui.selectedAbility.getTargets(mPos).length > 0) {
+				this.ui.selectedAbility.activate(mPos);
+				this.ui.selectedAbility = null;
+				return;
+			}
 		}
 		let selected = null;
 		let maxDst = Infinity;

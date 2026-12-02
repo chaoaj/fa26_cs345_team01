@@ -13,108 +13,178 @@ class DifficultySelectScreen {
         this.diffX = RES_X / 2 - this.diffWidth / 2;
 
         this.difficulties = [
-            { id: "0", name: "Easy", desc: "Ample economy.", col: [20, 200, 0], mult: 2.0 },
-            { id: "1", name: "Medium", desc: "Normal economy.", col: [200, 180, 0], mult: 1.0 },
-            { id: "2", name: "Hard", desc: "Tight economy.", col: [200, 20, 0], mult: 0.5 }
+            { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 4.0 },
+            { id: "1", name: "Medium", desc: "Normal economy.", col: [185, 140, 50], mult: 2.0 },
+            { id: "2", name: "Hard", desc: "Tight economy.", col: [185, 75, 80], mult: 1.0 }
         ];
 
         // Stack the buttons vertically, one below the other
-        let startY = 200;
+        let startY = 120;
+        this.cardWidth = 700;
+        this.cardHeight = 130;
+        this.cardGap = 30;
+        this.cardX = RES_X / 2 - this.cardWidth / 2;
+
         for (let i = 0; i < this.difficulties.length; i++) {
-            this.difficulties[i].y = startY + i * (this.diffHeight + this.diffGap);
+            this.difficulties[i].y = startY + i * (this.cardHeight + this.cardGap);
         }
 
-        this.btnWidth = 200;
-        this.btnHeight = 50;
+        this.btnWidth = BUTTON_OBJECTS.blueButton.w;
+        this.btnHeight = BUTTON_OBJECTS.blueButton.h;
         this.btnX = RES_X / 2 - this.btnWidth / 2;
         let lastCard = this.difficulties[this.difficulties.length - 1];
-        this.btnY = lastCard.y + this.diffHeight + 30;
-        
+        this.btnY = lastCard.y + this.cardHeight + 30;
         this.selected = null;
 
     }
 
     tickBefore() {
-        background(30, 30, 50);
+        if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
+            image(backgroundImage, 0, 0, RES_X, RES_Y);
+        } else {
+            // Fallback color while loading
+            background(30, 30, 50);
+        }
     }
 
     tick(dt) {
+    }
+
+    drawAfter() {
         let anyHovered = false;
 
         textAlign(CENTER, CENTER);
         noStroke();
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
         fill(255);
         textSize(40);
-        text("Select Difficulty", RES_X / 2, 70);
+        text("Select Your Difficulty", RES_X / 2, 70);
 
+        const x = RES_X / 2;
         // Difficulty buttons
         for (let difficulty of this.difficulties) {
-            let isHovered = this.isOver(this.diffX, difficulty.y, this.diffWidth, this.diffHeight);
+            let isHovered = this.isOver(this.cardX - 5, difficulty.y - 5, this.cardWidth + 10, this.cardHeight + 10);
             let isSelected = this.selected === difficulty;
             if (isHovered) {
                 anyHovered = true;
             }
 
-            if (isHovered) {
-                fill(difficulty.col[0] - 50, difficulty.col[1] - 50, difficulty.col[2] - 50); // darker shade when hovering
+            drawingContext.shadowOffsetX = 0;
+            drawingContext.shadowOffsetY = 4;
+            drawingContext.shadowBlur = 8;
+            drawingContext.shadowColor = color(0, 0, 0, 100);
+
+            if (isSelected) {
+                fill(75, 80, 110);
+                stroke(255);
+                strokeWeight(3);
+            } else if (isHovered) {
+                fill(60, 60, 85);
+                stroke(30, 30, 50);
+                strokeWeight(2);
             } else {
-                fill(difficulty.col);
+                fill(45, 45, 70);
+                stroke(30, 30, 50);
+                strokeWeight(2);
             }
-            stroke(isSelected ? 255 : 120);
-            strokeWeight(isSelected ? 4 : 1);
-            rect(this.diffX, difficulty.y, this.diffWidth, this.diffHeight, 10);
-            strokeWeight(1);
+            const y = difficulty.y + (this.cardHeight / 2);
+            const w = this.cardWidth / 2;
+            const h = this.cardHeight / 2;
+
+            beginShape();
+            vertex(x - w, y - h);
+            vertex(x - w + 5, y - h);
+            vertex(x - w + 5, y - h - 5);
+            vertex(x + w - 5, y - h - 5);
+            vertex(x + w - 5, y - h);
+            vertex(x + w, y - h);
+            vertex(x + w, y - h + 5);
+            vertex(x + w + 5, y - h + 5);
+            vertex(x + w + 5, y + h - 5);
+            vertex(x + w, y + h - 5);
+            vertex(x + w, y + h);
+            vertex(x + w - 5, y + h);
+            vertex(x + w - 5, y + h + 5);
+            vertex(x - w + 5, y + h + 5);
+            vertex(x - w + 5, y + h);
+            vertex(x - w, y + h);
+            vertex(x - w, y + h - 5);
+            vertex(x - w - 5, y + h - 5);
+            vertex(x - w - 5, y - h + 5);
+            vertex(x - w, y - h + 5);
+            endShape(CLOSE);
 
             // Color swatch on the left
             noStroke();
             fill(difficulty.col);
-            circle(this.diffX + 40, difficulty.y + this.diffHeight / 2, 50);
+            circle(this.cardX + 60, difficulty.y + this.cardHeight / 2, 80);
 
             // Name and description to the right of the swatch
             fill(255);
+            strokeWeight(8);
+            stroke(difficulty.col);
             textAlign(LEFT, TOP);
+            textSize(28);
+            text(difficulty.name, this.cardX + 120, difficulty.y + 25);
+            noStroke();
             textSize(16);
-            text(difficulty.name, this.diffX + 80, difficulty.y + 20);
-
-            textSize(12);
-            text(difficulty.desc, this.diffX + 80, difficulty.y + 38, this.diffWidth - 200);
+            text(difficulty.desc, this.cardX + 120, difficulty.y + 65, this.cardWidth - 150);
             textAlign(CENTER, CENTER);
         }
 
         // Confirm button, disabled until a faction is selected
         let btnHovered = this.selected !== null &&
-                         this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
+            this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
         if (btnHovered) {
             anyHovered = true;
         }
 
-        if (this.selected === null) {
-            fill(90);           // Grey when disabled
-        } else if (btnHovered) {
-            fill(100, 160, 210);
+        // Draw Confirm Button
+        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+            let b;
+            if (this.selected === null) {
+                b = BUTTON_OBJECTS.greyButton; // Gray when disabled
+            } else if (btnHovered) {
+                b = BUTTON_OBJECTS.blueHover;  // Blue hover when active and hovered
+            } else {
+                b = BUTTON_OBJECTS.blueButton; // Blue when active
+            }
+
+            image(buttonSprites,
+                this.btnX, this.btnY, this.btnWidth, this.btnHeight,
+                b.x, b.y, b.w, b.h);
         } else {
-            fill(70, 130, 180);
+            // Fallback rectangle if sprites are not loaded
+            if (this.selected === null) {
+                fill(90);
+            } else if (btnHovered) {
+                fill(100, 160, 210);
+            } else {
+                fill(70, 130, 180);
+            }
+            stroke(255);
+            rect(this.btnX, this.btnY, this.btnWidth, this.btnHeight, 10);
+            noStroke();
         }
 
-        stroke(255);
-        rect(this.btnX, this.btnY, this.btnWidth, this.btnHeight, 10);
-
-        noStroke();
+        // Confirm Text Label
         fill(255);
-        textSize(20);
-        text("Confirm", RES_X / 2, this.btnY + this.btnHeight / 2);
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
+        textSize(16);
+        text("Confirm", this.btnX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
 
         // Set cursor once so multiple buttons don't override each other
         cursor(anyHovered ? HAND : ARROW);
-    }
-
-    drawAfter() {
         // Optional: Add any additional drawing after the main tick
     }
 
     mousePressed() {
         for (let difficulty of this.difficulties) {
-            if (this.isOver(this.diffX, difficulty.y, this.diffWidth, this.diffHeight)) {
+            if (this.isOver(this.cardX - 5, difficulty.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
                 this.selected = difficulty;
                 return;
             }
@@ -123,7 +193,7 @@ class DifficultySelectScreen {
         if (this.selected !== null && this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
             // Transition to the faction selection screen
             // gameState.difficulty = this.selected;
-            // gameState.economyMultiplier = this.selected.mult;
+            gameState.economyMultiplier = this.selected.mult;
             mode = new FactionSelectScreen();
             console.log("Difficulty selected: " + this.selected.name);
         }
@@ -131,8 +201,8 @@ class DifficultySelectScreen {
 
     isOver(x, y, w, h) {
         return mouseX >= x &&
-               mouseX <= x + w &&
-               mouseY >= y &&
-               mouseY <= y + h;
+            mouseX <= x + w &&
+            mouseY >= y &&
+            mouseY <= y + h;
     }
 }
