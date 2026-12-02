@@ -273,6 +273,8 @@ class Troop {
 					break;
 				case 'heal':
 					this.health += effect.value;
+					if (this.health > this.base.health)
+						this.health = this.base.health;
 					break;
 				case 'regen':
 					this.health += effect.value * dt;
