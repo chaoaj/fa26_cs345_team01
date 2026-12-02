@@ -316,62 +316,6 @@ class GameScreen {
 		noStroke();
 	}
 
-	/**
- * Damage the central base. Reaching zero health ends the game.
- * @param {number} amount damage dealt to the base
- */
-	damageBase(amount) {
-		this.baseHealth = Math.max(0, this.baseHealth - amount);
-		if (this.baseHealth <= 0) {
-			mode = new GameOverScreen();
-		}
-	}
-
-	/**
-	 * Whether the mouse is over the central base (tower sprite is 128 x 216, centered)
-	 * @returns {boolean}
-	 */
-	isOverBase() {
-		// Use map coordinates if the camera is running, since the tower sits on the map
-		const mPos = (typeof camera !== 'undefined' && camera)
-			? camera.screenToWorld(mouseX, mouseY)
-			: new Position(mouseX, mouseY);
-
-		return Math.abs(mPos.x - this.towerX) <= 64 &&
-			Math.abs(mPos.y - this.towerY) <= 108;
-	}
-
-	drawBaseHealthBar() {
-		// Only show the bar while the mouse is over the base
-		if (!this.isOverBase()) {
-			return;
-		}
-
-		const barW = 100;
-		const barH = 10;
-		const offsetX = 7; // nudge the bar to the right
-		const x = this.towerX - barW / 2 + offsetX;
-		const y = this.towerY - 120; // above the tower
-		const fraction = this.baseHealth / this.baseMaxHealth;
-
-		// Background
-		stroke(255);
-		strokeWeight(1);
-		fill(60);
-		rect(x, y, barW, barH);
-
-		// Health: green, then yellow, then red as it drops
-		noStroke();
-		if (fraction > 0.5) {
-			fill(60, 255, 80);
-		} else if (fraction > 0.25) {
-			fill(255, 230, 0);
-		} else {
-			fill(225, 50, 50);
-		}
-		rect(x, y, barW * fraction, barH);
-	}
-
 	tick(dt) {
 		// Game time: scaled by speed, 0 while paused. Use gameDt for anything that should
 		// freeze on pause (timers, troop movement, attacks). Camera movement keeps the real dt
@@ -470,9 +414,6 @@ class GameScreen {
 				pop();
 			}
 		}
-
-		// draw central base health 
-		// this.drawBaseHealthBar();
 	}
 	registerTroop(obj) {
 		this.troops.push(obj);
