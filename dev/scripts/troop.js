@@ -96,11 +96,15 @@ class Troop {
 		// walking animation
 		this.animTimer = 0;
 		this.animFrame = 0;
+
 		// for status effects
 		this.calcArmor = base.armor;
 		this.calcSpeed = base.speed;
 		this.calcReload = 1;
 		this.stunned = false;
+
+    // attack status 
+    this.attacking = false;
 	}
 
 	get mass() {
