@@ -206,7 +206,7 @@ class Troop {
 			this.animTimer -= frameDuration;
 			this.animFrame++;
 		}
-		if (distance <= 0.001) {
+		if (distance <= 0.1) {
 			this.position.x = this.moveTo.x;
 			this.position.y = this.moveTo.y;
 			this.position.angle = this.moveTo.angle;
@@ -237,7 +237,7 @@ class Troop {
 		this.position.angle = this.velocity.angle;
 		this.velocity.x = 0;
 		this.velocity.y = 0;
-		if (this.moveTo && this.position.distanceTo(this.moveTo) < 0.001) {
+		if (this.moveTo && this.position.distanceTo(this.moveTo) < 0.1) {
 			this.animTimer = 0;
 			this.animFrame = 0;
 			this.moveTo = null;
