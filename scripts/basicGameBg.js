@@ -197,7 +197,7 @@ class GameScreen {
 			// Minimum spacing distance
 			let tooClose = false;
 			for (let existing of this.mapObjects) {
-				if (dist(x, y, existing.position.x, existing.position.y) < existing.getBaseDirectionalRadius(Math.atan2(existing.position.y - y, existing.position.x - x))) {
+				if (dist(x, y, existing.position.x, existing.position.y) < existing.getBaseDirectionalRadius(Math.atan2(existing.position.y - y, existing.position.x - x)) + 30) {
 					tooClose = true;
 					break;
 				}
@@ -318,8 +318,8 @@ class GameScreen {
 			const i = this.ui.speeds.indexOf(this.speed) - 1;
 			const ni = i < 0 ? i + this.ui.speeds.length : i;
 			this.speed = this.ui.speeds[ni];
-		} else if (keyCode >= 49 && keyCode <= 57) { // 1-9
-			const index = keyCode - 49;
+		} else if (keyCode >= 48 && keyCode <= 57) { // 1-9
+			const index = (keyCode - 49 < 0) ? 9 : keyCode - 49;
 			switch (this.ui.bottomBar) {
 				case 0: // Troops
 					if (this.ui.cards.length > index) {
