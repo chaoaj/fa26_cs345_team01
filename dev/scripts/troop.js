@@ -308,9 +308,9 @@ class Troop {
 
 		// Move if Attack Order
 		if (target !== null) {
+			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
 			const dst = this.minRange + target.getHitDirectionalRadius(rPos) + this.baseSize.imageW / 2;
 			if ((!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || this.position.distanceTo(target.hitPos) <= this.minRange * 1.5) && !this.moveTo && this.position.distanceTo(target.hitPos) > dst) {
-				const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
 				const tPos = rPos.addOffset(this.position.distanceTo(target.hitPos) - dst, 0, 0);
 				this.moveTo = tPos;
 			}
