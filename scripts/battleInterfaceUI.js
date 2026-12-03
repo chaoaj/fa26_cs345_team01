@@ -75,9 +75,17 @@ class BattleInterfaceUI {
             {
                 name: "Hide Grass",
                 icon: new Visual(function (cols) {
-                    fill(255, 0, 0);
-                    strokeWeight(0);
-                    ellipse(0, 0, 30);
+				    const base = BASES.grassTuft2;
+                    let cut = MAP_OBJECTS.grassTuft2;
+                    let scaleFactor = 36 / (base.baseW / 1.2);
+                    push();
+                    imageMode(CENTER);
+                    let destW = cut.w * scaleFactor;
+                    let destH = cut.h * scaleFactor;
+                    if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
+                        image(mapSprites, -base.baseOffset.x * scaleFactor + 3, -base.baseOffset.y * scaleFactor + 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                    }
+                    pop()
                 }),
                 onClick: () => {
                     gameState.hideSmall = !gameState.hideSmall;
@@ -87,9 +95,12 @@ class BattleInterfaceUI {
             {
                 name: "Show Seed",
                 icon: new Visual(function (cols) {
-                    fill(0, 150, 0);
-                    strokeWeight(0);
-                    ellipse(0, 0, 30);
+                    let shield = BUTTON_OBJECTS.shieldEmblem;
+                    imageMode(CENTER);
+                    let scale = 36 / shield.h;
+                    image(buttonSprites,
+                        0, 0, shield.w * scale, shield.h * scale,
+                        shield.x, shield.y, shield.w, shield.h);
                 }),
                 onClick: () => {
                     gameState.showSeed = !gameState.showSeed;
@@ -102,9 +113,17 @@ class BattleInterfaceUI {
                 {
                     name: "Hitboxes",
                     icon: new Visual(function (cols) {
-                        fill(45, 45, 70);
-                        strokeWeight(0);
-                        ellipse(0, 0, 30);
+                        stroke(255, 255, 255, 75);
+                        fill(255, 255, 255, 75)
+                        strokeWeight(1);
+                        rectMode(CENTER);
+                        rect(0, 0, 32, 32);
+                        stroke(0, 0, 255);
+                        fill(0, 0, 255, 75);
+                        rect(0, 2, 10, 28);
+                        stroke(255, 0, 0);
+                        fill(255, 0, 0, 75);
+                        rect(0, 14, 10, 4);
                     }),
                     onClick: () => {
                         gameState.hitBoxes = !gameState.hitBoxes;
@@ -114,9 +133,20 @@ class BattleInterfaceUI {
                 {
                     name: "Spawn as Enemy",
                     icon: new Visual(function (cols) {
-                        fill(255, 0, 0);
-                        strokeWeight(0);
-                        ellipse(0, 0, 30);
+                        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                            let gemDef;
+                            if (gameState.faction.id === "imperial") gemDef = BUTTON_OBJECTS.imperialGem;
+                            else if (gameState.faction.id === "spiritbound") gemDef = BUTTON_OBJECTS.spiritGem;
+                            else if (gameState.faction.id === "steampunk") gemDef = BUTTON_OBJECTS.steamGem;
+                            imageMode(CENTER);
+                            if (gemDef) {
+                                let drawH = 36;
+                                let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                                image(buttonSprites,
+                                    0, 0, drawW, drawH,
+                                    gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                            }
+                        }
                     }),
                     onClick: () => {
                         gameState.spawnEnemy = !gameState.spawnEnemy;
@@ -385,11 +415,16 @@ class BattleInterfaceUI {
         strokeWeight(1);
         rect(x, this.cardY, this.cardSize, this.cardSize, 5);
         push();
-        translate(x + this.cardSize / 2, this.cardY + this.cardSize / 2 - 4);
+        translate(x + this.cardSize / 2, this.cardY + this.cardSize / 2);
         option.icon.draw([255, 0, 0]);
         pop()
         // Cost along the bottom of the card
         noStroke();
+        push();
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 0;
+        drawingContext.shadowBlur = 8;
+        drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
         fill(255);
         textAlign(CENTER, CENTER);
         textSize(10);
@@ -400,6 +435,7 @@ class BattleInterfaceUI {
         }
         text(option.name, x, cy, this.cardSize);
         strokeWeight(1);
+        pop();
         return hovered;
     }
 
