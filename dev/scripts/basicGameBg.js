@@ -574,7 +574,7 @@ class GameScreen {
 					break;
 				}
 			}
-			if (allDead) {
+			if (allDead && (this.ui.wave - 1) % 3 > i) {
 				this.ui.waveGrouping[i] = null; // Already processed
 				// TRIGGER END POPUP
 			}
