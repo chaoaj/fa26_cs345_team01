@@ -323,10 +323,10 @@ class Troop {
 			const angle = this.position.angleTo(target.position);
 			this.position.angle = Math.cos(angle) < 0 ? Math.PI : 0;
 		}
-		let nve = this.getNearestValidEnemy(mode.troops, this.facingLeft);
 
 		// Update weapon targets and attack
 		for (const weapon of this.weapons) {
+			let nve = this.getNearestValidEnemy(weapon, mode.troops, this.facingLeft);
 			weapon.reload = Math.max(0, weapon.reload - dt);
 
 			if (!this.checkTarget(weapon, weapon.target)) {
@@ -495,11 +495,12 @@ class Troop {
 
 	/**
 	 * Get nearest enemy in direction. True for to left, false for to right
+	 * @param {Object} weapon 
 	 * @param {Troop[]} troops 	troops
 	 * @param {boolean} dir 	true for closest on left, false for closest on right
 	 * @returns {Troop}			target
 	 */
-	getNearestValidEnemy(troops, dir) {
+	getNearestValidEnemy(weapon, troops, dir) {
 		let nearestEnemy = null;
 		let nearestDistance = Infinity;
 
@@ -507,7 +508,10 @@ class Troop {
 			if (troop === this || troop.team === this.team || troop.health <= 0 || troop.dead) {
 				continue;
 			}
-			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
+			const wPos = new Position(this.position.x, this.position.y);
+			wPos.y += weapon.mount.offset.y;
+			wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
+			if ((Math.cos(wPos.angleTo(troop.position)) < 0) !== dir)
 				continue;
 			const distance = this.position.distanceTo(troop.position);
 			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack && distance < this.minRange)) {
