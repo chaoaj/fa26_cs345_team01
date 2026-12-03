@@ -516,7 +516,7 @@ class GameScreen {
 					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
 					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
 				} else if (drawable.squad === this.selectedSquad) {
-					if (drawable.playerOwned)
+					if (drawable.team)
 						stroke(255, 215, 0);
 					else stroke(255, 0, 0);
 					noFill();
@@ -524,7 +524,7 @@ class GameScreen {
 					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
 					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
 				} else if (drawable.squad === this.selectedSquad?.attack) {
-					if (drawable.playerOwned)
+					if (drawable.team)
 						stroke(255, 215, 0);
 					else stroke(255, 0, 0);
 					noFill();
@@ -756,8 +756,7 @@ class GameScreen {
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
 
-    const playerOwned = squadBase.faction !== 'enemy_faction';
-		const squad = new Squad(position.x, position.y, position.angle, squadBase, playerOwned, this);
+		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
 		this.ui.selectedSquadBase = null;
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
