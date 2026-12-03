@@ -670,11 +670,11 @@ class GameScreen {
 						continue;
 					}
 					const cDst = dst - sizeBase;
-					if (cDst < maxDst) {
+					if (cDst < maxDst || (selected && selected.base.static && !trp.base.static)) {
 						maxDst = cDst;
 						selected = trp;
 					}
-					if (cDst < 0) {
+					if (cDst < 0 && !trp.base.static) {
 						break;
 					}
 				}

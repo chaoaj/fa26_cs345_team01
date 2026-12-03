@@ -265,14 +265,20 @@ class BattleInterfaceUI {
         }
 
         // Display selected option
-        if (gameState.showSeed) {
+        if (gameState.debugMode || gameState.showSeed) {
+            let y = this.barHeight / 2 - 10;
             textSize(18);
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
-            text(`Seed: ${gameState.seed}`, RES_X - 15, this.barHeight / 2 - 10);
-            textStyle(ITALIC);
-            text(`Debug Mode`, RES_X - 15, this.barHeight / 2 + 10);
-            textStyle(NORMAL);
+            if (gameState.showSeed) {
+                text(`Seed: ${gameState.seed}`, RES_X - 15, y);
+                y += 20;
+            }
+            if (gameState.debugMode) {
+                textStyle(ITALIC);
+                text(`Debug Mode`, RES_X - 15, y);
+                textStyle(NORMAL);
+            }
         }
         if (mode.paused) {
             mode.drawPausedOverlay();

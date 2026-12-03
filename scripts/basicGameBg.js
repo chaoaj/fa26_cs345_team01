@@ -70,7 +70,7 @@ class GameScreen {
 
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
-		this.ui.currency = 1000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
+		this.ui.currency = 10000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
 		
@@ -670,11 +670,11 @@ class GameScreen {
 						continue;
 					}
 					const cDst = dst - sizeBase;
-					if (cDst < maxDst) {
+					if (cDst < maxDst || (selected && selected.base.static && !trp.base.static)) {
 						maxDst = cDst;
 						selected = trp;
 					}
-					if (cDst < 0) {
+					if (cDst < 0 && !trp.base.static) {
 						break;
 					}
 				}

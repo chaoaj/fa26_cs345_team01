@@ -85,7 +85,7 @@ class Troop {
 			target: null
 		}));
 		this.minRange = this.weapons.length > 0 ? this.weapons.reduce((min, r) => r.mount.weapon.range < min ? r.mount.weapon.range : min, Infinity) : 1;
-		this.minRange *= 0.9;
+		this.effectiveRange = this.minRange * 0.9;
 		this.moveTo = base.moveTo;
 		this.moveBack = null;
 		this.moveBackTime = 0;
@@ -308,11 +308,38 @@ class Troop {
 
 		// Move if Attack Order
 		if (target !== null) {
-			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
-			const dst = this.minRange + target.getHitDirectionalRadius(rPos) + this.baseSize.imageW / 2;
-			if ((!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || this.position.distanceTo(target.hitPos) <= this.minRange * 1.5) && !this.moveTo && this.position.distanceTo(target.hitPos) > dst) {
-				const tPos = rPos.addOffset(this.position.distanceTo(target.hitPos) - dst, 0, 0);
-				this.moveTo = tPos;
+			if (target.base.static) {
+				const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
+				const dst = this.minRange + target.getBaseDirectionalRadius(rPos) + this.baseSize.imageW / 2;
+				const bDst = this.position.distanceTo(target.position) - dst;
+				if ((!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || bDst <= this.minRange * 0.5) && !this.moveTo && bDst > 0) {
+					const offset = this.squad.troops.indexOf(this);
+					const spacing = this.baseSize.baseH * 0.8;
+					const sideOffset = (offset % 2 === 0 ? 1 : -1)
+						* Math.ceil(offset / 2) * spacing;
+					const tPos = rPos.addOffset(
+						bDst + this.minRange - this.effectiveRange,
+						sideOffset,
+						0
+					);
+					this.moveTo = tPos;
+				}
+			} else {
+				const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
+				const dst = this.minRange + target.getHitDirectionalRadius(rPos) + this.baseSize.imageW / 2;
+				const bDst = this.position.distanceTo(target.hitPos) - dst;
+				if ((!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || bDst <= this.minRange * 0.5) && !this.moveTo && bDst > 0) {
+					const offset = this.squad.troops.indexOf(this);
+					const spacing = this.baseSize.baseW * 0.8;
+					const sideOffset = (offset % 2 === 0 ? 1 : -1)
+						* Math.ceil(offset / 2) * spacing;
+					const tPos = rPos.addOffset(
+						bDst + this.minRange - this.effectiveRange,
+						sideOffset,
+						0
+					);
+					this.moveTo = tPos;
+				}
 			}
 		}
 

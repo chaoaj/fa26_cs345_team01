@@ -21,7 +21,7 @@ function generateContacts(troops) {
     const collisions = [];
     const pairs = new Set();
     for (const troop of troops) {
-        if (troop.velocity.x === 0 && troop.velocity.y === 0 && troop.velocity.angle === 0)
+        if (troop.velocity.x === 0 && troop.velocity.y === 0)
             continue;
         if (!troop.baseSize.collides)
             continue;
@@ -64,8 +64,8 @@ function getTroopContact(a, b) {
     const nx = distance > 0.0001 ? dx / distance : 1;
     const ny = distance > 0.0001 ? dy / distance : 0;
 
-    const angleA = normalizeAngle(bAdd.angleTo(aAdd) - aAdd.angle);
-    const angleB = normalizeAngle(aAdd.angleTo(bAdd) - bAdd.angle);
+    const angleA = aAdd.angleTo(bAdd);
+    const angleB = bAdd.angleTo(aAdd);
     const radiusA = a.base.getBaseDirectionalRadius(angleA);
 
     const compB = b.base ?? b;
@@ -118,21 +118,24 @@ function solveContact(contact) {
 
     // Normal impulse
     const velocityAlongNormal = rvx * nx + rvy * ny;
-    const j = -velocityAlongNormal / invMass;
 
-    const oldImpulse = contact.accumulatedImpulse;
-    contact.accumulatedImpulse = Math.max(oldImpulse + j, 0);
+    if (velocityAlongNormal < -0.5) {
+        const j = -velocityAlongNormal / invMass;
 
-    const deltaImpulse = contact.accumulatedImpulse - oldImpulse;
+        const oldImpulse = contact.accumulatedImpulse;
+        contact.accumulatedImpulse = Math.max(oldImpulse + j, 0);
 
-    const impulseX = deltaImpulse * nx;
-    const impulseY = deltaImpulse * ny;
+        const deltaImpulse = contact.accumulatedImpulse - oldImpulse;
 
-    a.velocity.x -= impulseX * a.invMass;
-    a.velocity.y -= impulseY * a.invMass;
+        const impulseX = deltaImpulse * nx;
+        const impulseY = deltaImpulse * ny;
 
-    b.velocity.x += impulseX * b.invMass;
-    b.velocity.y += impulseY * b.invMass;
+        a.velocity.x -= impulseX * a.invMass;
+        a.velocity.y -= impulseY * a.invMass;
+
+        b.velocity.x += impulseX * b.invMass;
+        b.velocity.y += impulseY * b.invMass;
+    }
 
     // Tangential flow
     const tx = -ny;
@@ -195,6 +198,6 @@ function solveCollisions(contacts, iterations = 6) {
     }
 
     // Correct positions once, after velocities are finalized
-    // for (const contact of contacts)
-    //     correctContact(contact);
+    for (const contact of contacts)
+        correctContact(contact);
 }
