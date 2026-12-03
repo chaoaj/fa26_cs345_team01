@@ -214,7 +214,7 @@ class BattleInterfaceUI {
         if ((this.selectedSquadBase && this.currency < this.selectedSquadBase.cost) || (this.selectedAbility && this.currency < this.selectedAbility.cost)) {
             fill(255, 64, 64);
         }
-        text("Gold: " + this.currency, 15, midY);
+        text("Gold: " + Math.round(this.currency), 15, midY);
         fill(255);
         // Wave time, middle
         textAlign(RIGHT, CENTER);
