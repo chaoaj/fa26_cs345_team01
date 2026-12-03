@@ -70,7 +70,7 @@ class GameScreen {
 
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
-		this.ui.currency = 1000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
+		this.ui.currency = 10000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
 		
@@ -755,6 +755,7 @@ class GameScreen {
 		console.log(squadBase.cost);
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
+
 
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
 		this.ui.selectedSquadBase = null;
