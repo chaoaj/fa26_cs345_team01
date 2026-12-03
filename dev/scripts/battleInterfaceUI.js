@@ -71,6 +71,60 @@ class BattleInterfaceUI {
             this.cards = this.cards.filter(s => s.faction === gameState.faction.id);
             this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id);
         }
+        this.options = [
+            {
+                name: "Hide Grass",
+                icon: new Visual(function (cols) {
+                    fill(255, 0, 0);
+                    strokeWeight(0);
+                    ellipse(0, 0, 30);
+                }),
+                onClick: () => {
+                    gameState.hideSmall = !gameState.hideSmall;
+                },
+                selected: () => gameState.hideSmall
+            },
+            {
+                name: "Show Seed",
+                icon: new Visual(function (cols) {
+                    fill(0, 150, 0);
+                    strokeWeight(0);
+                    ellipse(0, 0, 30);
+                }),
+                onClick: () => {
+                    gameState.showSeed = !gameState.showSeed;
+                },
+                selected: () => gameState.showSeed
+            }
+        ]
+        if (gameState.debugMode) {
+            this.options.push(...[
+                {
+                    name: "Hitboxes",
+                    icon: new Visual(function (cols) {
+                        fill(45, 45, 70);
+                        strokeWeight(0);
+                        ellipse(0, 0, 30);
+                    }),
+                    onClick: () => {
+                        gameState.hitBoxes = !gameState.hitBoxes;
+                    },
+                    selected: () => gameState.hitBoxes
+                },
+                {
+                    name: "Spawn as Enemy",
+                    icon: new Visual(function (cols) {
+                        fill(255, 0, 0);
+                        strokeWeight(0);
+                        ellipse(0, 0, 30);
+                    }),
+                    onClick: () => {
+                        gameState.spawnEnemy = !gameState.spawnEnemy;
+                    },
+                    selected: () => gameState.spawnEnemy
+                }
+            ])
+        }
         this.btnWidth = 100;
     }
 
@@ -170,6 +224,11 @@ class BattleInterfaceUI {
                 }
                 break;
             case 3: // Settings
+                for (let i = 0; i < this.options.length; i++) {
+                    if (this.drawOptionCard(this.options[i], this.cardX(i))) {
+                        anyHovered = true;
+                    }
+                }
                 break;
         }
 
@@ -206,14 +265,20 @@ class BattleInterfaceUI {
         }
 
         // Display selected option
-        if (gameState.debugMode) {
+        if (gameState.debugMode || gameState.showSeed) {
+            let y = this.barHeight / 2 - 10;
             textSize(18);
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
-            text(`Seed: ${gameState.seed}`, RES_X - 15, this.barHeight / 2 - 10);
-            textStyle(ITALIC);
-            text(`Debug Mode`, RES_X - 15, this.barHeight / 2 + 10);
-            textStyle(NORMAL);
+            if (gameState.showSeed) {
+                text(`Seed: ${gameState.seed}`, RES_X - 15, y);
+                y += 20;
+            }
+            if (gameState.debugMode) {
+                textStyle(ITALIC);
+                text(`Debug Mode`, RES_X - 15, y);
+                textStyle(NORMAL);
+            }
         }
         if (mode.paused) {
             mode.drawPausedOverlay();
@@ -279,7 +344,7 @@ class BattleInterfaceUI {
     }
 
     /**
-     * Draw one squad card
+     * Draw one ability card
      * @param {Ability} ability     ability this card is for
      * @param {number} x            left edge of the card
      * @returns {boolean}           true if the mouse is over the card
@@ -301,6 +366,39 @@ class BattleInterfaceUI {
         textAlign(CENTER, CENTER);
         textSize(10);
         text(ability.iconText, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
+        strokeWeight(1);
+        return hovered;
+    }
+
+    /**
+     * Draw one option card
+     * @param {Object} option   ability this card is for
+     * @param {number} x        left edge of the card
+     * @returns {boolean}       true if the mouse is over the card
+     */
+    drawOptionCard(option, x) {
+        const hovered = this.isOver(x, this.cardY, this.cardSize, this.cardSize);
+        const selected = option.selected();
+
+        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        stroke(selected ? 255 : 150);
+        strokeWeight(1);
+        rect(x, this.cardY, this.cardSize, this.cardSize, 5);
+        push();
+        translate(x + this.cardSize / 2, this.cardY + this.cardSize / 2 - 4);
+        option.icon.draw([255, 0, 0]);
+        pop()
+        // Cost along the bottom of the card
+        noStroke();
+        fill(255);
+        textAlign(CENTER, CENTER);
+        textSize(10);
+        let cy = this.cardY + this.cardSize - 8;
+        if (textWidth(option.name) > this.cardSize) {
+            cy -= 5;
+            textWrap(WORD);
+        }
+        text(option.name, x, cy, this.cardSize);
         strokeWeight(1);
         return hovered;
     }
@@ -459,15 +557,9 @@ class BattleInterfaceUI {
             case 1:
                 for (let i = 0; i < this.cards.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
-                        // if (this.cards[i].cost > this.currency) {
-                        //     this.selectedSquadBase = null;
-                        //     return true;
-                        // }
                         // Click the selected card again to deselect it
                         this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
-
-                        // The squad stats panel shows this.selectedSquadBase. Clear the map
-                        // selection so the card's stats are shown instead of a live squad's
+                        this.selectedAbility = null;
                         this.game.selectedSquad = null;
                         return true;
                     }
@@ -476,15 +568,8 @@ class BattleInterfaceUI {
             case 2:
                 for (let i = 0; i < this.abilities.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
-                        // if (this.abilities[i].cost > this.currency || this.abilities[i].activeCooldown > 0) {
-                        //     this.selectedAbility = null;
-                        //     return true;
-                        // }
                         // Click the selected card again to deselect it
                         this.selectedAbility = this.selectedAbility === this.abilities[i] ? null : this.abilities[i];
-
-                        // The squad stats panel shows this.selectedSquadBase. Clear the map
-                        // selection so the card's stats are shown instead of a live squad's
                         this.game.selectedSquad = null;
                         this.selectedSquadBase = null;
                         return true;
@@ -492,6 +577,12 @@ class BattleInterfaceUI {
                 }
                 break;
             case 3:
+                for (let i = 0; i < this.options.length; i++) {
+                    if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
+                        this.options[i].onClick();
+                        return true;
+                    }
+                }
                 break;
         }
         return true;

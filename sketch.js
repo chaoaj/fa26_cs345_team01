@@ -25,7 +25,11 @@ const TEAMS = {
 // Current game mode
 let mode;
 let gameState = {
-    debugMode: false  
+    debugMode: false,
+    hideSmall: true,
+    hitBoxes: true,
+    showSeed: true,
+    spawnEnemy: false
 };
 
 // Initialize all

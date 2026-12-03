@@ -327,6 +327,9 @@ class GameScreen {
 					}
 					break;
 				case 3: // Settings
+					if (this.ui.options.length > index) {
+						this.ui.options[index].onClick();
+					}
 					break;
 			}
 		}
@@ -481,7 +484,7 @@ class GameScreen {
 		for (const drawable of this.drawables) {
 			if (!camera.isInBounds(drawable.position, drawable.baseSize))
 				continue;
-			if (drawable.hideSmall) {
+			if (drawable.hideSmall && gameState.hideSmall) {
 				let zoomProgress = constrain(
 					(camera.zoom - 1 / mScale) / (1 / mScale),
 					0, 1
@@ -534,7 +537,7 @@ class GameScreen {
 				}
 			}
 			drawable.draw();
-			if (gameState.debugMode) {
+			if (gameState.debugMode && gameState.hitBoxes) {
 				push();
 				noFill();
 				strokeWeight(1);
@@ -667,11 +670,11 @@ class GameScreen {
 						continue;
 					}
 					const cDst = dst - sizeBase;
-					if (cDst < maxDst) {
+					if (cDst < maxDst || (selected && selected.base.static && !trp.base.static)) {
 						maxDst = cDst;
 						selected = trp;
 					}
-					if (cDst < 0) {
+					if (cDst < 0 && !trp.base.static) {
 						break;
 					}
 				}
@@ -756,8 +759,7 @@ class GameScreen {
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
 
-
-		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
+		const squad = new Squad(position.x, position.y, position.angle, squadBase, !gameState.spawnEnemy, this);
 		this.ui.selectedSquadBase = null;
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
