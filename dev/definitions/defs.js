@@ -146,9 +146,9 @@ const BASES = {
 		hittable: false
 	},
 	simpleRock: {
-		baseW: 52, baseH: 28,
+		baseW: 44, baseH: 28,
 		imageW: 64, imageH: 64,
-		baseOffset: new Position(4, 8),
+		baseOffset: new Position(4, 4),
 		hittable: false
 	},
 	rockPair: {
