@@ -86,10 +86,11 @@ class Troop {
 		}));
 		this.minRange = this.weapons.length > 0 ? this.weapons.reduce((min, r) => r.mount.weapon.range < min ? r.mount.weapon.range : min, Infinity) : 1;
 		this.effectiveRange = this.minRange * 0.9;
-		this.moveTo = base.moveTo;
+		this.moveTo = null;
 		this.moveBack = null;
 		this.moveBackTime = 0;
 		this.velocity = new Position(0, 0);
+		this.dead = false;
 		this.statusEffects = [];
 		this.id = `${base.id}_${team ? (pi++) : (ei++)}`;
 
@@ -198,18 +199,6 @@ class Troop {
 		const dy = this.moveTo.y - this.position.y;
 		const distance = Math.hypot(dx, dy);
 
-		// Stop when destination is reached
-		if (distance <= 1) {
-			this.position.x = this.moveTo.x;
-			this.position.y = this.moveTo.y;
-			this.position.angle = this.moveTo.angle;
-			this.moveTo = null;
-			// stops walking animation
-			this.animTimer = 0;
-			this.animFrame = 0;
-			return;
-		}
-
 		// Advance walk animation (8 frames per second)
 		this.animTimer += dt;
 		const frameDuration = 1 / 8;
@@ -217,17 +206,21 @@ class Troop {
 			this.animTimer -= frameDuration;
 			this.animFrame++;
 		}
+		if (distance <= 0.001) {
+			this.position.x = this.moveTo.x;
+			this.position.y = this.moveTo.y;
+			this.position.angle = this.moveTo.angle;
+			this.moveTo = null;
+			this.animTimer = 0;
+			this.animFrame = 0;
+			return;
+		}
 
 		// Calculate distance to move this frame
 		const step = Math.min(this.calcSpeed * dt, distance);
 		this.velocity.x += (dx / distance) * step;
 		this.velocity.y += (dy / distance) * step;
 		this.velocity.angle = Math.atan2(dy, dx);
-		// this.position.x += (dx / distance) * step;
-		// this.position.y += (dy / distance) * step;
-
-		// // Face movement direction
-		// this.position.angle = Math.atan2(dy, dx);
 	}
 
 	finishMovement() {
@@ -239,10 +232,16 @@ class Troop {
 			);
 			this.moveBackTime = 0.5;
 		}
-		this.position = this.position.add(this.velocity);
+		this.position.x += this.velocity.x;
+		this.position.y += this.velocity.y;
 		this.position.angle = this.velocity.angle;
 		this.velocity.x = 0;
 		this.velocity.y = 0;
+		if (this.moveTo && this.position.distanceTo(this.moveTo) < 0.001) {
+			this.animTimer = 0;
+			this.animFrame = 0;
+			this.moveTo = null;
+		}
 	}
 
 	draw() {
@@ -434,7 +433,7 @@ class Troop {
 		let nearestDistance = Infinity;
 
 		for (const troop of troops) {
-			if (troop === this || troop.team === this.team || troop.health <= 0) {
+			if (troop === this || troop.team === this.team || troop.health <= 0 || troop.dead) {
 				continue;
 			}
 			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
@@ -464,6 +463,7 @@ class Troop {
 	}
 
 	die() {
+		this.dead = true;
 		mode.removeTroop(this);
 		this.squad.troops.splice(this.squad.troops.indexOf(this), 1);
 		this.squad.allTroops[this.base.id].count--;
