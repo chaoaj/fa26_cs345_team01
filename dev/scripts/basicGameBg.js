@@ -71,14 +71,18 @@ class GameScreen {
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
 		this.ui.currency = 1000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
-		this.ui.wave = 1;
-		this.ui.waveTime = 90;
+		this.ui.wave = 0;
+		this.ui.waveTime = 5;
+		
+		// Squad[][]. Every 3 waves go into a new grouping
+		// When all the squads in the grouping are dead, trigger end popup
+		this.ui.waveGrouping = [];
 
 		this.towerX = MAP_W / 2;
 		this.towerY = MAP_H / 2;
 		const squadBase = squadBases.base;
 		this.tower = new Squad(this.towerX, this.towerY, 0, squadBase, true, this);
-		const enemy = new Squad(this.towerX - 300, this.towerY, 0, squadBases.goblin_squad, false, this);
+		// const enemy = new Squad(this.towerX - 300, this.towerY, 0, squadBases.goblin_squad, false, this);
 		// Central base health
 		this.baseMaxHealth = troopBases.base ? troopBases.base.health : 100;
 		this.baseHealth = this.baseMaxHealth;
@@ -318,6 +322,25 @@ class GameScreen {
 		noStroke();
 	}
 
+	// START WAVE FUNCTION
+	startWave() {
+		this.ui.wave++;
+		this.ui.waveTime = 90;
+		const index = Math.floor((this.ui.wave - 1) / 3);
+		if (this.ui.waveGrouping.length <= index) {
+			this.ui.waveGrouping.push([]);
+		}
+		// SPAWN TROOPS
+		for (let i = 0; i < this.ui.wave * 2; i++) {
+			let horizontal = gameState.random.bool();
+			let x = horizontal ? gameState.random.range(100, MAP_W - 100) : (gameState.random.bool() ? 100 : MAP_W - 100);
+			let y = horizontal ? (gameState.random.bool() ? 100 : MAP_H - 100) : gameState.random.next(100, MAP_H - 100);
+			const squad = new Squad(x, y, 0, squadBases.goblin_squad, false, this);
+			squad.orderAttack(this.tower);
+			this.ui.waveGrouping[index].push(squad);
+		}
+	}
+
 	tick(dt) {
 		// Game time: scaled by speed, 0 while paused. Use gameDt for anything that should
 		// freeze on pause (timers, troop movement, attacks). Camera movement keeps the real dt
@@ -337,6 +360,9 @@ class GameScreen {
 		}
 		// battle interface make timer tick down
 		this.ui.waveTime = Math.max(0, this.ui.waveTime - gameDt);
+		if (this.ui.waveTime <= 0) {
+			this.startWave();
+		}
 
 		let dx = 0;
 		let dy = 0;
@@ -491,6 +517,23 @@ class GameScreen {
 		}
 		if (this.ui.selectedSquadBase && mouseY > 60 && mouseY < RES_Y - 60) {
 			this.ui.selectedSquadBase.drawPhantom(center);
+		}
+
+		for (let i = 0; i < this.ui.waveGrouping.length; i++) {
+			const w = this.ui.waveGrouping[i];
+			if (!w) // Null when done
+				continue;
+			let allDead = true;
+			for (const s of w) {
+				if (!s.dead) {
+					allDead = false;
+					break;
+				}
+			}
+			if (allDead) {
+				this.ui.waveGrouping[i] = null; // Already processed
+				// TRIGGER END POPUP
+			}
 		}
 	}
 	registerTroop(obj) {
