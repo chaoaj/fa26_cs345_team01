@@ -311,6 +311,8 @@ class GameScreen {
 			this.ui.selectedAbility = null;
 		} else if (key === 'Tab') { 	// Cycle between top buttons
 			this.ui.bottomBar = (this.ui.bottomBar + 1) % BOTTOM_BAR.length;
+			this.ui.selectedAbility = null;
+			this.ui.selectedSquadBase = null;
 		} else if (keyCode === 187) {	// + Increase Speed
 			const i = this.ui.speeds.indexOf(this.speed);
 			this.speed = this.ui.speeds[(i + 1) % this.ui.speeds.length];
@@ -324,6 +326,8 @@ class GameScreen {
 				case 0: // Troops
 					if (this.ui.cards.length > index) {
 						this.ui.selectedSquadBase = this.ui.cards[index];
+						this.ui.selectedAbility = null;
+						this.selectedSquad = null;
 					} else {
 						this.ui.selectedSquadBase = null;
 					}
@@ -331,6 +335,8 @@ class GameScreen {
 				case 1: // Upgrades
 					if (this.ui.cards.length > index) {
 						this.ui.selectedSquadBase = this.ui.cards[index];
+						this.ui.selectedAbility = null;
+						this.selectedSquad = null;
 					} else {
 						this.ui.selectedSquadBase = null;
 					}
@@ -338,6 +344,8 @@ class GameScreen {
 				case 2: // Abilities
 					if (this.ui.abilities.length > index) {
 						this.ui.selectedAbility = this.ui.abilities[index];
+						this.ui.selectedSquadBase = null;
+						this.selectedSquad = null;
 					} else {
 						this.ui.selectedAbility = null;
 					}
