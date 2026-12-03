@@ -6,12 +6,13 @@ https://farmos.org/# Sprint [N] Review and Retrospective
 
 | Field | Your answer |
 | --- | --- |
-| Team name | [Team name] |
-| Team members | [Name 1], [Name 2], [Name 3], [Name 4] |
-| Sprint | Sprint [N] |
-| Sprint dates | [YYYY-MM-DD] to [YYYY-MM-DD] |
-| Scrum Master for this sprint | [Name] |
-| Sprint Goal (copied exactly from your Sprint Plan) | [Sprint Goal] |
+| Team name | Team 1 |
+| Team members | Caden VanValkenburg, Amaya Cranford, Yony Woube, Parker Giles, Angelina Yoha, Parash Khanal |
+| Project | Tower Defense game |
+| Sprint | Sprint 4 |
+| Sprint dates | 2026-11-20 to 2026-12-04 |
+| Scrum Master for this sprint | Amaya Cranford |
+| Sprint Goal | We want to deliver the first playable core game loop by implementing enemy waves, troop attacks, collision logic, and loss conditions. By our demo day, a user should be able to select between visually distinct factions with unique troops and play through at least one complete wave. |
 
 # Part 1: Sprint Review
 
@@ -31,7 +32,7 @@ At the Sprint Review you demonstrate your product to the stakeholder (your instr
 | Commit ID of the demonstrated product | [Full commit ID, for example 3f2a9c1e...] |
 | Link to the commit on GitHub | [https://github.com/OWNER/REPO/commit/COMMIT-ID] |
 | Production URL | [https://chaoaj.github.io/REPO/] |
-| Team member giving the demo | [Name] |
+| Team member giving the demo | Amaya Cranford |
 
 ## 1.2 "Ready for Review" Checklist
 
@@ -50,9 +51,12 @@ At the Sprint Review you demonstrate your product to the stakeholder (your instr
 
 | # | Sprint Backlog Item | GitHub issue | Story points | All acceptance criteria met? | Final status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [Item title] | [#issue] | [pts] | [Yes / No] | [Done / Not done] |
-| 2 | [Item title] | [#issue] | [pts] | [Yes / No] | [Done / Not done] |
-| 3 | [Item title] | [#issue] | [pts] | [Yes / No] | [Done / Not done] |
+| 1 | Enemy Waves | #13 | 3pts | [Yes / No] | [Done / Not done] |
+| 2 | End Option & Game Loss Condition | #14 | 2pts | Yes | Done |
+| 3 | Create Faction Specific Troops and Squads | #17 | 3pts | Yes | Done |
+| 4 | Implement Collisions and Pathfinding | #19 | 3pts | Yes | Done |
+| 5 | Implement Troop Targeting and Attacks | #24 | 4pts | Yes | Done |
+| 6 | Faction and Screen Customization | #27 | 4pts | Yes | Done |
 | | **Totals** | | **[planned pts]** | | **[completed pts] completed** |
 
 ### Items Not Completed
