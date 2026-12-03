@@ -13,7 +13,7 @@ class M32Random {
 	}
 
 	/**
-	 * Get a random number [0, max)
+	 * Get a random number [0, max) test
 	 * @param {number} [max=1] max number, exclusive. By default 1
 	 * @returns {number} [0, max)
 	 */
