@@ -397,7 +397,7 @@ class GameScreen {
 	// START WAVE FUNCTION
 	startWave() {
 		this.ui.wave++;
-		this.ui.waveTime = 90;
+		this.ui.waveTime = gameState.debugMode ? 30 : 90;
 		const index = Math.floor((this.ui.wave - 1) / 3);
 		if (this.ui.waveGrouping.length <= index) {
 			this.ui.waveGrouping.push([]);

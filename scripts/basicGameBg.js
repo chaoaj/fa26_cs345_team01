@@ -397,7 +397,7 @@ class GameScreen {
 	// START WAVE FUNCTION
 	startWave() {
 		this.ui.wave++;
-		this.ui.waveTime = 90;
+		this.ui.waveTime = gameState.debugMode ? 30 : 90;
 		const index = Math.floor((this.ui.wave - 1) / 3);
 		if (this.ui.waveGrouping.length <= index) {
 			this.ui.waveGrouping.push([]);
@@ -853,8 +853,15 @@ class GameScreen {
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
 
+    // check if troop or enemy 
+    const isPlayerOwned = !gameState.spawnEnemy;
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, !gameState.spawnEnemy, this);
 		this.ui.selectedSquadBase = null;
+
+    // if an enemy is spawn make them auto agro the tower
+    if (!isPlayerOwned && this.tower) {
+			squad.orderAttack(this.tower);
+		}
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
 	}

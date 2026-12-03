@@ -214,13 +214,11 @@ class Squad {
 	 * @param {Squad} squad squad to attack
 	 */
 	orderAttack(squad) {
-		console.log(`${this.base.name} ordered to attack ${squad.base.name}`)
-		this.attack = squad;
-		if (this.base.static)
-			return;
 		for (const trp of this.troops) {
 			trp.moveTo = null;
 		}
+		console.log(`${this.base.name} ordered to attack ${squad.base.name}`)
+		this.attack = squad;
 	}
 
 	/**
