@@ -351,10 +351,10 @@ const TROOP_OBJECTS = {
 	// Skeleton sprite & walking frames (ENEMY)
 	skeleton: { x: 0, y: 64, w: 32, h: 32 },
 	skeletonWalk: [
-		{ x: 0, y: 64, w: 32, h: 32 },
-		{ x: 32, y: 64, w: 32, h: 32 },
-		{ x: 64, y: 64, w: 32, h: 32 },
-		{ x: 96, y: 64, w: 32, h: 32 }
+		{ x: 0, y: 75, w: 29, h: 32 },
+		{ x: 32, y: 75, w: 29, h: 32 },
+		{ x: 64, y: 75, w: 29, h: 32 },
+		{ x: 96, y: 75, w: 29, h: 32 }
 	],
 
 	// troop weapons sprite
@@ -372,7 +372,8 @@ const TROOP_OBJECTS = {
 	fireball: { x: 174, y: 46, w: 9, h: 9 },
 	arrow: { x: 171, y: 69, w: 18, h: 18 },
 	bolt: { x: 169, y: 107, w: 13, h: 12 },
-	bullet: { x: 170, y: 138, w: 11, h: 11 }
+	bullet: { x: 170, y: 138, w: 11, h: 11 },
+  enemySword: {x: 120, y:70, w: 32, h: 32 }
 };
 
 // defintions for weapon objects
@@ -401,7 +402,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 2,
 		attackSpeed: 4,
-		range: 1000,
+		range: 100,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['arrow'];
@@ -676,7 +677,25 @@ const WEAPON_DEFS = {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		})
-	}
+	},
+
+	// sword weapon (ENEMY)
+	enemySword: {
+		name: 'Sword',
+		type: 'melee',
+		damage: 3,
+		attackSpeed: 3,
+		range: 64,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['enemySword'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
 }
 
 // defintions for troop objects
@@ -1004,7 +1023,7 @@ const TROOP_DEFS = {
 		}),
 		weapons: [
 			{
-				weapon: 'sword',
+				weapon: 'enemySword',
 				offset: new Position(28, -5),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
@@ -1012,10 +1031,10 @@ const TROOP_DEFS = {
 		]
 	},
 
-	// centeral base
+	// central base
 	base: {
 		name: 'Central Base',
-		health: 100,
+		health: 500,
 		armor: 0,
 		speed: 0,
 		// size: 128,

@@ -1031,10 +1031,10 @@ const TROOP_DEFS = {
 		]
 	},
 
-	// centeral base
+	// central base
 	base: {
 		name: 'Central Base',
-		health: 100,
+		health: 500,
 		armor: 0,
 		speed: 0,
 		// size: 128,
