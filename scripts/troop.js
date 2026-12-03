@@ -12,13 +12,13 @@ class TroopBase {
 		this.visual = data.visual ?? null;
 		this.static = data.static ?? false;
 		this.baseSize = data.base ?? BASES.DEFAULT;
-		this.size = data.size ?? this.baseSize.imageW;
-		this.sizeY = data.sizeY ?? this.baseSize.imageH;
+		this.size = this.baseSize.imageW;
+		this.sizeY = this.baseSize.imageH;
 		this.maxSize = Math.max(this.size, this.sizeY);
 		troopBases[id] = this;
 	}
 
-	draw(size = this.size) {
+	draw(size = this.maxSize) {
 		push();
 		imageMode(CENTER);
 		scale(size / this.maxSize);
@@ -103,8 +103,8 @@ class Troop {
 		this.calcReload = 1;
 		this.stunned = false;
 
-    // attack status 
-    this.attacking = false;
+		// attack status 
+		this.attacking = false;
 	}
 
 	get mass() {
@@ -121,6 +121,48 @@ class Troop {
 
 	get facingLeft() {
 		return Math.cos(this.position.angle) < 0;
+	}
+
+	get hitPos() {
+		return new Position(
+			this.position.x + (this.facingLeft ? -1 : 1) *
+			(this.baseSize.hitOffset.x - this.baseSize.baseOffset.x),
+			this.position.y + this.baseSize.hitOffset.y - this.baseSize.baseOffset.y
+		);
+	}
+
+	getHitDirectionalRadius(pos) {
+		const w = this.baseSize.hitW / 2;
+		const h = this.baseSize.hitH / 2;
+
+		// Hitbox center relative to the troop's position
+		const ox = (this.baseSize.hitOffset.x - this.baseSize.baseOffset.x)
+			* (this.facingLeft ? -1 : 1);
+		const oy = this.baseSize.hitOffset.y - this.baseSize.baseOffset.y;
+
+		// Direction from this troop toward the other position
+		const angle = this.position.angleTo(pos);
+		const dx = Math.cos(angle);
+		const dy = Math.sin(angle);
+
+		const tx1 = (ox - w) / dx;
+		const tx2 = (ox + w) / dx;
+		const ty1 = (oy - h) / dy;
+		const ty2 = (oy + h) / dy;
+
+		const tMin = Math.max(
+			Math.min(tx1, tx2),
+			Math.min(ty1, ty2)
+		);
+		const tMax = Math.min(
+			Math.max(tx1, tx2),
+			Math.max(ty1, ty2)
+		);
+
+		if (tMin > tMax || tMax < 0)
+			return 0;
+
+		return tMin >= 0 ? tMin : tMax;
 	}
 
 	orderMove(position) {
@@ -205,14 +247,14 @@ class Troop {
 
 	draw() {
 		const facingLeft = this.facingLeft;
-		const bOffset = this.base.baseSize.baseOffset;
+		const bOffset = this.baseSize.baseOffset;
 		push();
 		imageMode(CENTER);
 		translate(this.position.x, this.position.y);
 		if (facingLeft) {
 			scale(-1, 1);
 		}
-		translate(-bOffset.x, -bOffset.y)
+		translate(-bOffset.x, -bOffset.y);
 		this.visual.draw([255, 0, 0], this.animFrame);
 		// this.visual.draw(this.team.colors);
 		for (const wep of this.weapons) {
@@ -238,7 +280,7 @@ class Troop {
 			this.calcSpeed *= 0.5;
 		}
 
-    // auto agro if not being commanded
+		// auto agro if not being commanded
 		// this.autoAggro(500);
 
 		// Targeting
@@ -268,11 +310,11 @@ class Troop {
 		// if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
 		if (target !== null && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
 			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
-			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
+			const tPos = rPos.addOffset(this.position.distanceTo(target.hitPos) - (this.baseSize.imageW / 2 + this.minRange + target.getHitDirectionalRadius(rPos)), 0, 0);
 			this.moveTo = tPos;
 		}
-    
-    this.updateAttackState(); 
+
+		this.updateAttackState();
 	}
 
 	/**
@@ -376,7 +418,7 @@ class Troop {
 		}
 		return nearestEnemy;
 	}
-  
+
 	checkTarget(weapon, target) {
 		if (!target || target.health <= 0 || target.team === this.team) {
 			return false;
@@ -421,9 +463,7 @@ class Troop {
 				const accuracy = baseWeapon.projectile.accuracy;
 				const variance = (1 - accuracy / 100) * Math.PI / 4;
 				const randomAngle = gameState.random.range(-variance, variance);
-				const tPos = new Position(target.position.x, target.position.y);
-				tPos.y -= target.baseSize.baseOffset.y + target.baseSize.hitOffset.y;
-				tPos.x += (target.facingLeft ? 1 : -1) * (target.baseSize.baseOffset.x - target.baseSize.hitOffset.x);
+				const tPos = target.hitPos;
 				const calcDir = pPos.angleTo(tPos) + randomAngle;
 				const dir = Math.atan2(Math.sin(calcDir), Math.cos(calcDir))
 				new ProjectileInstance(pPos, dir, this, baseWeapon)
@@ -458,9 +498,7 @@ function damageTroop(dealer, target, dmg, ap) {
 
 function defineItems() {
 	for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-		for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-			new WeaponBase(id, data);
-		}
+		new WeaponBase(id, data);
 	}
 	for (const [id, data] of Object.entries(TROOP_DEFS)) {
 		const troop = new TroopBase(id, data);
