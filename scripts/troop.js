@@ -97,20 +97,14 @@ class Troop {
 		this.animTimer = 0;
 		this.animFrame = 0;
 
-    // attack status and animation
-		this.attacking = false;      // true while an enemy target is locked
-		this.inAttackRange = false;  // true while a weapon can hit its target
-		this.attackAnimating = false;
-		this.attackTimer = 0;
-		this.attackFrame = 0;
-		this.chaseDest = null;       // where we are walking to reach the locked target
-		this.isMelee = this.weapons.length > 0 && this.weapons.every(w => w.mount.weapon.type === 'melee');
-
 		// for status effects
 		this.calcArmor = base.armor;
 		this.calcSpeed = base.speed;
 		this.calcReload = 1;
 		this.stunned = false;
+
+    // attack status 
+    this.attacking = false;
 	}
 
 	get mass() {
@@ -133,6 +127,10 @@ class Troop {
 		if (this.base.static)
 			return;
 		this.moveTo = new Position(position.x, position.y, position.angle);
+	}
+
+	updateAttackState() {
+		this.attacking = this.weapons.some(w => w.target && this.checkTarget(w, w.target));
 	}
 
 	updateMovement(dt) {
@@ -190,10 +188,6 @@ class Troop {
 		// this.position.angle = Math.atan2(dy, dx);
 	}
 
-  updateAttackState() {
-		this.attacking = this.weapons.some(w => w.target && w.target.health > 0 && w.target.team !== this.team);
-	}
-
 	finishMovement() {
 		if (this.moveTo === null && this.velocity.distance > 0 && !this.moveBack) {
 			this.moveBack = new Position(
@@ -243,6 +237,10 @@ class Troop {
 		if (this.isInRiver()) {
 			this.calcSpeed *= 0.5;
 		}
+
+    // auto agro if not being commanded
+		// this.autoAggro(500);
+
 		// Targeting
 		let target = this.weapons[0]?.target;
 		if (!target || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
@@ -267,12 +265,13 @@ class Troop {
 		}
 
 		// Move if Attack Order
-		if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
+		// if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
+		if (target !== null && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
 			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
 			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
 			this.moveTo = tPos;
 		}
-
+    
     this.updateAttackState(); 
 	}
 
@@ -377,7 +376,7 @@ class Troop {
 		}
 		return nearestEnemy;
 	}
-
+  
 	checkTarget(weapon, target) {
 		if (!target || target.health <= 0 || target.team === this.team) {
 			return false;

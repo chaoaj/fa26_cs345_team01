@@ -130,7 +130,7 @@ class Troop {
 	}
 
 	updateAttackState() {
-		this.attacking = this.weapons.some(w => w.target && w.target.health > 0 && w.target.team !== this.team);
+		this.attacking = this.weapons.some(w => w.target && this.checkTarget(w, w.target));
 	}
 
 	updateMovement(dt) {
@@ -239,7 +239,7 @@ class Troop {
 		}
 
     // auto agro if not being commanded
-		this.autoAggro(500);
+		// this.autoAggro(500);
 
 		// Targeting
 		let target = this.weapons[0]?.target;
@@ -265,7 +265,8 @@ class Troop {
 		}
 
 		// Move if Attack Order
-		if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
+		// if (target !== null && this.squad.attack && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
+		if (target !== null && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
 			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.position));
 			const tPos = rPos.addOffset(this.position.distanceTo(target.position) - this.minRange, 0, 0);
 			this.moveTo = tPos;
@@ -374,47 +375,6 @@ class Troop {
 			}
 		}
 		return nearestEnemy;
-	}
-
-  autoAggro(range = 40) {
-		if (this.squad?.attack || this.moveTo || !mode?.troops)
-			return;
-
-		let closest = null;
-		let closestDist = range;
-
-		for (const troop of mode.troops) {
-			if (!troop || troop === this || troop.team === this.team || troop.health <= 0)
-				continue;
-			const d = this.position.distanceTo(troop.position);
-			if (d <= closestDist) {
-				closest = troop;
-				closestDist = d;
-			}
-		}
-
-		if (!closest)
-			return;
-
-		for (const w of this.weapons) {
-			w.target = closest;
-		}
-
-		// Stop walking once in attack range (e.g., ~30px or weapon.range for archers)
-		const leadWeapon = this.weapons[0];
-		const inRange = leadWeapon
-			? this.position.distanceTo(closest.position) - closest.getBaseDirectionalRadius(this.position) <= leadWeapon.mount.weapon.range
-			: closestDist <= 1;
-
-		if (!inRange) {
-			this.moveTo = new Position(
-				closest.position.x,
-				closest.position.y,
-				this.position.angleTo(closest.position)
-			);
-		} else {
-			this.position.angle = this.position.angleTo(closest.position);
-		}
 	}
   
 	checkTarget(weapon, target) {
