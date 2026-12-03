@@ -286,11 +286,51 @@ class GameScreen {
 	}
 
 	keyPressed() {
-		// Space toggles pause
-		if (key === ' ') {
+		console.log(key, keyCode);
+		if (key === ' ') {				// Toggle pause
 			this.togglePause();
-			return false;
+		} else if (key === 'Escape') {	// Clear selections
+			this.selectedSquad = null;
+			this.ui.selectedSquadBase = null;
+			this.ui.selectedAbility = null;
+		} else if (key === 'Tab') { 	// Cycle between top buttons
+			this.ui.bottomBar = (this.ui.bottomBar + 1) % BOTTOM_BAR.length;
+		} else if (keyCode === 187) {	// + Increase Speed
+			const i = this.ui.speeds.indexOf(this.speed);
+			this.speed = this.ui.speeds[(i + 1) % this.ui.speeds.length];
+		} else if (keyCode === 189) {	// - Decrease Speed
+			const i = this.ui.speeds.indexOf(this.speed) - 1;
+			const ni = i < 0 ? i + this.ui.speeds.length : i;
+			this.speed = this.ui.speeds[ni];
+		} else if (keyCode >= 49 && keyCode <= 57) { // 1-9
+			const index = keyCode - 49;
+			switch (this.ui.bottomBar) {
+				case 0: // Troops
+					if (this.ui.cards.length > index) {
+						this.ui.selectedSquadBase = this.ui.cards[index];
+					} else {
+						this.ui.selectedSquadBase = null;
+					}
+					break;
+				case 1: // Upgrades
+					if (this.ui.cards.length > index) {
+						this.ui.selectedSquadBase = this.ui.cards[index];
+					} else {
+						this.ui.selectedSquadBase = null;
+					}
+					break;
+				case 2: // Abilities
+					if (this.ui.abilities.length > index) {
+						this.ui.selectedAbility = this.ui.abilities[index];
+					} else {
+						this.ui.selectedAbility = null;
+					}
+					break;
+				case 3: // Settings
+					break;
+			}
 		}
+		return false;
 	}
 
 	tickBefore() {
@@ -711,7 +751,9 @@ class GameScreen {
 		console.log(squadBase.cost);
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
-		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
+
+    const playerOwned = squadBase.faction !== 'enemy_faction';
+		const squad = new Squad(position.x, position.y, position.angle, squadBase, playerOwned, this);
 		this.ui.selectedSquadBase = null;
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
