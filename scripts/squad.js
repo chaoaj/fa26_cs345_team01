@@ -218,6 +218,9 @@ class Squad {
 		this.attack = squad;
 		if (this.base.static)
 			return;
+		for (const trp of this.troops) {
+			trp.moveTo = null;
+		}
 	}
 
 	/**
