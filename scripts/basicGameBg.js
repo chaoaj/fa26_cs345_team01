@@ -58,6 +58,7 @@ class GameScreen {
 		this.playerSquads = new Set();
 		this.enemySquads = new Set();
 		this.playerTeam = { colors: TEAMS.PLAYER };
+		this.timer = 0;
 
 		// Game speed. Game logic uses dt * timeScale, so pausing freezes the battle and
 		// wave timer while the camera and UI keep working with the real dt
@@ -321,6 +322,16 @@ class GameScreen {
 		// Game time: scaled by speed, 0 while paused. Use gameDt for anything that should
 		// freeze on pause (timers, troop movement, attacks). Camera movement keeps the real dt
 		const gameDt = dt * this.timeScale;
+		this.timer += gameDt;
+
+		// check base health (triggger game over is health <= 0)
+		if (this.tower?.troops) {
+			this.baseHealth = this.tower.troops.reduce((sum, t) => sum + Math.max(0, t.health), 0);
+		}
+		if (this.baseHealth <= 0) {
+			mode = new GameOverScreen();
+			return;
+		}
 		for (const ability of Object.values(abilities)) {
 			ability.tick(gameDt);
 		}
@@ -365,8 +376,8 @@ class GameScreen {
 			proj.tick(gameDt);
 		}
 		const sel = {};
+		const center = camera.screenToWorld(mouseX, mouseY);
 		if (this.ui.selectedAbility) {
-			const center = camera.screenToWorld(mouseX, mouseY);
 			const targets = this.ui.selectedAbility.getTargets(center);
 			for (const t of targets) {
 				sel[t.id] = true;
@@ -399,6 +410,8 @@ class GameScreen {
 					break;
 			}
 		}
+		// 1 to 0.8 to grow/shrink
+		const pulse = 0.9 + 0.1 * Math.sin(this.timer * Math.PI);
 		for (const drawable of this.drawables) {
 			if (!camera.isInBounds(drawable.position, drawable.baseSize))
 				continue;
@@ -434,14 +447,20 @@ class GameScreen {
 					}
 					noFill();
 					const base = drawable.baseSize;
-					strokeWeight(base.baseH / 3);
-					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2, base.baseH * 2);
+					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
+					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
 				} else if (drawable.squad === this.selectedSquad) {
 					stroke(255, 215, 0);
 					noFill();
 					const base = drawable.baseSize;
-					strokeWeight(base.baseH / 3);
-					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2, base.baseH * 2);
+					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
+					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
+				} else if (drawable.squad === this.selectedSquad?.attack) {
+					stroke(255, 0, 0);
+					noFill();
+					const base = drawable.baseSize;
+					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
+					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
 				}
 			}
 			drawable.draw();
@@ -469,6 +488,9 @@ class GameScreen {
 				rect(0, 0, drawable.baseSize.baseW, drawable.baseSize.baseH);
 				pop();
 			}
+		}
+		if (this.ui.selectedSquadBase && mouseY > 60 && mouseY < RES_Y - 60) {
+			this.ui.selectedSquadBase.drawPhantom(center);
 		}
 	}
 	registerTroop(obj) {
@@ -589,7 +611,7 @@ class GameScreen {
 			return;
 		}
 
-		if (this.ui.selectedSquadBase) {
+		if (this.ui.selectedSquadBase && this.ui.currency >= this.ui.selectedSquadBase.cost) {
 			this.spawnTroop(mPos);
 			return;
 		} else if (this.ui.selectedAbility && this.ui.currency >= this.ui.selectedAbility.cost && this.ui.selectedAbility.activeCooldown <= 0) {

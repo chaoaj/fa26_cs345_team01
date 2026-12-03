@@ -127,8 +127,11 @@ class BattleInterfaceUI {
 
         // Currency, left
         textAlign(LEFT, CENTER);
+        if ((this.selectedSquadBase && this.currency < this.selectedSquadBase.cost) || (this.selectedAbility && this.currency < this.selectedAbility.cost)) {
+            fill(255, 64, 64);
+        }
         text("Gold: " + this.currency, 15, midY);
-
+        fill(255);
         // Wave time, middle
         textAlign(RIGHT, CENTER);
         text(this.formatTime(this.waveTime), RES_X - 15, midY + 10);
@@ -456,10 +459,10 @@ class BattleInterfaceUI {
             case 1:
                 for (let i = 0; i < this.cards.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
-                        if (this.cards[i].cost > this.currency) {
-                            this.selectedSquadBase = null;
-                            return true;
-                        }
+                        // if (this.cards[i].cost > this.currency) {
+                        //     this.selectedSquadBase = null;
+                        //     return true;
+                        // }
                         // Click the selected card again to deselect it
                         this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
 
