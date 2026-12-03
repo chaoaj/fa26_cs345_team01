@@ -296,8 +296,8 @@ class Troop {
 			const backTarget = this.getNearestEnemy(mode.troops, !this.facingLeft);
 
 			if (attackSquad) {
-				const frontValid = frontTarget?.squad === attackSquad;
-				const backValid = backTarget?.squad === attackSquad;
+				const frontValid = frontTarget?.squad === attackSquad && (!this.moveTo || this.facingLeft);
+				const backValid = backTarget?.squad === attackSquad && (!this.moveTo || !this.facingLeft);
 				if (frontValid && backValid) {
 					target = this.position.distanceTo(frontTarget.position) <
 						this.position.distanceTo(backTarget.position)
@@ -309,17 +309,17 @@ class Troop {
 					target = backTarget;
 				}
 			} else {
-				if (frontTarget && backTarget) {
+				if (this.moveTo) {
+					target = this.facingLeft ? frontTarget : backTarget;
+				} else if (frontTarget && backTarget) {
 					target = this.position.distanceTo(frontTarget.position) <
-						this.position.distanceTo(backTarget.position)
-						? frontTarget
-						: backTarget;
+						this.position.distanceTo(backTarget.position) ? frontTarget : backTarget;
 				} else {
 					target = frontTarget ?? backTarget;
 				}
 			}
 		}
-		if (target && !this.base.static) {
+		if (target && !this.moveTo && !this.base.static) {
 			const angle = this.position.angleTo(target.position);
 			this.position.angle = Math.cos(angle) < 0 ? Math.PI : 0;
 		}
