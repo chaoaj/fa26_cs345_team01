@@ -307,7 +307,7 @@ class Troop {
 		}
 
 		// Move if Attack Order
-		if (target !== null && (this.squad.attack || this.position.distanceTo(target.hitPos) <= this.minRange * 1.5) && !this.moveTo && this.position.distanceTo(target.hitPos) > this.minRange) {
+		if (target !== null && (!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || this.position.distanceTo(target.hitPos) <= this.minRange * 1.5) && !this.moveTo && this.position.distanceTo(target.hitPos) > this.minRange) {
 		// if (target !== null && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
 			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
 			const tPos = rPos.addOffset(this.position.distanceTo(target.hitPos) - (this.baseSize.imageW / 2 + this.minRange + target.getHitDirectionalRadius(rPos)), 0, 0);
@@ -408,7 +408,7 @@ class Troop {
 			if (troop === this || troop.team === this.team || troop.health <= 0) {
 				continue;
 			}
-			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
+			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir && troop.squad !== this.squad.attack)
 				continue;
 			const distance = this.position.distanceTo(troop.position);
 			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
