@@ -9,7 +9,7 @@
 | Team members | Amaya Cranford, Angelina Yoha, Yony Woube, Caden Cole VanValkenburg , Parker Giles, Parash Khanal|
 | Project | Tower Defense Game |
 | Sprint | Sprint 4 |
-| Sprint start date | 2026-11-04 |
+| Sprint start date | 2026-11-20 |
 | Sprint end date (demo day) | 2026-12-04 |
 | GitHub Projects link | https://github.com/users/chaoaj/projects/5/views/1 |
 
@@ -29,7 +29,7 @@ Players/users benefit from this goal by being able to interact and actually play
 - [x] Moved every Sprint Backlog Item into Sprint 4
 - [x] Every Sprint Backlog Item has a story-point estimate
 - [x] Every Sprint Backlog Item has acceptance criteria
-- [ ] Every Sprint Backlog Item has tasks with hour estimates and assigned team members, listed in the item's comments
+- [x] Every Sprint Backlog Item has tasks with hour estimates and assigned team members, listed in the item's comments
 - [x] **Started the sprint:** set every Sprint Backlog Item to **In Progress**
 
 ## 3. Sprint Backlog Summary
@@ -169,8 +169,8 @@ Players/users benefit from this goal by being able to interact and actually play
 | Implement a troop getTarget(weapon) function | 1.5 | Angelina Yoha |
 | Implement a troop checkTarget(weapon, target) function | 1.5 | Angelina Yoha |
 | Implement a troop fireWeapon(weapon, target) function | 2 | Yony Woube |
-| Cohesive tick(dt) function for troop calls and checks all functions | N/A | N/A |
-| **Total for this item** | **N/A** | |
+| Cohesive tick(dt) function for troop calls and checks all functions | .33 | Yony Woube |
+| **Total for this item** | **5.33** | |
 
 ### Item 6: Faction and Screen Customization (Art)
 
