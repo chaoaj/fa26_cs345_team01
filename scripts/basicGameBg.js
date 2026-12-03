@@ -68,6 +68,22 @@ class GameScreen {
 		// added battle interface UI to be loaded
 		this.ui = new BattleInterfaceUI(this.playerTeam, this);
 
+    // End option after 3 waves popup
+		this.showContinuePopup = false;
+
+		this.continueBtnYes = {
+			x: RES_X / 2 - 110,
+			y: RES_Y / 2 + 15,
+			w: 95,
+			h: 40
+		};
+		this.continueBtnNo = {
+			x: RES_X / 2 + 15,
+			y: RES_Y / 2 + 15,
+			w: 95,
+			h: 40
+		};
+
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
 		this.ui.currency = 10000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
@@ -278,7 +294,7 @@ class GameScreen {
 	 * @returns {number}
 	 */
 	get timeScale() {
-		return this.paused ? 0 : this.speed;
+    return (this.paused || this.showContinuePopup) ? 0 : this.speed;
 	}
 
 	togglePause() {
@@ -331,6 +347,11 @@ class GameScreen {
 						this.ui.options[index].onClick();
 					}
 					break;
+			}
+    } else if (key === 'e') { // toggle continue popup
+			this.showContinuePopup = !this.showContinuePopup;
+			if (!this.showContinuePopup) {
+				cursor(ARROW);
 			}
 		}
 		return false;
@@ -580,6 +601,7 @@ class GameScreen {
 			if (allDead && (this.ui.wave - 1) % 3 > i) {
 				this.ui.waveGrouping[i] = null; // Already processed
 				// TRIGGER END POPUP
+        this.showContinuePopup = true;
 			}
 		}
 	}
@@ -621,6 +643,11 @@ class GameScreen {
 	drawAfter() {
 		// battle interface UI
 		this.ui.draw();
+
+    // end condition pop up
+    if (this.showContinuePopup) {
+			this.drawContinuePopup();
+		}
 	}
 
 	/**
@@ -639,7 +666,66 @@ class GameScreen {
 		text("Press Space or click play to resume", RES_X / 2, RES_Y / 2 + 36);
 	}
 
+  // end conditon pop up box
+  drawContinuePopup() {
+		push();
+		rectMode(CORNER);
+		textAlign(CENTER, CENTER);
+
+		noStroke();
+		fill(0, 0, 0, 90);
+		rect(0, 60, RES_X, this.ui.barY - 60);
+
+		const boxW = 360;
+		const boxH = 150;
+		const boxX = RES_X / 2 - boxW / 2;
+		const boxY = RES_Y / 2 - boxH / 2;
+
+    fill(50, 70, 50);
+		stroke(255);
+		strokeWeight(2);
+		rect(boxX, boxY, boxW, boxH, 10);
+
+		noStroke();
+		fill(255);
+		textSize(20);
+		text("Would you like to continue?", RES_X / 2, boxY + 42);
+
+		const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
+		const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
+
+		stroke(255);
+		strokeWeight(1.5);
+		fill(yesHover ? color(80, 190, 110) : color(55, 150, 85));
+		rect(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h, 6);
+
+		fill(noHover ? color(215, 85, 85) : color(175, 60, 60));
+		rect(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h, 6);
+
+		noStroke();
+		fill(255);
+		textSize(16);
+		text("Yes", this.continueBtnYes.x + this.continueBtnYes.w / 2, this.continueBtnYes.y + this.continueBtnYes.h / 2);
+		text("No", this.continueBtnNo.x + this.continueBtnNo.w / 2, this.continueBtnNo.y + this.continueBtnNo.h / 2);
+
+		cursor((yesHover || noHover) ? HAND : ARROW);
+		pop();
+	}
+
 	mousePressed() {
+
+    // end condition pop up case
+    if (this.showContinuePopup) {
+			if (this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h)) {
+				this.showContinuePopup = false;
+				cursor(ARROW);
+			} else if (this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h)) {
+				this.showContinuePopup = false;
+				cursor(ARROW);
+				mode = new VictoryScreen();
+			}
+			return;
+		}
 		// check if battle UI is pressed
 		if (this.ui.mousePressed()) {
 			return;
