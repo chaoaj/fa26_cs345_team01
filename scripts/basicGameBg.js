@@ -435,7 +435,7 @@ class GameScreen {
 				const dx = (pos.x - mouseX) / (revealX + halfW);
 				const dy = (pos.y - mouseY) / (revealY + halfH);
 
-				if (camera.zoom < 1 && dx * dx + dy * dy > 1)
+				if (camera.zoom < 0.8 && dx * dx + dy * dy > 1)
 					continue;
 			}
 			if (drawable instanceof Troop) {
