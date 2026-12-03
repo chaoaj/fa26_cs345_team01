@@ -285,9 +285,9 @@ class Troop {
 
 		// Targeting
 		let target = this.weapons[0]?.target;
-		if (!target || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
+		if (!target || (this.squad.attack && target.squad !== this.squad.attack) || (this.weapons[0] && !this.checkTarget(this.weapons[0], this.weapons[0].target))) {
 			target = this.getNearestEnemy(mode.troops, this.facingLeft);
-			if (!target && !this.moveTo) {
+			if ((!target || (this.squad.attack && target.squad !== this.squad.attack)) && !this.moveTo) {
 				const newAngle = this.position.angle + Math.PI;
 				const correctAngle = Math.atan2(Math.sin(newAngle), Math.cos(newAngle))
 				target = this.getNearestEnemy(mode.troops, !this.facingLeft);
@@ -307,11 +307,13 @@ class Troop {
 		}
 
 		// Move if Attack Order
-		if (target !== null && (!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || this.position.distanceTo(target.hitPos) <= this.minRange * 1.5) && !this.moveTo && this.position.distanceTo(target.hitPos) > this.minRange) {
-		// if (target !== null && !this.moveTo && this.position.distanceTo(target.position) > this.minRange) {
-			const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
-			const tPos = rPos.addOffset(this.position.distanceTo(target.hitPos) - (this.baseSize.imageW / 2 + this.minRange + target.getHitDirectionalRadius(rPos)), 0, 0);
-			this.moveTo = tPos;
+		if (target !== null) {
+			const dst = this.minRange + target.getHitDirectionalRadius(rPos) + this.baseSize.imageW / 2;
+			if ((!this.squad.attack || this.squad.attack === target.squad) && (this.squad.attack || this.position.distanceTo(target.hitPos) <= this.minRange * 1.5) && !this.moveTo && this.position.distanceTo(target.hitPos) > dst) {
+				const rPos = new Position(this.position.x, this.position.y, this.position.angleTo(target.hitPos));
+				const tPos = rPos.addOffset(this.position.distanceTo(target.hitPos) - dst, 0, 0);
+				this.moveTo = tPos;
+			}
 		}
 
 		this.updateAttackState();
@@ -408,7 +410,7 @@ class Troop {
 			if (troop === this || troop.team === this.team || troop.health <= 0) {
 				continue;
 			}
-			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir && troop.squad !== this.squad.attack)
+			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
 				continue;
 			const distance = this.position.distanceTo(troop.position);
 			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {

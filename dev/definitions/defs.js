@@ -402,7 +402,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 2,
 		attackSpeed: 4,
-		range: 100,
+		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['arrow'];
