@@ -342,10 +342,10 @@ const TROOP_OBJECTS = {
 	// Goblin sprite & walking frames (ENEMY)
 	goblin: { x: 0, y: 45, w: 32, h: 19 },
 	goblinWalk: [
-		{ x: 0, y: 45, w: 32, h: 19 },
-		{ x: 32, y: 45, w: 32, h: 19 },
-		{ x: 64, y: 45, w: 32, h: 19 },
-		{ x: 96, y: 45, w: 32, h: 19 }
+		{ x: 0, y: 45, w: 30, h: 19 },
+		{ x: 32, y: 45, w: 30, h: 19 },
+		{ x: 64, y: 45, w: 30, h: 19 },
+		{ x: 96, y: 45, w: 30, h: 19 }
 	],
 
 	// Skeleton sprite & walking frames (ENEMY)
@@ -467,7 +467,7 @@ const WEAPON_DEFS = {
 		damage: 0.5,
 		ap: 2,
 		attackSpeed: 0.1,
-		range: 200,
+		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['fireball'];

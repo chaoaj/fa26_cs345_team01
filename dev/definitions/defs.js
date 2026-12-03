@@ -467,7 +467,7 @@ const WEAPON_DEFS = {
 		damage: 0.5,
 		ap: 2,
 		attackSpeed: 0.1,
-		range: 200,
+		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['fireball'];
