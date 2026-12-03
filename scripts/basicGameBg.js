@@ -516,13 +516,17 @@ class GameScreen {
 					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
 					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
 				} else if (drawable.squad === this.selectedSquad) {
-					stroke(255, 215, 0);
+					if (drawable.playerOwned)
+						stroke(255, 215, 0);
+					else stroke(255, 0, 0);
 					noFill();
 					const base = drawable.baseSize;
 					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
 					ellipse(drawable.position.x, drawable.position.y, base.baseW * 2 * pulse, base.baseH * 2 * pulse);
 				} else if (drawable.squad === this.selectedSquad?.attack) {
-					stroke(255, 0, 0);
+					if (drawable.playerOwned)
+						stroke(255, 215, 0);
+					else stroke(255, 0, 0);
 					noFill();
 					const base = drawable.baseSize;
 					strokeWeight((1.5 + Math.pow(base.baseH, 0.6) * 0.8) * pulse);
