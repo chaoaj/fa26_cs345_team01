@@ -668,7 +668,9 @@ class GameScreen {
 		console.log(squadBase.cost);
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
-		const squad = new Squad(position.x, position.y, position.angle, squadBase, true, this);
+
+    const playerOwned = squadBase.faction !== 'enemy_faction';
+		const squad = new Squad(position.x, position.y, position.angle, squadBase, playerOwned, this);
 		this.ui.selectedSquadBase = null;
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
