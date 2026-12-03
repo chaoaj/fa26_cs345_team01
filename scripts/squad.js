@@ -51,22 +51,24 @@ class SquadBase {
 	drawPhantom(pos) {
 		push();
 		strokeWeight(0);
-		const cols = liveCols;
-		fill(cols[0], cols[1], cols[2], 255);
 		let ct = 0;
+		translate(pos.x, pos.y);
+		if (mode.ui.currency < this.cost) {
+			tint(201, 48, 48, 128);
+		} else {
+			tint(255, 128);
+		}
 		for (let i = 0; i < this.startingTroops.length; i++) {
 			const troop = this.startingTroops[i].troop;
+			const bOffset = troop.baseSize.baseOffset;
 			for (let j = 0; j < this.startingTroops[i].count; j++) {
 				const formationPosition = this.formation[ct++];
-				const position = pos.addOffset(
-					formationPosition.x,
-					formationPosition.y
-				);
 				push();
-				translate(position.x, position.y);
-				rotate(position.angle);
-				ellipse(0, 0, troop.size * 2, troop.sizeY * 2);
-				triangle(0, troop.sizeY, 0, -troop.sizeY, troop.size * 1.25, 0);
+				translate(formationPosition.x, formationPosition.y);
+				if (Math.cos(formationPosition.angle) < 0)
+					scale(-1, 1);
+				translate(-bOffset.x, -bOffset.y);
+				troop.draw();
 				pop();
 			}
 		}
@@ -89,6 +91,7 @@ class Squad {
 	 */
 	constructor(x, y, angle, base, playerOwned, mode) {
 		this.pos = new Position(x, y, angle);
+		this.avgPos = this.pos;
 		this.base = base;
 		this.playerOwned = playerOwned;
 		this.troops = [];
@@ -127,6 +130,8 @@ class Squad {
 	 * Average position of squad members for squad position
 	 */
 	get currentPos() {
+		if (this.dead || this.troops.length === 0)
+			return new Position(0, 0);
 		let avgX = 0;
 		let avgY = 0;
 		for (const troop of this.troops) {
@@ -155,6 +160,10 @@ class Squad {
 		if (this.dead)
 			return;
 		this.avgPos = this.currentPos;
+		if (this.attack && this.attack.dead) {
+			this.attack = null;
+			this.move(this.avgPos.x, this.avgPos.y);
+		}
 		this.disPos = 0;
 		for (const troop of this.troops) {
 			const dst = troop.position.distanceTo(this.avgPos) + troop.getDirectionalRadius(this.avgPos);
