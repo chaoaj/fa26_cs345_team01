@@ -265,7 +265,7 @@ class BattleInterfaceUI {
         }
 
         // Display selected option
-        if (gameState.debugMode && gameState.showSeed) {
+        if (gameState.showSeed) {
             textSize(18);
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
