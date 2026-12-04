@@ -95,15 +95,15 @@ const BASES = {
 		baseW: 44, baseH: 32,
 		imageW: 64, imageH: 128,
 		baseOffset: new Position(7, 44),
-		hitW: 14, hitH: 96,
-		hitOffset: new Position(6, 8)
+		hitW: 14, hitH: 82,
+		hitOffset: new Position(6, 15)
 	},
 	treePine: {
 		baseW: 40, baseH: 32,
 		imageW: 64, imageH: 128,
 		baseOffset: new Position(5, 40),
-		hitW: 14, hitH: 96,
-		hitOffset: new Position(4, 8)
+		hitW: 14, hitH: 82,
+		hitOffset: new Position(4, 15)
 	},
 	logHorizontal: {
 		baseW: 100, baseH: 32,
@@ -122,8 +122,8 @@ const BASES = {
 		baseW: 50, baseH: 32,
 		imageW: 64, imageH: 128,
 		baseOffset: new Position(3, 36),
-		hitW: 12, hitH: 96,
-		hitOffset: new Position(1, 8)
+		hitW: 12, hitH: 82,
+		hitOffset: new Position(1, 15)
 	},
 	mushroomCluster: {
 		baseW: 32, baseH: 10,
@@ -175,8 +175,8 @@ const BASES = {
 		baseW: 56, baseH: 32,
 		imageW: 128, imageH: 128,
 		baseOffset: new Position(0, 44),
-		hitW: 18, hitH: 96,
-		hitOffset: new Position(3, 12)
+		hitW: 18, hitH: 82,
+		hitOffset: new Position(3, 19)
 	},
 	fence: {
 		baseW: 108, baseH: 32,
