@@ -542,7 +542,7 @@ class BattleInterfaceUI {
         const hovered = this.isOver(this.nextWaveX, this.cardY, this.cardSize, this.cardSize) && available;
 
         fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
-        stroke(available ? 255 : 150);
+        stroke(hovered ? 255 : 150);
         strokeWeight(1);
         rect(this.nextWaveX, this.cardY, this.cardSize, this.cardSize, 5);
 

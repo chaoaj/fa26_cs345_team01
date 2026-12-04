@@ -75,14 +75,14 @@ class GameScreen {
 		this.showContinuePopup = false;
 
 		this.continueBtnYes = {
-			x: RES_X / 2 - 110,
-			y: RES_Y / 2 + 15,
+			x: BASE_RES_X / 2 - 110,
+			y: BASE_RES_Y / 2 + 15,
 			w: 95,
 			h: 40
 		};
 		this.continueBtnNo = {
-			x: RES_X / 2 + 15,
-			y: RES_Y / 2 + 15,
+			x: BASE_RES_X / 2 + 15,
+			y: BASE_RES_Y / 2 + 15,
 			w: 95,
 			h: 40
 		};
@@ -135,7 +135,7 @@ class GameScreen {
 		this.grassObjects = [];
 
 		let spawnedScarecrow = false;
-		const powered = Math.round(Math.pow(MAP_W / RES_X, 1.8));
+		const powered = Math.round(Math.pow(MAP_W / BASE_RES_X, 1.8));
 
 		for (let i = 0; i < 350 * powered; i++) {
 			// Pick type first so we know its size properties for proper placement boundaries
@@ -479,7 +479,7 @@ class GameScreen {
 			proj.tick(gameDt);
 		}
 		const sel = {};
-		const center = camera.screenToWorld(mouseX, mouseY);
+		const center = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 		if (this.ui.selectedAbility) {
 			const targets = this.ui.selectedAbility.getTargets(center);
 			for (const t of targets) {
@@ -529,14 +529,14 @@ class GameScreen {
 
 				const pos = camera.worldToScreen(drawable.position.x, drawable.position.y);
 
-				const revealX = zoomProgress * RES_X / 2;
-				const revealY = zoomProgress * RES_Y / 2;
+				const revealX = zoomProgress * BASE_RES_X / 2;
+				const revealY = zoomProgress * BASE_RES_Y / 2;
 
 				const halfW = drawable.baseSize.baseW * camera.zoom / 2;
 				const halfH = drawable.baseSize.baseH * camera.zoom / 2;
 
-				const dx = (pos.x - mouseX) / (revealX + halfW);
-				const dy = (pos.y - mouseY) / (revealY + halfH);
+				const dx = (pos.x - scaledMouse.x) / (revealX + halfW);
+				const dy = (pos.y - scaledMouse.y) / (revealY + halfH);
 
 				if (camera.zoom < 0.8 && dx * dx + dy * dy > 1)
 					continue;
@@ -596,7 +596,7 @@ class GameScreen {
 				pop();
 			}
 		}
-		if (this.ui.selectedSquadBase && mouseY > 60 && mouseY < RES_Y - 60) {
+		if (this.ui.selectedSquadBase && scaledMouse.x > 60 && scaledMouse.y < BASE_RES_Y - 60) {
 			this.ui.selectedSquadBase.drawPhantom(center);
 		}
 
@@ -668,14 +668,14 @@ class GameScreen {
 	drawPausedOverlay() {
 		noStroke();
 		fill(0, 0, 0, 90);
-		rect(0, 60, RES_X, this.ui.barY - 60);
+		rect(0, 60, BASE_RES_X, this.ui.barY - 60);
 
 		fill(255);
 		textAlign(CENTER, CENTER);
 		textSize(40);
-		text("PAUSED", RES_X / 2, RES_Y / 2);
+		text("PAUSED", BASE_RES_X / 2, BASE_RES_Y / 2);
 		textSize(16);
-		text("Press Space or click play to resume", RES_X / 2, RES_Y / 2 + 36);
+		text("Press Space or click play to resume", BASE_RES_X / 2, BASE_RES_Y / 2 + 36);
 	}
 
 	// end conditon pop up box
@@ -687,12 +687,12 @@ class GameScreen {
 
 		noStroke();
 		fill(0, 0, 0, 90);
-		rect(0, 60, RES_X, this.ui.barY - 60);
+		rect(0, 60, BASE_RES_X, this.ui.barY - 60);
 
 		const boxW = 360;
 		const boxH = 150;
-		const boxX = RES_X / 2 - boxW / 2;
-		const boxY = RES_Y / 2 - boxH / 2;
+		const boxX = BASE_RES_X / 2 - boxW / 2;
+		const boxY = BASE_RES_Y / 2 - boxH / 2;
 
 		fill(50, 70, 50);
 		stroke(255);
@@ -702,7 +702,7 @@ class GameScreen {
 		noStroke();
 		fill(255);
 		textSize(20);
-		text("Would you like to continue?", RES_X / 2, boxY + 42);
+		text("Would you like to continue?", BASE_RES_X / 2, boxY + 42);
 
 		const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
 		const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
@@ -744,7 +744,7 @@ class GameScreen {
 			return;
 		}
 
-		const mPos = camera.screenToWorld(mouseX, mouseY);
+		const mPos = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 
 		const isRightClick =
 			mouseButton === RIGHT ||

@@ -11,13 +11,13 @@ class GameOverScreen {
 
         this.btnWidth = 200;
         this.btnHeight = 50;
-        this.btnX = RES_X / 2 - this.btnWidth / 2;
+        this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
 
       // Restart button 
-        this.restartBtnY = RES_Y / 2 + 25;
+        this.restartBtnY = BASE_RES_Y / 2 + 25;
 
       // Exit button 
-      this.exitBtnY = RES_Y / 2 + 90;
+      this.exitBtnY = BASE_RES_Y / 2 + 90;
     }
 
     tickBefore() {
@@ -32,7 +32,7 @@ class GameOverScreen {
         noStroke();
         fill(225, 90, 90);
         textSize(48);
-        text("Game Over!", RES_X / 2, RES_Y / 2 - 60);
+        text("Game Over!", BASE_RES_X / 2, BASE_RES_Y / 2 - 60);
 
       // Restart button
       let restartHovered = this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight);
@@ -43,7 +43,7 @@ class GameOverScreen {
       noStroke();
       fill(255);
       textSize(20);
-      text("Restart", RES_X / 2, this.restartBtnY + this.btnHeight / 2);
+      text("Restart", BASE_RES_X / 2, this.restartBtnY + this.btnHeight / 2);
 
       // Exit button
       let exitHovered = this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight);
@@ -54,7 +54,7 @@ class GameOverScreen {
       noStroke();
       fill(255);
       textSize(20);
-      text("Exit", RES_X / 2, this.exitBtnY + this.btnHeight / 2);
+      text("Exit", BASE_RES_X / 2, this.exitBtnY + this.btnHeight / 2);
 
       cursor((restartHovered || exitHovered) ? HAND : ARROW);
     }
@@ -76,9 +76,9 @@ class GameOverScreen {
     }
 
     isOver(x, y, w, h) {
-        return mouseX >= x &&
-               mouseX <= x + w &&
-               mouseY >= y &&
-               mouseY <= y + h;
+        return scaledMouse.x >= x &&
+            scaledMouse.x <= x + w &&
+            scaledMouse.y >= y &&
+            scaledMouse.y <= y + h;
     }
 }

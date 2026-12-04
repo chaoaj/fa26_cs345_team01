@@ -24,18 +24,18 @@ class StartScreen {
         // Calculate button sizes automatically based on your dictionary
         this.startBtnW = BUTTON_OBJECTS.startButton.w;
         this.startBtnH = BUTTON_OBJECTS.startButton.h;
-        this.startBtnX = RES_X / 2 - this.startBtnW / 2;
+        this.startBtnX = BASE_RES_X / 2 - this.startBtnW / 2;
         this.startBtnY = 500;
 
         // Options & Quit button sizes from dictionary
         this.optBtnW = BUTTON_OBJECTS.greyButton.w;
         this.optBtnH = BUTTON_OBJECTS.greyButton.h;
-        this.optBtnX = RES_X / 2 - 250;
+        this.optBtnX = BASE_RES_X / 2 - 250;
         this.optBtnY = 610;
 
         this.quitBtnW = BUTTON_OBJECTS.redButton.w;
         this.quitBtnH = BUTTON_OBJECTS.redButton.h;
-        this.quitBtnX = RES_X / 2 + 104;
+        this.quitBtnX = BASE_RES_X / 2 + 104;
         this.quitBtnY = 610;
 
 
@@ -51,7 +51,10 @@ class StartScreen {
     }
 
     isHovered(x, y, w, h) {
-        return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+        return scaledMouse.x >= x &&
+            scaledMouse.x <= x + w &&
+            scaledMouse.y >= y &&
+            scaledMouse.y <= y + h;
     }
 
 
@@ -60,7 +63,7 @@ class StartScreen {
     drawAfter() {
         // Draw the title image if it exists
         if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
-            image(backgroundImage, 0, 0, RES_X, RES_Y);
+            image(backgroundImage, 0, 0, BASE_RES_X, BASE_RES_Y);
         } else {
             // Fallback color while loading
             background(30, 30, 50);
@@ -75,7 +78,7 @@ class StartScreen {
         strokeWeight(4);
         fill(255);
         textSize(42);
-        text("Strategy Defense", RES_X / 2, RES_Y * 0.15);
+        text("Strategy Defense", BASE_RES_X / 2, BASE_RES_Y * 0.15);
         noStroke();
 
 
@@ -84,9 +87,9 @@ class StartScreen {
         let spacing = 210;
 
         let gems = [
-            { def: BUTTON_OBJECTS.imperialGem, x: RES_X / 2 - spacing, glowColor: [255, 90, 90] },
-            { def: BUTTON_OBJECTS.spiritGem, x: RES_X / 2, glowColor: [80, 220, 120] },
-            { def: BUTTON_OBJECTS.steamGem, x: RES_X / 2 + spacing, glowColor: [100, 160, 255] }
+            { def: BUTTON_OBJECTS.imperialGem, x: BASE_RES_X / 2 - spacing, glowColor: [255, 90, 90] },
+            { def: BUTTON_OBJECTS.spiritGem, x: BASE_RES_X / 2, glowColor: [80, 220, 120] },
+            { def: BUTTON_OBJECTS.steamGem, x: BASE_RES_X / 2 + spacing, glowColor: [100, 160, 255] }
         ];
 
         for (let i = 0; i < gems.length; i++) {
@@ -139,7 +142,7 @@ class StartScreen {
         let hoverStart = this.isHovered(this.startBtnX, this.startBtnY, this.startBtnW, this.startBtnH);
         let hoverOpt = this.isHovered(this.optBtnX, this.optBtnY, this.optBtnW, this.optBtnH);
         let hoverQuit = this.isHovered(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH);
-        let hoverDebugStart = this.isHovered((RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH);
+        let hoverDebugStart = this.isHovered((BASE_RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH);
 
         if (hoverStart || hoverOpt || hoverQuit || hoverDebugStart) {
             cursor(HAND);        // Turns cursor into a pointing hand
@@ -157,7 +160,7 @@ class StartScreen {
             push();
             let b = hoverDebugStart ? BUTTON_OBJECTS.blueHover : BUTTON_OBJECTS.blueButton;
             image(buttonSprites,
-                (RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH,
+                (BASE_RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH,
                 b.x, b.y, b.w, b.h);
             textAlign(CENTER, CENTER);
             fill(255);
@@ -166,7 +169,7 @@ class StartScreen {
             }
             textSize(12);
             fill(255);
-            text("DEBUG MODE", RES_X / 2, this.optBtnY + this.optBtnH / 2);
+            text("DEBUG MODE", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
             pop();
         }
         // Hover Options
@@ -210,7 +213,7 @@ class StartScreen {
             // Create w/ random 32-bit seed
             gameState.random = new M32Random((Math.random() * Math.pow(2, 32)));
             console.log("Start button clicked.");
-        } else if (this.isHovered((RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH)) {
+        } else if (this.isHovered((BASE_RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH)) {
             // Transition to the difficulty selection screen
             gameState.debugMode = true;
             // Just use same seed for all debug mode
@@ -219,6 +222,7 @@ class StartScreen {
             console.log("Debug Mode start button clicked.");
         } else if (this.isHovered(this.optBtnX, this.optBtnY, this.optBtnW, this.optBtnH)) {
             // Transition to the options screen
+            mode = new OptionScreen();
             console.log("Options button clicked.");
         } else if (this.isHovered(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH)) {
             // Quit the game

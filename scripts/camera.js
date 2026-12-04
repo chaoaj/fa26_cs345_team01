@@ -2,6 +2,9 @@
 const CAMERA_SPEED = 500;
 let RES_X = 1280;
 let RES_Y = 720;
+const BASE_RES_X = RES_X;
+const BASE_RES_Y = RES_Y;
+
 const mScale = 3;
 let MAP_W = RES_X * mScale;
 let MAP_H = RES_Y * mScale;
@@ -12,6 +15,32 @@ let minZoom = Math.max(
     RES_Y / MAP_H
 );
 const maxZoom = 5;
+
+const RESOLUTIONS = [
+    [800, 450],
+    [960, 540],
+    [1024, 576],
+    [1152, 648],
+    [1280, 720], // Starting
+    [1366, 700],
+    [1600, 900],
+    [1920, 1080],
+    [2560, 1440],
+    [3840, 2160]
+];
+
+function resizeScreen(resIndex = RESOLUTIONS.indexOf([1280, 720])) {
+    if (resIndex === gameState.resolution)
+        return;
+    if (resIndex < 0 || resIndex >= RESOLUTIONS.length) {
+        resIndex = RESOLUTIONS.indexOf([1280, 720])
+    }
+    const r = RESOLUTIONS[resIndex];
+    gameState.resolution = resIndex;
+    RES_X = r[0];
+    RES_Y = r[1];
+    resizeCanvas(RES_X, RES_Y);
+}
 
 // Camera in use
 let camera;
@@ -34,7 +63,7 @@ class Camera {
     begin() {
         push();
 
-        translate(RES_X / 2, RES_Y / 2);
+        translate(BASE_RES_X / 2, BASE_RES_Y / 2);
         scale(this.zoom);
         translate(-this.x, -this.y);
     }
@@ -54,8 +83,8 @@ class Camera {
      */
     screenToWorld(x, y) {
         return new Position(
-            (x - RES_X / 2) / this.zoom + this.x,
-            (y - RES_Y / 2) / this.zoom + this.y
+            (x - BASE_RES_X / 2) / this.zoom + this.x,
+            (y - BASE_RES_Y / 2) / this.zoom + this.y
         );
     }
 
@@ -67,8 +96,8 @@ class Camera {
      */
     worldToScreen(x, y) {
         return new Position(
-            (x - this.x) * this.zoom + RES_X / 2,
-            (y - this.y) * this.zoom + RES_Y / 2
+            (x - this.x) * this.zoom + BASE_RES_X / 2,
+            (y - this.y) * this.zoom + BASE_RES_Y / 2
         );
     }
 
@@ -79,8 +108,8 @@ class Camera {
      * @returns {boolean}       if onscreen
      */
     isInBounds(pos, base) {
-        const halfWidth = RES_X / (2 * this.zoom);
-        const halfHeight = RES_Y / (2 * this.zoom);
+        const halfWidth = BASE_RES_X / (2 * this.zoom);
+        const halfHeight = BASE_RES_Y / (2 * this.zoom);
         const { imageW, imageH, baseOffset } = base;
         const { x, y } = baseOffset;
         const bounds = {
@@ -115,8 +144,8 @@ class Camera {
      * Ensure x and y are within the bounds of the map based on zoom
      */
     clamp() {
-        const halfWidth = RES_X / (2 * this.zoom);
-        const halfHeight = RES_Y / (2 * this.zoom);
+        const halfWidth = BASE_RES_X / (2 * this.zoom);
+        const halfHeight = BASE_RES_Y / (2 * this.zoom);
 
         this.x = constrain(
             this.x,
@@ -185,7 +214,7 @@ class Camera {
 function mouseWheel(event) {
     if (mode.finished) return;
     // World position underneath the mouse before zooming
-    const before = camera.screenToWorld(mouseX, mouseY);
+    const before = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 
     // Positive delta = scroll down, negative = scroll up
     const zoomFactor = Math.pow(1.1, -event.delta / 100);
@@ -197,7 +226,7 @@ function mouseWheel(event) {
     );
 
     // World position underneath the mouse after zooming
-    const after = camera.screenToWorld(mouseX, mouseY);
+    const after = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 
     // Move camera so the point under the mouse stays there
     camera.x += before.x - after.x;
