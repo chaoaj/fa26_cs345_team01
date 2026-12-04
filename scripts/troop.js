@@ -292,7 +292,8 @@ class Troop {
 			currentTarget &&
 			currentTarget.health > 0 &&
 			currentTarget.team !== this.team &&
-			(!attackSquad || currentTarget.squad === attackSquad)
+			(!attackSquad || currentTarget.squad === attackSquad) &&
+			(!this.weapons[0] || this.checkTarget(this.weapons[0], currentTarget))
 		) {
 			target = currentTarget;
 		}
