@@ -49,6 +49,8 @@ class BattleInterfaceUI {
         this.speedHeight = this.pauseHeight;
         this.speedX = this.pauseX + this.cardSize + this.cardGap;
         this.speedY = this.pauseY;
+        
+        this.nextWaveX = this.pauseX - this.cardSize - this.cardGap;
 
         // Squad stats panel, top right below the taskbar. Shows game.selectedSquad (clicked on
         // the map) if set, otherwise this.selectedSquadBase (clicked card)
@@ -279,6 +281,11 @@ class BattleInterfaceUI {
                     }
                 }
                 break;
+        }
+
+        // Pause button
+        if (this.drawNextWaveButton()) {
+            anyHovered = true;
         }
 
         // Pause button
@@ -522,6 +529,32 @@ class BattleInterfaceUI {
         return hovered;
     }
 
+    drawNextWaveButton() {
+        let available = gameState.debugMode || this.waveTime < (this.waveInterval / 2);
+        if (!available && this.wave !== 0) {
+            const index = Math.floor((this.wave - 1) / WAVE_AMT);
+            let allDead = true;
+            if (this.waveGrouping[index]) {
+                allDead = this.waveGrouping[index].every(s => s.dead);
+            }
+            available = allDead;
+        }
+        const hovered = this.isOver(this.nextWaveX, this.cardY, this.cardSize, this.cardSize) && available;
+
+        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        stroke(available ? 255 : 150);
+        strokeWeight(1);
+        rect(this.nextWaveX, this.cardY, this.cardSize, this.cardSize, 5);
+
+        noStroke();
+        fill(available ? 255 : 170);
+        textAlign(CENTER, CENTER);
+        textSize(12);
+        text('Next Wave', this.nextWaveX, this.cardY + this.cardSize / 2, this.cardSize);
+
+        return hovered;
+    }
+
     /**
      * Draw the speed button, labeled with the current speed (1x, 2x, ...)
      * @returns {boolean} true if the mouse is over the button
@@ -537,7 +570,7 @@ class BattleInterfaceUI {
 
         noStroke();
         // Grey the label out while paused, since the speed isn't being applied
-        fill(this.game.paused ? 170 : 255);
+        fill(unpaused ? 255 : 170);
         textAlign(CENTER, CENTER);
         textSize(18);
         text(this.game.speed + "x", this.speedX + this.cardSize / 2, this.cardY + this.cardSize / 2);
@@ -604,6 +637,22 @@ class BattleInterfaceUI {
         if (this.isOver(this.speedX, this.speedY, this.speedWidth, this.speedHeight)) {
             this.cycleSpeed();
             return true;
+        }
+
+        if (this.isOver(this.nextWaveX, this.speedY, this.speedWidth, this.speedHeight)) {
+            let available = gameState.debugMode || this.waveTime < (this.waveInterval / 2);
+            if (!available && this.wave !== 0) {
+                const index = Math.floor((this.wave - 1) / WAVE_AMT);
+                let allDead = true;
+                if (this.waveGrouping[index]) {
+                    allDead = this.waveGrouping[index].every(s => s.dead);
+                }
+                available = allDead;
+            }
+            if (available) {
+                this.waveTime = 0;
+                return true;
+            }
         }
 
         // const cards = this.getCards();
