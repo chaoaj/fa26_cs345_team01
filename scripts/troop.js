@@ -286,6 +286,7 @@ class Troop {
 
 		let target = null;
 		const attackSquad = this.squad?.attack;
+		const hasAtkSquad = this.squad.attack !== null;
 		const currentTarget = this.target;
 		if (
 			currentTarget &&
@@ -300,9 +301,9 @@ class Troop {
 			const frontTarget = this.getNearestEnemy(mode.troops, this.facingLeft);
 			const backTarget = this.getNearestEnemy(mode.troops, !this.facingLeft);
 
-			if (attackSquad) {
-				const frontValid = frontTarget?.squad === attackSquad && (!this.moveTo || this.moveToTarget || this.facingLeft);
-				const backValid = backTarget?.squad === attackSquad && (!this.moveTo || this.moveToTarget || !this.facingLeft);
+			if (hasAtkSquad) {
+				const frontValid = frontTarget?.squad === attackSquad;
+				const backValid = backTarget?.squad === attackSquad && (!this.moveTo || this.moveToTarget);
 				if (frontValid && backValid) {
 					target = this.position.distanceTo(frontTarget.position) <
 						this.position.distanceTo(backTarget.position)
@@ -312,10 +313,15 @@ class Troop {
 					target = frontTarget;
 				} else if (backValid) {
 					target = backTarget;
+				} else if (frontTarget && backTarget) {
+					target = this.position.distanceTo(frontTarget.position) <
+						this.position.distanceTo(backTarget.position) ? frontTarget : backTarget;
+				} else {
+					target = frontTarget ?? backTarget;
 				}
 			} else {
 				if (this.moveTo && !this.moveToTarget) {
-					target = this.facingLeft ? frontTarget : backTarget;
+					target = frontTarget;
 				} else if (frontTarget && backTarget) {
 					target = this.position.distanceTo(frontTarget.position) <
 						this.position.distanceTo(backTarget.position) ? frontTarget : backTarget;
@@ -324,7 +330,7 @@ class Troop {
 				}
 			}
 		}
-		if (target && !this.moveTo && !this.base.static) {
+		if (target && (!this.moveTo || this.moveToTarget) && !this.base.static) {
 			const angle = this.position.angleTo(target.position);
 			this.position.angle = Math.cos(angle) < 0 ? Math.PI : 0;
 		}
@@ -357,11 +363,11 @@ class Troop {
 			let dst = 0;
 
 			if (target.base.static) {
-				dst = this.minRange +
+				dst = this.effectiveRange +
 					target.getBaseDirectionalRadius(rPos) +
 					this.baseSize.imageW / 2;
 			} else {
-				dst = this.minRange +
+				dst = this.effectiveRange +
 					target.getHitDirectionalRadius(rPos) +
 					this.baseSize.imageW / 2;
 			}
@@ -482,7 +488,7 @@ class Troop {
 			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
 				continue;
 			const distance = this.position.distanceTo(troop.position);
-			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
+			if ((distance < nearestDistance && (troop.squad === this.squad.attack || !nearestEnemy || nearestEnemy.squad !== this.squad.attack)) || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
 				nearestEnemy = troop;
 				nearestDistance = distance;
 			}
@@ -511,7 +517,7 @@ class Troop {
 			if ((Math.cos(wPos.angleTo(troop.position)) < 0) !== dir)
 				continue;
 			const distance = this.position.distanceTo(troop.position);
-			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack && distance < this.minRange)) {
+			if ((distance < nearestDistance && (troop.squad === this.squad.attack || !nearestEnemy || nearestEnemy.squad !== this.squad.attack)) || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
 				nearestEnemy = troop;
 				nearestDistance = distance;
 			}

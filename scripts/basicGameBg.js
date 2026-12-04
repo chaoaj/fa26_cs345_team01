@@ -68,7 +68,7 @@ class GameScreen {
 		// added battle interface UI to be loaded
 		this.ui = new BattleInterfaceUI(this.playerTeam, this);
 
-    // End option after 3 waves popup
+		// End option after 3 waves popup
 		this.showContinuePopup = false;
 
 		this.continueBtnYes = {
@@ -89,7 +89,7 @@ class GameScreen {
 		this.ui.currency = 10000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
-		
+
 		// Squad[][]. Every 3 waves go into a new grouping
 		// When all the squads in the grouping are dead, trigger end popup
 		this.ui.waveGrouping = [];
@@ -294,7 +294,7 @@ class GameScreen {
 	 * @returns {number}
 	 */
 	get timeScale() {
-    return (this.paused || this.showContinuePopup) ? 0 : this.speed;
+		return (this.paused || this.showContinuePopup) ? 0 : this.speed;
 	}
 
 	togglePause() {
@@ -356,7 +356,7 @@ class GameScreen {
 					}
 					break;
 			}
-    } else if (key === 'e') { // toggle continue popup
+		} else if (key === 'e') { // toggle continue popup
 			this.showContinuePopup = !this.showContinuePopup;
 			if (!this.showContinuePopup) {
 				cursor(ARROW);
@@ -597,19 +597,18 @@ class GameScreen {
 
 		for (let i = 0; i < this.ui.waveGrouping.length; i++) {
 			const w = this.ui.waveGrouping[i];
-			if (!w) // Null when done
+			if (!w)
 				continue;
-			let allDead = true;
-			for (const s of w) {
-				if (!s.dead) {
-					allDead = false;
-					break;
-				}
-			}
-			if (allDead && (this.ui.wave - 1) % 3 > i) {
-				this.ui.waveGrouping[i] = null; // Already processed
-				// TRIGGER END POPUP
-        this.showContinuePopup = true;
+
+			// Don't check a grouping until all three waves have spawned
+			if (this.ui.wave < (i + 1) * 3)
+				continue;
+
+			const allDead = w.every(s => s.dead);
+
+			if (allDead) {
+				this.ui.waveGrouping[i] = null;
+				this.showContinuePopup = true;
 			}
 		}
 	}
@@ -652,8 +651,8 @@ class GameScreen {
 		// battle interface UI
 		this.ui.draw();
 
-    // end condition pop up
-    if (this.showContinuePopup) {
+		// end condition pop up
+		if (this.showContinuePopup) {
 			this.drawContinuePopup();
 		}
 	}
@@ -674,8 +673,9 @@ class GameScreen {
 		text("Press Space or click play to resume", RES_X / 2, RES_Y / 2 + 36);
 	}
 
-  // end conditon pop up box
-  drawContinuePopup() {
+	// end conditon pop up box
+	drawContinuePopup() {
+		console.log('Continue popupp')
 		push();
 		rectMode(CORNER);
 		textAlign(CENTER, CENTER);
@@ -689,7 +689,7 @@ class GameScreen {
 		const boxX = RES_X / 2 - boxW / 2;
 		const boxY = RES_Y / 2 - boxH / 2;
 
-    fill(50, 70, 50);
+		fill(50, 70, 50);
 		stroke(255);
 		strokeWeight(2);
 		rect(boxX, boxY, boxW, boxH, 10);
@@ -722,8 +722,8 @@ class GameScreen {
 
 	mousePressed() {
 
-    // end condition pop up case
-    if (this.showContinuePopup) {
+		// end condition pop up case
+		if (this.showContinuePopup) {
 			if (this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h)) {
 				this.showContinuePopup = false;
 				cursor(ARROW);
@@ -853,13 +853,13 @@ class GameScreen {
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
 
-    // check if troop or enemy 
-    const isPlayerOwned = !gameState.spawnEnemy;
+		// check if troop or enemy 
+		const isPlayerOwned = !gameState.spawnEnemy;
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, !gameState.spawnEnemy, this);
 		this.ui.selectedSquadBase = null;
 
-    // if an enemy is spawn make them auto agro the tower
-    if (!isPlayerOwned && this.tower) {
+		// if an enemy is spawn make them auto agro the tower
+		if (!isPlayerOwned && this.tower) {
 			squad.orderAttack(this.tower);
 		}
 		// const troop = new Troop(position, this.playerTeam, base);
