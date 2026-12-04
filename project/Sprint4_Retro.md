@@ -45,7 +45,7 @@ At the Sprint Review you demonstrate your product to the stakeholder (your instr
 | 4 | Implement Collisions and Pathfinding | #19 | 3pts | Yes | Done |
 | 5 | Implement Troop Targeting and Attacks | #24 | 4pts | Yes | Done |
 | 6 | Faction and Screen Customization | #27 | 4pts | Yes | Done |
-| | **Totals** | | **[planned pts]** | | **[completed pts] completed** |
+| | **Totals** | | **19 pts** | | **19 pts completed** |
 
 ### Items Not Completed
 
