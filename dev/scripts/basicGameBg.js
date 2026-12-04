@@ -92,7 +92,7 @@ class GameScreen {
 		this.ui.currency = 10000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
-		this.ui.waveInterval = gameState.debugMode ? 30 : 90;
+		this.ui.waveInterval = 90;
 
 		// Squad[][]. Every WAVE_AMT waves go into a new grouping
 		// When all the squads in the grouping are dead, trigger end popup
