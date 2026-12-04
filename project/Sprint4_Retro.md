@@ -65,8 +65,6 @@ Yes, we were able to meet our sprint goal because our game is now functional and
 
 ## 1.6 Known Bugs
 
-✏️ *List any bugs you know about in the demonstrated version. Mark any that stop the product from working (a "show-stopper"). Write "None known" if there are none.*
-
 | Bug | Show-stopper? | GitHub issue |
 | --- | --- | --- |
 | Troops/enemies occasionally freeze/move in place | No | #24 or #19 |
@@ -75,7 +73,6 @@ Yes, we were able to meet our sprint goal because our game is now functional and
 
 ## 2.1 Close Out the Sprint in GitHub Projects
 
-✏️ *Do these steps before your retrospective meeting.*
 
 - [x] Every task we completed is marked done
 - [x] Every completed Sprint Backlog Item is moved to the **Done** (Closed) column, and its issue is closed
@@ -105,8 +102,6 @@ Yes, we were able to meet our sprint goal because our game is now functional and
 
 ## 2.3 Team Summary
 
-✏️ *In a few sentences, describe honestly how the team thinks the sprint went, beyond what is in the retrospective. Include what went well and any trouble you had. You will not lose points for reporting problems.*
-
 Overall, this sprint went smoothly as we were able to finish all tasks we set out to complete. We were able to maintain good communication throughout although there were a few merge conflicts and bugs that got resolved. It felt like at least one of us was always working on something, so we caught bugs/issues pretty quickly. Since this sprint was over break, we got a lot done, so our game is completely playable. Now we can focus more on the details, design, and other game features we want to add.
 
 ## 2.4 Retrospective Meeting Record
@@ -131,6 +126,3 @@ Overall, this sprint went smoothly as we were able to finish all tasks we set ou
 | Did we write a thoughtful summary of our sprint? | Yes |
 
 
-**Commit ID:** 3f2a9c1e7b4d5a6f8e9c0b1a2d3e4f5a6b7c8d9e
-
-**Team summary:** We finished three of our four backlog items and met our Sprint Goal of a playable board. The scoreboard item slipped because we underestimated how long the HTML layout would take, and two of us were out sick midweek. Next sprint we will break large items into smaller tasks and check progress at a mid-sprint meeting.
