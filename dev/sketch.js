@@ -81,20 +81,22 @@ function loadFontAsync(path) {
  */
 function draw() {
     // Scale resolution change
-    if (RES_X < RES_Y) {
-        translate(RES_X, 0);
-        rotate(Math.PI / 2);
-        scaledMouse = {
-            x: mouseY * BASE_RES_X / RES_Y,
-            y: BASE_RES_Y - mouseX * BASE_RES_Y / RES_X,
-        };
-    } else {
-        scaledMouse = {
-            x: mouseX * BASE_RES_X / RES_X,
-            y: mouseY * BASE_RES_Y / RES_Y,
+    if (gameState.scaleFactor.w !== 1 && gameState.scaleFactor.h !== 1) {
+        if (RES_X < RES_Y) {
+            translate(RES_X, 0);
+            rotate(Math.PI / 2);
+            scaledMouse = {
+                x: mouseY * BASE_RES_X / RES_Y,
+                y: BASE_RES_Y - mouseX * BASE_RES_Y / RES_X,
+            };
+        } else {
+            scaledMouse = {
+                x: mouseX * BASE_RES_X / RES_X,
+                y: mouseY * BASE_RES_Y / RES_Y,
+            }
         }
+        scale(gameState.scaleFactor.w, gameState.scaleFactor.h);
     }
-    scale(gameState.scaleFactor.w, gameState.scaleFactor.h);
     textStyle(NORMAL);
     mode.tickBefore();
     const dt = deltaTime * 0.001;
