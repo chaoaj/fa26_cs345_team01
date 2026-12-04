@@ -57,6 +57,36 @@ class OptionScreen {
                 onclick: () => resizeScreen(Math.max(gameState.resolution - 1, 0)),
                 enabled: () => gameState.resolution > 0
             },
+            {
+                name: "Fit to Window",
+                desc: () => {
+                    const index = Math.max(gameState.resolution - 1, 0);
+                    if (RES_Y === windowHeight && RES_X === windowWidth) {
+                        return 'Already fit to window';
+                    }
+                    const newRes = RESOLUTIONS[index];
+                    return `Scale resolution to fit the window`;
+                }, 
+                icon: new Visual(function (cols) {
+                    fill(255)
+                    noStroke();
+                    rectMode(CENTER);
+                    for (let x = -1; x <= 1; x += 2) {
+                        for (let y = -1; y <= 1; y += 2) {
+                            beginShape();
+                            vertex(40 * x, 40 * y);
+                            vertex(10 * x, 40 * y);
+                            vertex(10 * x, 25 * y);
+                            vertex(25 * x, 25 * y);
+                            vertex(25 * x, 10 * y);
+                            vertex(40 * x, 10 * y);
+                            endShape(CLOSE);
+                        }
+                    }
+                }),
+                onclick: () => fitToScreen(),
+                enabled: () => RES_Y !== windowHeight || RES_X !== windowWidth
+            }
         ];
 
         // Stack the buttons vertically, one below the other

@@ -42,6 +42,13 @@ function resizeScreen(resIndex = RESOLUTIONS.indexOf([1280, 720])) {
     resizeCanvas(RES_X, RES_Y);
 }
 
+function fitToScreen() {
+    gameState.resolution = 4;
+    RES_X = windowWidth;
+    RES_Y = windowHeight;
+    resizeCanvas(RES_X, RES_Y);
+}
+
 // Camera in use
 let camera;
 

@@ -77,10 +77,20 @@ function loadFontAsync(path) {
  */
 function draw() {
     // Scale resolution change
-    scale(RES_X / BASE_RES_X, RES_Y / BASE_RES_Y);
-    scaledMouse = {
-        x: mouseX * BASE_RES_X / RES_X,
-        y: mouseY * BASE_RES_Y / RES_Y,
+    if (RES_X < RES_Y) {
+        translate(RES_X, 0);
+        rotate(Math.PI / 2);
+        scale(RES_Y / BASE_RES_X, RES_X / BASE_RES_Y);
+        scaledMouse = {
+            x: mouseY * BASE_RES_X / RES_Y,
+            y: BASE_RES_Y - mouseX * BASE_RES_Y / RES_X,
+        };
+    } else {
+        scale(RES_X / BASE_RES_X, RES_Y / BASE_RES_Y);
+        scaledMouse = {
+            x: mouseX * BASE_RES_X / RES_X,
+            y: mouseY * BASE_RES_Y / RES_Y,
+        }
     }
     textStyle(NORMAL);
     mode.tickBefore();
