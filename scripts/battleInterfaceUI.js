@@ -106,6 +106,23 @@ class BattleInterfaceUI {
                     gameState.showSeed = !gameState.showSeed;
                 },
                 selected: () => gameState.showSeed
+            },
+            {
+                name: "Show Ruler",
+                icon: new Visual(function (cols) {
+                    stroke(255);
+                    noFill()
+                    strokeWeight(1);
+                    rectMode(CENTER);
+                    rect(0, -10, 32, 12);
+                    for (let i = 12; i >= -12; i -= 4) {
+                        line(i, -16, i, -13);
+                    }
+                }),
+                onClick: () => {
+                    gameState.ruler = !gameState.ruler;
+                },
+                selected: () => gameState.ruler
             }
         ]
         if (gameState.debugMode) {
@@ -131,7 +148,7 @@ class BattleInterfaceUI {
                     selected: () => gameState.hitBoxes
                 },
                 {
-                    name: "Spawn as Enemy",
+                    name: "Spawn for Enemy",
                     icon: new Visual(function (cols) {
                         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
                             let gemDef;
@@ -172,31 +189,33 @@ class BattleInterfaceUI {
     draw() {
         this.drawTopBar();
         // RULER
-        push();
-        let txt = '10';
-        let length = 10 * camera.zoom;
-        while (length < 50) {
-            length *= 10;
-            txt += '0'
+        if (gameState.ruler) {
+            push();
+            let txt = '10';
+            let length = 10 * camera.zoom;
+            while (length < 50) {
+                length *= 10;
+                txt += '0'
+            }
+            strokeWeight(2);
+            stroke(255);
+            let x = 1;
+            while(x < RES_X) {
+                line(x, this.barY - 1, x, this.barY - 9);
+                x += length;
+            }
+            line(0, this.barY - 1, RES_X, this.barY - 1);
+            fill(255);
+            strokeWeight(0)
+            textAlign(CENTER, CENTER);
+            textSize(12);
+            drawingContext.shadowOffsetX = 0;
+            drawingContext.shadowOffsetY = 0;
+            drawingContext.shadowBlur = 8;
+            drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+            text(txt, length / 2, this.barY - 9);
+            pop();
         }
-        strokeWeight(2);
-        stroke(255);
-        let x = 1;
-        while(x < RES_X) {
-            line(x, this.barY - 1, x, this.barY - 9);
-            x += length;
-        }
-        line(0, this.barY - 1, RES_X, this.barY - 1);
-        fill(255);
-        strokeWeight(0)
-        textAlign(CENTER, CENTER);
-        textSize(12);
-        drawingContext.shadowOffsetX = 0;
-        drawingContext.shadowOffsetY = 0;
-        drawingContext.shadowBlur = 8;
-        drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
-        text(txt, length / 2, this.barY - 9);
-        pop();
 
         // BOTTOM BAR
         let anyHovered = false;

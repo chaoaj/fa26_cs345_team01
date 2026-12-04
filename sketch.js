@@ -29,7 +29,9 @@ let gameState = {
     hideSmall: true,
     hitBoxes: true,
     showSeed: true,
-    spawnEnemy: false
+    spawnEnemy: false,
+    ruler: true,
+    controlEnemy: true,
 };
 
 // Initialize all
