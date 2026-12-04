@@ -46,6 +46,9 @@ const generalTypes = [
 	{ value: 'flatRock', weight: 7 },
 ];
 
+// Number of waves before each end prompt
+const WAVE_AMT = 3;
+
 class GameScreen {
 	constructor() {
 		this.btnWidth = 100;
@@ -90,7 +93,7 @@ class GameScreen {
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
 
-		// Squad[][]. Every 3 waves go into a new grouping
+		// Squad[][]. Every WAVE_AMT waves go into a new grouping
 		// When all the squads in the grouping are dead, trigger end popup
 		this.ui.waveGrouping = [];
 
@@ -398,7 +401,7 @@ class GameScreen {
 	startWave() {
 		this.ui.wave++;
 		this.ui.waveTime = gameState.debugMode ? 30 : 90;
-		const index = Math.floor((this.ui.wave - 1) / 3);
+		const index = Math.floor((this.ui.wave - 1) / WAVE_AMT);
 		if (this.ui.waveGrouping.length <= index) {
 			this.ui.waveGrouping.push([]);
 		}
@@ -602,7 +605,7 @@ class GameScreen {
 				continue;
 
 			// Don't check a grouping until all three waves have spawned
-			if (this.ui.wave < (i + 1) * 3)
+			if (this.ui.wave < (i + 1) * WAVE_AMT)
 				continue;
 
 			const allDead = w.every(s => s.dead);
