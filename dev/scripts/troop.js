@@ -341,21 +341,11 @@ class Troop {
 
 		// Advance toward the target's effective attack position
 		if (target && !this.moveTo && !this.base.static) {
-			if (this.squad.attack) {
-				console.log({
-					id: this.base.id,
-					attack: this.squad.attack.base.id,
-					target: target?.base.id,
-					targetSquad: target?.squad?.base.id,
-					moveTo: this.moveTo,
-					distance: target ? this.position.distanceTo(target.position) : null,
-					static: this.base.static
-				});
-			}
+			const cPos = target.base.static ? target.position : target.hitPos;
 			const rPos = new Position(
 				this.position.x,
 				this.position.y,
-				this.position.angleTo(target.position)
+				this.position.angleTo(cPos)
 			);
 
 			let dst = 0;
@@ -370,21 +360,17 @@ class Troop {
 					this.baseSize.imageW / 2;
 			}
 
-			const distance = this.position.distanceTo(target.position);
+			const distance = this.position.distanceTo(cPos);
 			const remaining = distance - dst;
 
 			if (remaining > 0 && (target.squad === this.squad.attack || remaining < this.minRange / 2)) {
 				const destination = new Position(
 					this.position.x,
 					this.position.y,
-					this.position.angleTo(target.position)
+					this.position.angleTo(cPos)
 				);
 
 				this.moveTo = destination.addOffset(remaining, 0, 0);
-				console.log(this.id, destination, this.moveTo)
-			}
-			if (this.squad.attack && target) {
-				console.log("Should move:", this.id, target.id, remaining > 0, target.squad === this.squad.attack, remaining < this.minRange / 2, this.moveTo, target.position);
 			}
 		}
 
