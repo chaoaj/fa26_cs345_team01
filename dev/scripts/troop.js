@@ -341,11 +341,21 @@ class Troop {
 
 		// Advance toward the target's effective attack position
 		if (target && !this.moveTo && !this.base.static) {
-			const cPos = target.base.static ? target.position : target.hitPos;
+			if (this.squad.attack) {
+				console.log({
+					id: this.base.id,
+					attack: this.squad.attack.base.id,
+					target: target?.base.id,
+					targetSquad: target?.squad?.base.id,
+					moveTo: this.moveTo,
+					distance: target ? this.position.distanceTo(target.position) : null,
+					static: this.base.static
+				});
+			}
 			const rPos = new Position(
 				this.position.x,
 				this.position.y,
-				this.position.angleTo(cPos)
+				this.position.angleTo(target.position)
 			);
 
 			let dst = 0;
@@ -360,17 +370,21 @@ class Troop {
 					this.baseSize.imageW / 2;
 			}
 
-			const distance = this.position.distanceTo(cPos);
+			const distance = this.position.distanceTo(target.position);
 			const remaining = distance - dst;
 
 			if (remaining > 0 && (target.squad === this.squad.attack || remaining < this.minRange / 2)) {
 				const destination = new Position(
 					this.position.x,
 					this.position.y,
-					this.position.angleTo(cPos)
+					this.position.angleTo(target.position)
 				);
 
 				this.moveTo = destination.addOffset(remaining, 0, 0);
+				console.log(this.id, destination, this.moveTo)
+			}
+			if (this.squad.attack && target) {
+				console.log("Should move:", this.id, target.id, remaining > 0, target.squad === this.squad.attack, remaining < this.minRange / 2, this.moveTo, target.position);
 			}
 		}
 
@@ -455,60 +469,52 @@ class Troop {
 	}
 
 	/**
-	 * Get nearest enemy in the specified direction.
-	 * @param {Troop[]} troops
-	 * @param {boolean} dir - True for left, false for right
-	 * @returns {Troop|null}
+	 * Get nearest enemy in direction. True for to left, false for to right
+	 * @param {Troop[]} troops 	troops
+	 * @param {boolean} dir 	true for closest on left, false for closest on right
+	 * @returns {Troop}			target
 	 */
 	getNearestEnemy(troops, dir) {
-		return this.findNearestEnemy(troops, dir, false);
-	}
-
-	/**
-	 * Get nearest enemy with a range restriction on squad priority.
-	 * @param {Troop[]} troops
-	 * @param {boolean} dir - True for left, false for right
-	 * @returns {Troop|null}
-	 */
-	getNearestValidEnemy(troops, dir) {
-		return this.findNearestEnemy(troops, dir, true);
-	}
-
-	/**
-	 * Shared helper for finding the nearest enemy.
-	 * @param {Troop[]} troops
-	 * @param {boolean} dir
-	 * @param {boolean} restrictPriorityRange
-	 * @returns {Troop|null}
-	 */
-	findNearestEnemy(troops, dir, restrictPriorityRange) {
 		let nearestEnemy = null;
 		let nearestDistance = Infinity;
 
 		for (const troop of troops) {
-			if (troop === this ||
-				troop.team === this.team ||
-				troop.health <= 0 ||
-				troop.dead) {
+			if (troop === this || troop.team === this.team || troop.health <= 0 || troop.dead) {
 				continue;
 			}
-
-			const isLeft = Math.cos(
-				this.position.angleTo(troop.position)
-			) < 0;
-
-			if (isLeft !== dir) {
+			if ((Math.cos(this.position.angleTo(troop.position)) < 0) !== dir)
 				continue;
-			}
-
 			const distance = this.position.distanceTo(troop.position);
+			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack)) {
+				nearestEnemy = troop;
+				nearestDistance = distance;
+			}
+		}
+		return nearestEnemy;
+	}
 
-			if (distance < nearestDistance ||
-				(troop.squad === this.squad.attack &&
-				nearestEnemy &&
-				nearestEnemy.squad !== this.squad.attack &&
-				(!restrictPriorityRange || distance < this.minRange))) {
+	/**
+	 * Get nearest enemy in direction. True for to left, false for to right
+	 * @param {Object} weapon 
+	 * @param {Troop[]} troops 	troops
+	 * @param {boolean} dir 	true for closest on left, false for closest on right
+	 * @returns {Troop}			target
+	 */
+	getNearestValidEnemy(weapon, troops, dir) {
+		let nearestEnemy = null;
+		let nearestDistance = Infinity;
 
+		for (const troop of troops) {
+			if (troop === this || troop.team === this.team || troop.health <= 0 || troop.dead) {
+				continue;
+			}
+			const wPos = new Position(this.position.x, this.position.y);
+			wPos.y += weapon.mount.offset.y;
+			wPos.x += (this.facingLeft ? -1 : 1) * weapon.mount.offset.x;
+			if ((Math.cos(wPos.angleTo(troop.position)) < 0) !== dir)
+				continue;
+			const distance = this.position.distanceTo(troop.position);
+			if (distance < nearestDistance || (troop.squad === this.squad.attack && nearestEnemy && nearestEnemy.squad !== this.squad.attack && distance < this.minRange)) {
 				nearestEnemy = troop;
 				nearestDistance = distance;
 			}
