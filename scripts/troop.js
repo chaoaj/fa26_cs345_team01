@@ -365,17 +365,18 @@ class Troop {
 			if (target.base.static) {
 				dst = this.effectiveRange +
 					target.getBaseDirectionalRadius(rPos) +
-					this.baseSize.imageW / 2;
+					this.getBaseDirectionalRadius(rPos.addOffset(1, 0))
 			} else {
 				dst = this.effectiveRange +
 					target.getHitDirectionalRadius(rPos) +
-					this.baseSize.imageW / 2;
+					this.getBaseDirectionalRadius(rPos.addOffset(1, 0))
 			}
 
 			const distance = this.position.distanceTo(cPos);
+			// Effective range is less than minRange, but minRange is valid. So as long as they're in min range they're good, otherwise they move to effective range
 			const remaining = distance - dst;
-
-			if (remaining > 0 && (target.squad === this.squad.attack || remaining < this.minRange / 2)) {
+			const far = remaining + this.effectiveRange - this.minRange;
+			if (far > 0 && (target.squad === this.squad.attack || remaining < this.minRange / 2)) {
 				const offset = this.squad.troops.indexOf(this);
 				const spacing = this.baseSize.baseW * 0.8;
 				const sideOffset = (offset % 2 === 0 ? 1 : -1)
