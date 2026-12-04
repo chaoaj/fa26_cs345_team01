@@ -39,6 +39,8 @@ function resizeScreen(resIndex = RESOLUTIONS.indexOf([1280, 720])) {
     gameState.resolution = resIndex;
     RES_X = r[0];
     RES_Y = r[1];
+    gameState.scaleFactor.w = (RES_X >= RES_Y ? RES_X : RES_Y) / BASE_RES_X;
+    gameState.scaleFactor.h = (RES_X >= RES_Y ? RES_Y : RES_X) / BASE_RES_Y;
     resizeCanvas(RES_X, RES_Y);
 }
 
@@ -46,6 +48,8 @@ function fitToScreen() {
     gameState.resolution = 4;
     RES_X = windowWidth;
     RES_Y = windowHeight;
+    gameState.scaleFactor.w = (RES_X >= RES_Y ? RES_X : RES_Y) / BASE_RES_X;
+    gameState.scaleFactor.h = (RES_X >= RES_Y ? RES_Y : RES_X) / BASE_RES_Y;
     resizeCanvas(RES_X, RES_Y);
 }
 

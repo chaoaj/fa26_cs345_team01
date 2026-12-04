@@ -23,7 +23,11 @@ let gameState = {
     spawnEnemy: false,
     ruler: true,
     controlEnemy: true,
-    resolution: 4
+    resolution: 4,
+    scaleFactor: {
+        w: 1,
+        h: 1
+    }
 };
 let scaledMouse;
 
@@ -80,18 +84,17 @@ function draw() {
     if (RES_X < RES_Y) {
         translate(RES_X, 0);
         rotate(Math.PI / 2);
-        scale(RES_Y / BASE_RES_X, RES_X / BASE_RES_Y);
         scaledMouse = {
             x: mouseY * BASE_RES_X / RES_Y,
             y: BASE_RES_Y - mouseX * BASE_RES_Y / RES_X,
         };
     } else {
-        scale(RES_X / BASE_RES_X, RES_Y / BASE_RES_Y);
         scaledMouse = {
             x: mouseX * BASE_RES_X / RES_X,
             y: mouseY * BASE_RES_Y / RES_Y,
         }
     }
+    scale(gameState.scaleFactor.w, gameState.scaleFactor.h);
     textStyle(NORMAL);
     mode.tickBefore();
     const dt = deltaTime * 0.001;
