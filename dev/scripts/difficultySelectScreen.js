@@ -1,16 +1,10 @@
 // Difficulty selection screen.
-
-
-
-
-
-
 class DifficultySelectScreen {
     constructor() {
         this.diffWidth = 300;
         this.diffHeight = 60;
         this.diffGap = 30;
-        this.diffX = RES_X / 2 - this.diffWidth / 2;
+        this.diffX = BASE_RES_X / 2 - this.diffWidth / 2;
 
         this.difficulties = [
             { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 4.0 },
@@ -23,7 +17,7 @@ class DifficultySelectScreen {
         this.cardWidth = 700;
         this.cardHeight = 130;
         this.cardGap = 30;
-        this.cardX = RES_X / 2 - this.cardWidth / 2;
+        this.cardX = BASE_RES_X / 2 - this.cardWidth / 2;
 
         for (let i = 0; i < this.difficulties.length; i++) {
             this.difficulties[i].y = startY + i * (this.cardHeight + this.cardGap);
@@ -31,7 +25,7 @@ class DifficultySelectScreen {
 
         this.btnWidth = BUTTON_OBJECTS.blueButton.w;
         this.btnHeight = BUTTON_OBJECTS.blueButton.h;
-        this.btnX = RES_X / 2 - this.btnWidth / 2;
+        this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
         let lastCard = this.difficulties[this.difficulties.length - 1];
         this.btnY = lastCard.y + this.cardHeight + 30;
         this.selected = null;
@@ -40,7 +34,7 @@ class DifficultySelectScreen {
 
     tickBefore() {
         if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
-            image(backgroundImage, 0, 0, RES_X, RES_Y);
+            image(backgroundImage, 0, 0, BASE_RES_X, BASE_RES_Y);
         } else {
             // Fallback color while loading
             background(30, 30, 50);
@@ -60,9 +54,9 @@ class DifficultySelectScreen {
         }
         fill(255);
         textSize(40);
-        text("Select Your Difficulty", RES_X / 2, 70);
+        text("Select Your Difficulty", BASE_RES_X / 2, 70);
 
-        const x = RES_X / 2;
+        const x = BASE_RES_X / 2;
         // Difficulty buttons
         for (let difficulty of this.difficulties) {
             let isHovered = this.isOver(this.cardX - 5, difficulty.y - 5, this.cardWidth + 10, this.cardHeight + 10);
@@ -200,9 +194,9 @@ class DifficultySelectScreen {
     }
 
     isOver(x, y, w, h) {
-        return mouseX >= x &&
-            mouseX <= x + w &&
-            mouseY >= y &&
-            mouseY <= y + h;
+        return scaledMouse.x >= x &&
+            scaledMouse.x <= x + w &&
+            scaledMouse.y >= y &&
+            scaledMouse.y <= y + h;
     }
 }

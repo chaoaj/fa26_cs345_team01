@@ -1,11 +1,3 @@
-// function setup() {
-//   createCanvas(400, 400);
-// }
-
-// function draw() {
-//   background(220);
-// }
-
 let mapSprites;
 let troopSprites;
 let enemySprites;
@@ -20,8 +12,7 @@ const TEAMS = {
     PLAYER: [80, 120, 255],
     ENEMY: [255, 90, 90]
 };
-// Mouse position on map (using world coordinates)
-//let mPos = new Position();
+
 // Current game mode
 let mode;
 let gameState = {
@@ -32,7 +23,9 @@ let gameState = {
     spawnEnemy: false,
     ruler: true,
     controlEnemy: true,
+    resolution: 4
 };
+let scaledMouse;
 
 // Initialize all
 async function setup() {
@@ -83,6 +76,12 @@ function loadFontAsync(path) {
  * Draw function. Run mode tickBefore, calculate dt, begin camera, mode tick, end camera, drawAfter
  */
 function draw() {
+    // Scale resolution change
+    scale(RES_X / BASE_RES_X, RES_Y / BASE_RES_Y);
+    scaledMouse = {
+        x: mouseX * BASE_RES_X / RES_X,
+        y: mouseY * BASE_RES_Y / RES_Y,
+    }
     textStyle(NORMAL);
     mode.tickBefore();
     const dt = deltaTime * 0.001;

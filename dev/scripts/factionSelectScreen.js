@@ -53,7 +53,7 @@ class FactionSelectScreen {
         this.cardWidth = 700;
         this.cardHeight = 130;
         this.cardGap = 30;
-        this.cardX = RES_X / 2 - this.cardWidth / 2;
+        this.cardX = BASE_RES_X / 2 - this.cardWidth / 2;
 
         // Stack the cards vertically, one below the other
         let startY = 120;
@@ -63,7 +63,7 @@ class FactionSelectScreen {
 
         this.btnWidth = BUTTON_OBJECTS.blueButton.w;
         this.btnHeight = BUTTON_OBJECTS.blueButton.h;
-        this.btnX = RES_X / 2 - this.btnWidth / 2;
+        this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
         let lastCard = this.factions[this.factions.length - 1];
         this.btnY = lastCard.y + this.cardHeight + 30;
 
@@ -72,7 +72,7 @@ class FactionSelectScreen {
 
     tickBefore() {
         if (typeof backgroundImage !== 'undefined' && backgroundImage && backgroundImage.width > 0) {
-            image(backgroundImage, 0, 0, RES_X, RES_Y);
+            image(backgroundImage, 0, 0, BASE_RES_X, BASE_RES_Y);
         } else {
             // Fallback color while loading
             background(30, 30, 50);
@@ -92,9 +92,9 @@ class FactionSelectScreen {
         noStroke();
         fill(255);
         textSize(40);
-        text("Select Your Faction", RES_X / 2, 70);
+        text("Select Your Faction", BASE_RES_X / 2, 70);
 
-        const x = RES_X / 2;
+        const x = BASE_RES_X / 2;
         // Faction cards
         for (let faction of this.factions) {
             let isHovered = this.isOver(this.cardX - 5, faction.y - 5, this.cardWidth + 10, this.cardHeight + 10);
@@ -243,9 +243,9 @@ class FactionSelectScreen {
     }
 
     isOver(x, y, w, h) {
-        return mouseX >= x &&
-            mouseX <= x + w &&
-            mouseY >= y &&
-            mouseY <= y + h;
+        return scaledMouse.x >= x &&
+            scaledMouse.x <= x + w &&
+            scaledMouse.y >= y &&
+            scaledMouse.y <= y + h;
     }
 }

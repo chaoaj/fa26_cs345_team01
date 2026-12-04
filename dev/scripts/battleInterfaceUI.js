@@ -21,7 +21,7 @@ class BattleInterfaceUI {
         this.team = team;
         this.game = game;
         this.barHeight = 60;
-        this.barY = RES_Y - this.barHeight; // top edge of the bar
+        this.barY = BASE_RES_Y - this.barHeight; // top edge of the bar
         this.bottomBar = 0;
 
         // Placeholders until the game has real state for these
@@ -40,7 +40,7 @@ class BattleInterfaceUI {
         // Pause button, to the right of the time
         this.pauseWidth = 40;
         this.pauseHeight = 38;
-        this.pauseX = RES_X - 180;
+        this.pauseX = BASE_RES_X - 180;
         this.pauseY = this.barY + (this.barHeight - this.pauseHeight) / 2;
 
         // Speed button, to the right of the pause button. Cycles through speeds
@@ -55,7 +55,7 @@ class BattleInterfaceUI {
         // Squad stats panel, top right below the taskbar. Shows game.selectedSquad (clicked on
         // the map) if set, otherwise this.selectedSquadBase (clicked card)
         this.statsWidth = 270;
-        this.statsX = RES_X - this.statsWidth - 10;
+        this.statsX = BASE_RES_X - this.statsWidth - 10;
         this.statsY = 70;
         this.statsPadding = 12;
         // worked out each frame from the content
@@ -202,11 +202,11 @@ class BattleInterfaceUI {
             strokeWeight(2);
             stroke(255);
             let x = 1;
-            while(x < RES_X) {
+            while(x < BASE_RES_X) {
                 line(x, this.barY - 1, x, this.barY - 9);
                 x += length;
             }
-            line(0, this.barY - 1, RES_X, this.barY - 1);
+            line(0, this.barY - 1, BASE_RES_X, this.barY - 1);
             fill(255);
             strokeWeight(0)
             textAlign(CENTER, CENTER);
@@ -225,7 +225,7 @@ class BattleInterfaceUI {
 
         noStroke();
         fill(50, 70, 50);
-        rect(0, this.barY, RES_X, this.barHeight);
+        rect(0, this.barY, BASE_RES_X, this.barHeight);
 
         fill(255);
         textSize(18);
@@ -239,11 +239,11 @@ class BattleInterfaceUI {
         fill(255);
         // Wave time, middle
         textAlign(RIGHT, CENTER);
-        text(this.formatTime(this.waveTime), RES_X - 15, midY + 10);
+        text(this.formatTime(this.waveTime), BASE_RES_X - 15, midY + 10);
 
         // Current wave, right
         textAlign(RIGHT, CENTER);
-        text("Wave " + this.wave, RES_X - 15, midY - 10);
+        text("Wave " + this.wave, BASE_RES_X - 15, midY - 10);
 
         // Squad cards
         // const cards = this.getCards();
@@ -313,7 +313,7 @@ class BattleInterfaceUI {
     drawTopBar() {
         noStroke();
         fill(50, 70, 50);
-        rect(0, 0, RES_X, this.barHeight);
+        rect(0, 0, BASE_RES_X, this.barHeight);
 
         // Taskbar buttons
         for (let i = 0; i < BOTTOM_BAR.length; i++) {
@@ -327,12 +327,12 @@ class BattleInterfaceUI {
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
             if (gameState.showSeed) {
-                text(`Seed: ${gameState.seed}`, RES_X - 15, y);
+                text(`Seed: ${gameState.seed}`, BASE_RES_X - 15, y);
                 y += 20;
             }
             if (gameState.debugMode) {
                 textStyle(ITALIC);
-                text(`Debug Mode`, RES_X - 15, y);
+                text(`Debug Mode`, BASE_RES_X - 15, y);
                 textStyle(NORMAL);
             }
         }
@@ -350,10 +350,10 @@ class BattleInterfaceUI {
     drawButton(label, x, i) {
         const y = this.cardY - this.barY;
         const selected = this.bottomBar === i;
-        const hovered = mouseX >= x &&
-            mouseX <= x + this.btnWidth &&
-            mouseY >= y &&
-            mouseY <= y + this.btnHeight;
+        const hovered = scaledMouse.x >= x &&
+            scaledMouse.x <= x + this.btnWidth &&
+            scaledMouse.y >= y &&
+            scaledMouse.y <= y + this.btnHeight;
 
         fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
         if (hovered) {
@@ -616,7 +616,7 @@ class BattleInterfaceUI {
             return true;
         }
 
-        if (mouseY < this.barY && mouseY > this.barHeight) {
+        if (scaledMouse.y < this.barY && scaledMouse.y > this.barHeight) {
             return false;
         }
 
@@ -1125,9 +1125,9 @@ class BattleInterfaceUI {
     }
 
     isOver(x, y, w, h) {
-        return mouseX >= x &&
-            mouseX <= x + w &&
-            mouseY >= y &&
-            mouseY <= y + h;
+        return scaledMouse.x >= x &&
+            scaledMouse.x <= x + w &&
+            scaledMouse.y >= y &&
+            scaledMouse.y <= y + h;
     }
 }
