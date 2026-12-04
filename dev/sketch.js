@@ -81,7 +81,8 @@ function loadFontAsync(path) {
  */
 function draw() {
     // Scale resolution change
-    if (gameState.scaleFactor.w !== 1 && gameState.scaleFactor.h !== 1) {
+    if (gameState.scaleFactor.w !== 1 || gameState.scaleFactor.h !== 1) {
+        console.log(gameState.scaleFactor);
         if (RES_X < RES_Y) {
             translate(RES_X, 0);
             rotate(Math.PI / 2);
@@ -96,6 +97,11 @@ function draw() {
             }
         }
         scale(gameState.scaleFactor.w, gameState.scaleFactor.h);
+    } else {
+        scaledMouse = {
+            x: mouseX * BASE_RES_X / RES_X,
+            y: mouseY * BASE_RES_Y / RES_Y,
+        }
     }
     textStyle(NORMAL);
     mode.tickBefore();
