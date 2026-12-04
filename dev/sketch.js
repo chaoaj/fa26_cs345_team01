@@ -82,7 +82,6 @@ function loadFontAsync(path) {
 function draw() {
     // Scale resolution change
     if (gameState.scaleFactor.w !== 1 || gameState.scaleFactor.h !== 1) {
-        console.log(gameState.scaleFactor);
         if (RES_X < RES_Y) {
             translate(RES_X, 0);
             rotate(Math.PI / 2);
