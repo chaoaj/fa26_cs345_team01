@@ -2,6 +2,9 @@
 // To show it (e.g. when the central base reaches zero health):
 //     mode = new GameOverScreen();
 
+// Game win condition
+// To show it (e.g. after 3 waves pop up asks to contuine or end)
+//     mode = new VictoryScreen();
 class GameOverScreen {
     constructor() {
         this.speed = 1;
@@ -9,7 +12,12 @@ class GameOverScreen {
         this.btnWidth = 200;
         this.btnHeight = 50;
         this.btnX = RES_X / 2 - this.btnWidth / 2;
-        this.btnY = RES_Y / 2 + 40;
+
+      // Restart button 
+        this.restartBtnY = RES_Y / 2 + 25;
+
+      // Exit button 
+      this.exitBtnY = RES_Y / 2 + 90;
     }
 
     tickBefore() {
@@ -22,37 +30,49 @@ class GameOverScreen {
     drawAfter() {
         textAlign(CENTER, CENTER);
         noStroke();
-        fill(255, 90, 90);
+        fill(225, 90, 90);
         textSize(48);
-        text("Game Over", RES_X / 2, RES_Y / 2 - 60);
+        text("Game Over!", RES_X / 2, RES_Y / 2 - 60);
 
-        // Restart button
-        let isHovered = this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight);
+      // Restart button
+      let restartHovered = this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight);
+      fill(restartHovered ? color(100, 180, 130) : color(70, 145, 100));
+      stroke(255);
+      rect(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight, 10);
 
-        if (isHovered) {
-            fill(100, 160, 210);
-            cursor(HAND);
-        } else {
-            fill(70, 130, 180);
-            cursor(ARROW);
-        }
+      noStroke();
+      fill(255);
+      textSize(20);
+      text("Restart", RES_X / 2, this.restartBtnY + this.btnHeight / 2);
 
-        stroke(255);
-        rect(this.btnX, this.btnY, this.btnWidth, this.btnHeight, 10);
+      // Exit button
+      let exitHovered = this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight);
+      fill(exitHovered ? color(210, 110, 110) : color(170, 75, 75));
+      stroke(255);
+      rect(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight, 10);
 
-        noStroke();
-        fill(255);
-        textSize(20);
-        text("Restart", RES_X / 2, this.btnY + this.btnHeight / 2);
-        // Optional: Add any additional drawing after the main tick
+      noStroke();
+      fill(255);
+      textSize(20);
+      text("Exit", RES_X / 2, this.exitBtnY + this.btnHeight / 2);
+
+      cursor((restartHovered || exitHovered) ? HAND : ARROW);
     }
 
     mousePressed() {
-        if (this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
-            // Start a fresh game
-            mode = new GameScreen();
-            console.log("Game restarted.");
-        }
+        if (this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight)) {
+          mode = new GameScreen();
+        } else if (this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight)) {
+          if (typeof TitleScreen === 'function') {
+              mode = new TitleScreen();
+          } else if (typeof StartScreen === 'function') {
+              mode = new StartScreen();
+          } else if (typeof MenuScreen === 'function') {
+              mode = new MenuScreen();
+          } else {
+              mode = new GameScreen();
+          }
+      }
     }
 
     isOver(x, y, w, h) {

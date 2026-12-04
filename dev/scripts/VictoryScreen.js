@@ -10,11 +10,11 @@ class VictoryScreen {
         this.btnHeight = 50;
         this.btnX = RES_X / 2 - this.btnWidth / 2;
 
-      // Restart button 
+        // Restart button 
         this.restartBtnY = RES_Y / 2 + 25;
 
-      // Exit button 
-      this.exitBtnY = RES_Y / 2 + 90;
+        // Exit button 
+        this.exitBtnY = RES_Y / 2 + 90;
     }
 
     tickBefore() {
@@ -31,51 +31,51 @@ class VictoryScreen {
         textSize(48);
         text("Victory!", RES_X / 2, RES_Y / 2 - 60);
 
-      // Restart button
-      let restartHovered = this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight);
-      fill(restartHovered ? color(100, 180, 130) : color(70, 145, 100));
-      stroke(255);
-      rect(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight, 10);
+        // Restart button
+        let restartHovered = this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight);
+        fill(restartHovered ? color(100, 180, 130) : color(70, 145, 100));
+        stroke(255);
+        rect(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight, 10);
 
-      noStroke();
-      fill(255);
-      textSize(20);
-      text("Restart", RES_X / 2, this.restartBtnY + this.btnHeight / 2);
+        noStroke();
+        fill(255);
+        textSize(20);
+        text("Restart", RES_X / 2, this.restartBtnY + this.btnHeight / 2);
 
-      // Exit button
-      let exitHovered = this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight);
-      fill(exitHovered ? color(210, 110, 110) : color(170, 75, 75));
-      stroke(255);
-      rect(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight, 10);
+        // Exit button
+        let exitHovered = this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight);
+        fill(exitHovered ? color(210, 110, 110) : color(170, 75, 75));
+        stroke(255);
+        rect(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight, 10);
 
-      noStroke();
-      fill(255);
-      textSize(20);
-      text("Exit", RES_X / 2, this.exitBtnY + this.btnHeight / 2);
+        noStroke();
+        fill(255);
+        textSize(20);
+        text("Exit", RES_X / 2, this.exitBtnY + this.btnHeight / 2);
 
-      cursor((restartHovered || exitHovered) ? HAND : ARROW);
+        cursor((restartHovered || exitHovered) ? HAND : ARROW);
     }
 
     mousePressed() {
         if (this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight)) {
-          mode = new GameScreen();
+            mode = new GameScreen();
         } else if (this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight)) {
-          if (typeof TitleScreen === 'function') {
-              mode = new TitleScreen();
-          } else if (typeof StartScreen === 'function') {
-              mode = new StartScreen();
-          } else if (typeof MenuScreen === 'function') {
-              mode = new MenuScreen();
-          } else {
-              mode = new GameScreen();
-          }
-      }
+            if (typeof TitleScreen === 'function') {
+                mode = new TitleScreen();
+            } else if (typeof StartScreen === 'function') {
+                mode = new StartScreen();
+            } else if (typeof MenuScreen === 'function') {
+                mode = new MenuScreen();
+            } else {
+                mode = new GameScreen();
+            }
+        }
     }
 
     isOver(x, y, w, h) {
         return mouseX >= x &&
-               mouseX <= x + w &&
-               mouseY >= y &&
-               mouseY <= y + h;
+            mouseX <= x + w &&
+            mouseY >= y &&
+            mouseY <= y + h;
     }
 }
