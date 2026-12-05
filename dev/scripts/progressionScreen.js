@@ -663,6 +663,7 @@ class ProgressTree {
                 )) {
                 if (node.unlockable) {
                     node.unlock();
+                    this.backToTree();
                 }
                 return true;
             }
