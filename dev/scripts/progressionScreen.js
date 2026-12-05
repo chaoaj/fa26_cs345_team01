@@ -527,23 +527,6 @@ class ProgressTree {
             endX,
             endY
         );
-
-        // Arrowhead
-        push();
-
-        translate(endX, endY);
-        rotate(angle);
-
-        noStroke();
-        fill(color);
-
-        triangle(
-            0, 0,
-            -4, -3,
-            -4, 3
-        );
-
-        pop();
     }
 
     drawNode(position) {
