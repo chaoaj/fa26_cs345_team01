@@ -6,6 +6,7 @@ let buttonSprites;
 let attackSprites;
 let pixelFont;
 let assetsLoaded = false;
+let defaultFont;
 
 // Team colors, set to defaults to begin
 const TEAMS = {
@@ -34,6 +35,7 @@ let scaledMouse;
 // Initialize all
 async function setup() {
     createCanvas(RES_X, RES_Y);
+    defaultFont = textFont();
     noSmooth();
     try {
         mapSprites = await loadImageAsync('../assets/mapObjects.png');
@@ -49,6 +51,7 @@ async function setup() {
         console.error("Failed to load mapObjects.png:", err);
     }
     defineItems();
+    defineProgress();
     gameState.random = new M32Random('cs345_game');
     camera = new Camera(MAP_W / 2, MAP_H / 2);
     document.oncontextmenu = () => false; // Right click

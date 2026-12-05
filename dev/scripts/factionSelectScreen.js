@@ -2,7 +2,6 @@
 // To show it (e.g. after difficulty is confirmed):
 //     mode = new FactionSelectScreen();
 // On Confirm, the chosen Faction is in this.selected
-const factions = {};
 
 /**
  * A playable faction
@@ -13,16 +12,24 @@ const factions = {};
  * @param {number[]} accent    secondary color as [r, g, b]
  * @param {string[]} squads    squad IDs (placeholders until squads exist)
  */
+const factions = {};
 class Faction {
-    constructor(id, name, desc, primary, accent, squads = []) {
+    constructor(id, name, desc, primary, accent, root, squads = []) {
         this.id = id;
         this.name = name;
         this.desc = desc;
         this.colors = { primary, accent };
         this.squads = squads;
+        this.rootNode = root;
+        factions[id] = this
     }
 }
-
+new Faction("imperial", "Imperial", "A ruthless war machine that wins through brute strength.",
+    [155, 45, 45], [235, 175, 165], 'unlockImperial', ["basic_squad", "imperial_squad"]);
+new Faction("spiritbound", "Spiritbound", "Swift warriors who fight in harmony with nature and spirit.",
+    [45, 125, 85], [235, 155, 180], 'unlockSpiritbound', ["wizard_squad", "elf_squad"]);
+new Faction("steampunk", "Steampunk", "Inventors who outgun their enemies with brass and steam.",
+    [45, 95, 155], [215, 180, 95], 'unlockSteampunk', ["steamPunk_melee", "steamPunk_ranged"]);
 
 class FactionSelectScreen {
     constructor() {
@@ -41,14 +48,12 @@ class FactionSelectScreen {
         // Speciality class
         // Assassin class
         // Something similar to this was what I was aiming for
-        this.factions = [
-            new Faction("imperial", "Imperial", "A ruthless war machine that wins through brute strength.",
-                [155, 45, 45], [235, 175, 165], ["basic_squad", "imperial_squad"]),
-            new Faction("spiritbound", "Spiritbound", "Swift warriors who fight in harmony with nature and spirit.",
-                [45, 125, 85], [235, 155, 180], ["wizard_squad", "elf_squad"]),
-            new Faction("steampunk", "Steampunk", "Inventors who outgun their enemies with brass and steam.",
-                [45, 95, 155], [215, 180, 95], ["steamPunk_melee", "steamPunk_ranged"])
-        ];
+        this.factions = Object.values(factions);
+        for (const fact of this.factions) {
+            if (typeof fact.rootNode === 'string') {
+                fact.rootNode = progressNodes[fact.rootNode]
+            }
+        }
 
         this.cardWidth = 700;
         this.cardHeight = 130;

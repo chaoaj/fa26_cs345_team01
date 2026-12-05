@@ -614,6 +614,7 @@ class GameScreen {
 			if (allDead) {
 				this.ui.waveGrouping[i] = null;
 				this.showContinuePopup = true;
+    			gameState.faction.rootNode.victoryPoints++;
 			}
 		}
 	}

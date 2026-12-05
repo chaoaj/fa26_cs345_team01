@@ -1,0 +1,689 @@
+const progressNodes = {};
+const trees = {};
+const treeEntries = [];
+
+const saveData = {
+    abilityUnlocks: new Set(),
+    squadUnlocks: new Set(),
+    upgradeUnlocks: new Set(),
+    factionUnlocks: new Set(),
+    startingCurrency: 1000,
+    buffs: {}
+};
+
+class ProgressNode {
+    constructor(id, data) {
+        this.id = id;
+        this.name = data.name;
+        progressNodes[id] = this;
+        if (!data.parentNode) {
+            trees[id] = this;
+            this.treeName = data.treeName;
+            this.treeIcon = data.treeIcon;
+            this.treeColor = data.treeColor;
+            this.parentNode = null;
+        } else {
+            this.parentNode = data.parentNode;
+        }
+        this.icon = data.icon;
+        this.bgColor = data.bgColor ?? null;
+        this.hvrColor = data.hvrColor ?? this.bgColor;
+        this.effects = data.effects;
+        this.unlocked = false;
+        this.cost = data.cost ?? 1;
+        this.children = []
+    }
+
+    get root() {
+        let node = this;
+        while (node.parentNode) {
+            node = node.parentNode
+        }
+        return node;
+    }
+
+    get unlockable() {
+        return !this.unlocked
+            && (!this.parentNode
+                || this.parentNode.unlocked)
+            && this.root.victoryPoints >= this.cost;
+    }
+
+    get effectStrings() {
+        let result = [];
+        for (const effect of this.effects) {
+            switch (effect.type) {
+                case 'unlockAbility':
+                    result.push(['Unlock Ability', abilities[effect.value].name]);
+                    break;
+                case 'unlockSquad':
+                    result.push(['Unlock Squad', squadBases[effect.value].name]);
+                    break;
+                case 'unlockUpgrade':
+                    result.push(['Unlock Upgrade', upgrades[effect.value]?.name ?? 'N/A']);
+                    break;
+                case 'unlockFaction':
+                    result.push(['Unlock Faction', factions[effect.value]?.name ?? 'N/A']);
+                    break;
+                case 'currency':
+                    result.push(['Extra Starting Currency', effect.value]);
+                    break;
+                case 'buff':
+                    let buffName = '';
+                    let percent = false;
+                    switch (effect.buffType) {
+                        case 'armor':
+                            buffName = 'Armor';
+                            break;
+                        case 'health':
+                            buffName = 'Health';
+                            break;
+                        case 'speed':
+                            buffName = 'Speed';
+                            percent = true;
+                            break;
+                        case 'attackSpeed':
+                            buffName = 'Attack Speed';
+                            percent = true;
+                            break;
+                        case 'range':
+                            buffName = 'Range';
+                            percent = true;
+                            break;
+                        case 'ap':
+                            buffName = 'Armor Piercing';
+                            break;
+                    }
+                    result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : '-'}${Math.round(effect.value * (percent ? 100 : 1))}${percent ? '%' : ''}`]);
+                    break;
+                default:
+                    break;
+            }
+        }
+        return result;
+    }
+
+    unlock() {
+        this.root.victoryPoints -= this.cost;
+        for (const effect of this.effects) {
+            switch (effect.type) {
+                case 'unlockAbility':
+                    saveData.abilityUnlocks.add(effect.value)
+                    break;
+                case 'unlockSquad':
+                    saveData.squadUnlocks.add(effect.value)
+                    break;
+                case 'unlockUpgrade':
+                    saveData.upgradeUnlocks.add(effect.value)
+                    break;
+                case 'currency':
+                    saveData.startingCurrency += effect.value;
+                    break;
+                case 'unlockFaction':
+                    saveData.factionUnlocks.add(effect.value);
+                    break;
+                case 'buff':
+                    if (!(effect.troop in saveData.buffs))
+                        saveData.buffs[effect.troop] = {}
+                    if (!(effect.buffType in saveData.buffs[effect.troop])) {
+                        saveData.buffs[effect.troop][effect.buffType] = 0;
+                    }
+                    saveData.buffs[effect.troop][effect.buffType] += effect.value;
+                    break;
+                default:
+                    break;
+            }
+        }
+        this.unlocked = true;
+    }
+}
+
+const PROGRESS_DEFS = {
+    unlockImperial: {
+        name: 'Unlock Imperial Faction',
+        cost: 0,
+        icon: new Visual(function (cols) {
+            if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                let gemDef = BUTTON_OBJECTS.imperialGem;
+                imageMode(CENTER);
+                if (gemDef) {
+                    let drawH = 42;
+                    let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                    image(buttonSprites,
+                        0, 0, drawW, drawH,
+                        gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                }
+            }
+        }),
+        treeIcon: new Visual(function (cols) {
+            if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                let gemDef = BUTTON_OBJECTS.imperialGem;
+                imageMode(CENTER);
+                if (gemDef) {
+                    let drawH = 48;
+                    let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                    image(buttonSprites,
+                        0, 0, drawW, drawH,
+                        gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                }
+            }
+        }),
+        treeColor: [155, 45, 45],
+        treeName: 'Imperial',
+        effects: [
+            {
+                type: 'unlockFaction',
+                value: 'imperial'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'basic_squad'
+            }
+        ]
+    },
+    buffKnights: {
+        name: 'Plate Armor',
+        cost: 2,
+        parentNode: 'unlockImperial',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['knightWalk'][0];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'basic',
+                value: 2
+            }
+        ]
+    },
+    unlockAxemen: {
+        name: 'Axe Soldiers',
+        cost: 1,
+        parentNode: 'unlockImperial',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['axeSoldierWalk'][0];
+            let scaleFactor = 38 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'imperial_axe'
+            },
+        ]
+    },
+    buffAxemen: {
+        name: 'Great Axes',
+        cost: 2,
+        parentNode: 'unlockAxemen',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 20 - i * 1.5);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['axe'];
+            let scaleFactor = 28 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'axeSoldier',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'axeSoldier',
+                value: 5
+            }
+        ]
+    },
+    unlockCrossbowmen: {
+        name: 'Crossbowmen',
+        cost: 1,
+        parentNode: 'unlockImperial',
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['crossbowmanWalk'][0];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'imperial_squad'
+            },
+        ]
+    },
+    buffCrossbowman: {
+        name: 'Quick Crossbows',
+        cost: 2,
+        parentNode: 'unlockCrossbowmen',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['crossbow'];
+            let scaleFactor = 64 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 6, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'crossbowman',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'crossbowman',
+                value: 0.25
+            }
+        ]
+    },
+
+    unlockSpiritbound: {
+        name: 'Unlock Spiritbound Faction',
+        cost: 0,
+        icon: new Visual(function (cols) {
+            if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                let gemDef = BUTTON_OBJECTS.spiritGem;
+                imageMode(CENTER);
+                if (gemDef) {
+                    let drawH = 42;
+                    let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                    image(buttonSprites,
+                        0, 0, drawW, drawH,
+                        gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                }
+            }
+        }),
+        treeIcon: new Visual(function (cols) {
+            if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                let gemDef = BUTTON_OBJECTS.spiritGem;
+                imageMode(CENTER);
+                if (gemDef) {
+                    let drawH = 48;
+                    let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                    image(buttonSprites,
+                        0, 0, drawW, drawH,
+                        gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                }
+            }
+        }),
+        treeColor: [45, 125, 85],
+        treeName: 'Spiritbound',
+        effects: [
+            {
+                type: 'unlockFaction',
+                value: 'spiritbound'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'elf_squad'
+            }
+        ]
+    },
+    buffElves: {
+        name: 'Yew Bows',
+        cost: 2,
+        parentNode: 'unlockSpiritbound',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['bow'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'elf',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'elf',
+                value: 0.25
+            }
+        ]
+    },
+    buffElves2: {
+        name: 'Light Step',
+        cost: 1,
+        parentNode: 'buffElves',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['bow'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'elf',
+                value: 0.3
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'elf',
+                value: 1
+            }
+        ]
+    },
+    unlockWizard: {
+        name: 'Wizards',
+        cost: 1,
+        parentNode: 'unlockSpiritbound',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['wizard'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'wizard_squad'
+            },
+        ]
+    },
+    strengthenSquad: {
+        name: 'Buff Squad',
+        cost: 2,
+        parentNode: 'unlockWizard',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'buff_squad'
+            },
+        ]
+    },
+    unlockDragon: {
+        name: 'Dragon',
+        cost: 1,
+        parentNode: 'unlockWizard',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['dragon'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'dragon_squad'
+            },
+        ]
+    },
+    summonDragon: {
+        name: 'Summon Dragon',
+        cost: 2,
+        parentNode: 'unlockDragon',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['dragon'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'spawn_dragon'
+            },
+        ]
+    },
+
+    unlockSteampunk: {
+        name: 'Unlock Steampunk Faction',
+        cost: 0,
+        icon: new Visual(function (cols) {
+            if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                let gemDef = BUTTON_OBJECTS.steamGem;
+                imageMode(CENTER);
+                if (gemDef) {
+                    let drawH = 42;
+                    let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                    image(buttonSprites,
+                        0, 0, drawW, drawH,
+                        gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                }
+            }
+        }),
+        treeIcon: new Visual(function (cols) {
+            if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+                let gemDef = BUTTON_OBJECTS.steamGem;
+                imageMode(CENTER);
+                if (gemDef) {
+                    let drawH = 48;
+                    let drawW = (gemDef.w / gemDef.h) * drawH; // scale to fit nicely in card slot
+                    image(buttonSprites,
+                        0, 0, drawW, drawH,
+                        gemDef.x, gemDef.y, gemDef.w, gemDef.h);
+                }
+            }
+        }),
+        treeColor: [45, 95, 155],
+        treeName: 'Steampunk',
+        effects: [
+            {
+                type: 'unlockFaction',
+                value: 'steampunk'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'steamPunk_melee'
+            }
+        ]
+    },
+    tougherBrawlers: {
+        name: 'Welding Mask',
+        cost: 1,
+        parentNode: 'unlockSteampunk',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['brawler'];
+            let scaleFactor = 48 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'brawler',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'brawler',
+                value: 10
+            },
+        ]
+    },
+    unlockRifleman: {
+        name: 'Brass Riflemen',
+        cost: 1,
+        parentNode: 'unlockSteampunk',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['rifleman'];
+            let scaleFactor = 50 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'steamPunk_ranged'
+            },
+        ]
+    },
+    unlockInventors: {
+        name: 'Brass Riflemen',
+        cost: 1,
+        parentNode: 'unlockRifleman',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['inventor'];
+            let scaleFactor = 46 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -3, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'steampunk_inventor'
+            },
+        ]
+    },
+};
+
+function defineProgress() {
+    for (const [id, data] of Object.entries(PROGRESS_DEFS)) {
+        new ProgressNode(id, data);
+    }
+    for (const value of Object.values(progressNodes)) {
+        if (value.parentNode) {
+            value.parentNode = progressNodes[value.parentNode]
+            value.parentNode.children.push(value);
+        }
+    }
+    const le = Object.values(trees).length;
+    const gap = 10;
+    const padding = 50;
+    const we = (BASE_RES_X - padding * 2 - gap * 2) / 3;
+    const spacing = we + gap;
+
+    const totalWidth = le * we + (le - 1) * gap;
+    let x = (BASE_RES_X - totalWidth) / 2 + we / 2;
+    for (const value of Object.values(trees)) {
+        value.unlocked = true;
+        value.victoryPoints = Math.floor(random() * 3);
+        const tree = new ProgressTree(value, x, 120, we, BASE_RES_Y - 250);
+        treeEntries.push(tree)
+        x += spacing;
+    }
+}

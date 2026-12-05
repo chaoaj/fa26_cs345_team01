@@ -202,8 +202,7 @@ class StartScreen {
             textFont(pixelFont);
         }
         textSize(12);
-        text("QUIT", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
-        // Optional: Add any additional drawing after the main tick
+        text("UNLOCKS", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
     }
 
     mousePressed() {
@@ -226,6 +225,7 @@ class StartScreen {
             console.log("Options button clicked.");
         } else if (this.isHovered(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH)) {
             // Quit the game
+            mode = new ProgressionScreen();
             console.log("Quit button clicked.");
         }
     }
