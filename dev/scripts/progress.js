@@ -8,7 +8,8 @@ const saveData = {
     upgradeUnlocks: new Set(),
     factionUnlocks: new Set(),
     startingCurrency: 1000,
-    buffs: {}
+    buffs: {},
+    squadBuffs: {}
 };
 
 class ProgressNode {
@@ -96,6 +97,9 @@ class ProgressNode {
                     }
                     result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : '-'}${Math.round(effect.value * (percent ? 100 : 1))}${percent ? '%' : ''}`]);
                     break;
+                case 'squadCost':
+                    result.push([`${squadBases[effect.squad].name} Cost`, `${effect.value > 0 ? '+' : ''}${effect.value}`]);
+                    break;
                 default:
                     break;
             }
@@ -104,6 +108,8 @@ class ProgressNode {
     }
 
     unlock() {
+        if (this.unlocked || !this.unlockable)
+            return;
         this.root.victoryPoints -= this.cost;
         for (const effect of this.effects) {
             switch (effect.type) {
@@ -129,6 +135,35 @@ class ProgressNode {
                         saveData.buffs[effect.troop][effect.buffType] = 0;
                     }
                     saveData.buffs[effect.troop][effect.buffType] += effect.value;
+                    const troop = troopBases[effect.troop];
+                    if (!troop) break;
+                    switch (effect.buffType) {
+                        case 'armor':
+                            troop.armor += effect.value;
+                            break;
+                        case 'health':
+                            troop.health += effect.value;
+                            buffName = 'Health';
+                            break;
+                        case 'speed':
+                            troop.speed *= (1 + effect.value);
+                            break;
+                        case 'attackSpeed':
+                            troop.reloadSpeed *= (1 - effect.value);
+                            break;
+                        case 'range':
+                            troop.range *= (1 + effect.value);
+                            break;
+                        case 'ap':
+                            troop.ap += effect.value;
+                            break;
+                    }
+                    break;
+                case 'squadCost':
+                    if (!(effect.squad in saveData.squadBuffs))
+                        saveData.squadBuffs[effect.squad] = 0
+                    saveData.squadBuffs[effect.squad] += effect.value;
+                    squadBases[effect.squad].cost += effect.value;
                     break;
                 default:
                     break;
@@ -188,11 +223,6 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
-            }
             const cut = TROOP_OBJECTS['knightWalk'][0];
             let scaleFactor = 42 / cut.w;
             let destW = cut.w * scaleFactor;
@@ -208,6 +238,52 @@ const PROGRESS_DEFS = {
                 buffType: 'armor',
                 troop: 'basic',
                 value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'crossbowman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'axeSoldier',
+                value: 1
+            }
+        ]
+    },
+    buffKnights2: {
+        name: 'Metallurgy',
+        cost: 2,
+        parentNode: 'buffKnights',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['sword'];
+            let scaleFactor = 56 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'basic_squad',
+                value: -200
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_squad',
+                value: -200
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_axe',
+                value: -200
             }
         ]
     },

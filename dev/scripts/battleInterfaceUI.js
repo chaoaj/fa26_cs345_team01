@@ -1018,7 +1018,7 @@ class BattleInterfaceUI {
             const weapons = (troop.weapons ?? [])
                 .map(mount => mount.weapon)
                 .filter(w => w)
-                .map(w => w.name + ` (${w.damage} dmg, ${w.range} rng, ${w.attackSpeed.toFixed(1)}s)`);
+                .map(w => w.name + ` (${w.damage} dmg${w.ap + troop.ap > 0 ? `, ${w.ap + troop.ap} ap` : ''}, ${Math.floor(w.range * troop.range)} rng, ${Math.floor(w.attackSpeed * troop.reloadSpeed).toFixed(1)}s)`);
             text(weapons.length ? weapons.join(", ") : "No weapons", textX, y + 34, right - textX);
         }
     }

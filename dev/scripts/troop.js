@@ -6,6 +6,9 @@ class TroopBase {
 		this.name = data.name;
 		this.health = data.health ?? 10;
 		this.armor = data.armor ?? 0;
+		this.ap = 0;
+		this.reloadSpeed = 1;
+		this.range = 1;
 		this.speed = data.speed ?? 50;
 		this.moveTo = data.moveTo ?? null;
 		this.weapons = data.weapons ?? [];
@@ -85,6 +88,7 @@ class Troop {
 			target: null
 		}));
 		this.minRange = this.weapons.length > 0 ? this.weapons.reduce((min, r) => r.mount.weapon.range < min ? r.mount.weapon.range : min, Infinity) : 1;
+		this.minRange *= base.range;
 		this.effectiveRange = this.minRange * 0.9;
 		this.moveTo = null;
 		this.moveToTarget = false;
@@ -102,7 +106,7 @@ class Troop {
 		// for status effects
 		this.calcArmor = base.armor;
 		this.calcSpeed = base.speed;
-		this.calcReload = 1;
+		this.calcReload = base.reloadSpeed;
 		this.stunned = false;
 
 		// attack status 
@@ -405,7 +409,7 @@ class Troop {
 		let result = false;
 		this.calcSpeed = this.base.speed;
 		this.calcArmor = this.base.armor;
-		this.calcReload = 1;
+		this.calcReload = this.base.reloadSpeed;
 		for (const effect of this.statusEffects) {
 			switch (effect.type) {
 				case 'dmg':
@@ -539,7 +543,7 @@ class Troop {
 		if (facing !== wFacing)
 			return false;
 		const dst = wPos.distanceTo(target.position) - target.getBaseDirectionalRadius(wPos);
-		return dst <= weapon.mount.weapon.range;
+		return dst <= weapon.mount.weapon.range * this.base.range;
 	}
 
 	die() {
@@ -591,7 +595,7 @@ class Troop {
 }
 
 function damageTroop(dealer, target, dmg, ap) {
-	const effectiveArmor = target.calcArmor - ap;
+	const effectiveArmor = target.calcArmor - (ap + dealer.base.ap);
 	const effectiveDMG = dmg * Math.max(1 - (effectiveArmor * 0.1), 0.05);
 	target.health -= effectiveDMG;
 	if (target.health <= 0) {
