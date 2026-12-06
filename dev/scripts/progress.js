@@ -288,6 +288,34 @@ const PROGRESS_DEFS = {
             }
         ]
     },
+    healArea: {
+        name: 'Heal Area',
+        cost: 1,
+        parentNode: 'buffKnights',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'heal_area'
+            },
+        ]
+    },
     buffKnights2: {
         name: 'Metallurgy',
         cost: 2,
@@ -368,10 +396,15 @@ const PROGRESS_DEFS = {
         }),
         effects: [
             {
-                type: 'buff',
-                buffType: 'ap',
+                type: 'weapon',
+                index: 0,
                 troop: 'axeSoldier',
-                value: 1
+                value: {
+                    weapon: 'battleaxe',
+                    offset: new Position(25, -5),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
             },
             {
                 type: 'buff',
@@ -473,6 +506,10 @@ const PROGRESS_DEFS = {
             {
                 type: 'unlockSquad',
                 value: 'elf_squad'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'elf_sword_squad'
             }
         ]
     },
@@ -791,7 +828,7 @@ const PROGRESS_DEFS = {
         ]
     },
     unlockInventors: {
-        name: 'Brass Riflemen',
+        name: 'Inventor Gunwomen',
         cost: 1,
         parentNode: 'unlockRifleman',
         // bgColor: [80, 120, 70],
@@ -810,6 +847,72 @@ const PROGRESS_DEFS = {
             {
                 type: 'unlockSquad',
                 value: 'steampunk_inventor'
+            },
+        ]
+    },
+    rifles: {
+        name: 'Rifles',
+        cost: 1,
+        parentNode: 'unlockInventors',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['steam_rifle'];
+            let scaleFactor = 48 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'rifleman',
+                value: {
+                    weapon: 'steam_rifle',
+                    offset: new Position(35, 10),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'inventor',
+                value: {
+                    weapon: 'rifled_pistol',
+                    offset: new Position(30, 14),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+        ]
+    },
+    artilleryBarrage: {
+        name: 'Artillery Barrage',
+        cost: 2,
+        parentNode: 'unlockRifleman',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['fireball'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 8, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -4, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -7, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 5, 8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'artillery_barrage'
             },
         ]
     },

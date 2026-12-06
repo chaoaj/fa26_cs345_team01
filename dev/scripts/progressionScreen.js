@@ -176,11 +176,13 @@ class ProgressTree {
         let y = this.y + this.headerHeight;
         let cw = wrap(this.selectedNode.name, pixelFont, 24, this.maxWidth - 72).length - 1;
         y += 28 * cw;
+        const mw = this.maxWidth - 72 - 24;
         textSize(20);
         for (const effect of this.selectedNode.effectStrings) {
             let sy = y;
             const el = []
-            for (const line of wrap(effect[0], defaultFont, 20, this.maxWidth - 72 - 24 - textWidth(effect[1]))) {
+            const w = mw - textWidth(effect[1]);
+            for (const line of wrap(effect[0], defaultFont, 20, w)) {
                 el.push({
                     y,
                     txt: line
@@ -420,7 +422,7 @@ class ProgressTree {
         } else {
             // Connections
             for (const edge of this.edges) {
-                this.drawArrow(edge.from, edge.to);
+                this.drawLine(edge.from, edge.to);
             }
 
             // Nodes
@@ -503,7 +505,7 @@ class ProgressTree {
         );
     }
 
-    drawArrow(from, to) {
+    drawLine(from, to) {
         const angle = Math.atan2(
             to.y - from.y,
             to.x - from.x
@@ -517,9 +519,10 @@ class ProgressTree {
         const endX = to.x - Math.cos(angle) * radius;
         const endY = to.y - Math.sin(angle) * radius;
 
-        const color = from.node.unlocked && to.node.unlockable ? 255 : 150;
+        const condition = from.node.unlocked && to.node.unlockable;
+        const color = condition ? 255 : 150;
         stroke(color);
-        strokeWeight(2);
+        strokeWeight(1.5);
 
         line(
             startX,
