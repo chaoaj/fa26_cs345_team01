@@ -1449,8 +1449,8 @@ const ABILITY_DEFS = {
 		target: AbilityTarget.AREA,
 		radius: 100,
 		faction: 'imperial',
-		cooldown: 0,
-		cost: 2000,
+		cooldown: 5,
+		cost: 1500,
 		icon: new Visual(function (cols) {
 			fill(0, 255, 0);
 			strokeWeight(0);
@@ -1461,6 +1461,54 @@ const ABILITY_DEFS = {
 			strokeWeight(0);
 			ellipse(0, 0, 200);
 		})
+	},
+	reinforce_squad: {
+		name: "Reinforce Squad",
+		heal: 10,
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.OWN,
+		target: AbilityTarget.SQUAD,
+		radius: 100,
+		faction: 'imperial',
+		cooldown: 5,
+		cost: 2000,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['knight'];
+			let scaleFactor = (32 / cut.w) * 0.8;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+
+			imageMode(CENTER);
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, -3, -5.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(troopSprites, 9, -3.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(troopSprites, -7, 2.6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(troopSprites, 5.4, 4.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(0, 255, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 200);
+		}),
+		function: (troop) => {
+			console.log(troop);
+			const squad = troop.squad;
+			let i = squad.troops.length;
+			for (const trp of Object.values(squad.allTroops)) {
+				if (trp.count < trp.maxCount) {
+					for (let j = trp.count; j < trp.maxCount; j++) {
+						const position = squad.getFormationPosition(i++);
+						const newTroop = new Troop(position, true, trp.base);
+						newTroop.squad = squad;
+						squad.troops.push(newTroop);
+						mode.registerTroop(newTroop);
+					}
+					trp.count = trp.maxCount;
+				}
+			}
+		},
+		functionDesc: 'Replace all dead troops in squad'
 	},
 	spawn_dragon: {
 		name: "Summon Dragon",

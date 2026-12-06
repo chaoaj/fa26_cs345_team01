@@ -254,6 +254,60 @@ const PROGRESS_DEFS = {
             }
         ]
     },
+    healArea: {
+        name: 'Heal Area',
+        cost: 1,
+        parentNode: 'unlockImperial',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'heal_area'
+            },
+        ]
+    },
+    conscription: {
+        name: 'Conscription',
+        cost: 1,
+        parentNode: 'healArea',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['knight'];
+            let scaleFactor = 32 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, -3.75, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 11.25, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, -8.75, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 6.75, 4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'reinforce_squad'
+            }
+        ]
+    },
     buffKnights: {
         name: 'Plate Armor',
         cost: 2,
@@ -261,7 +315,7 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['knightWalk'][0];
+            const cut = TROOP_OBJECTS['knight'];
             let scaleFactor = 42 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
@@ -289,34 +343,6 @@ const PROGRESS_DEFS = {
                 troop: 'axeSoldier',
                 value: 1
             }
-        ]
-    },
-    healArea: {
-        name: 'Heal Area',
-        cost: 1,
-        parentNode: 'buffKnights',
-        // bgColor: [80, 120, 70],
-        // hvrColor: [120, 170, 100],
-        icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
-            }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 52 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
-        }),
-        effects: [
-            {
-                type: 'unlockAbility',
-                value: 'heal_area'
-            },
         ]
     },
     buffKnights2: {

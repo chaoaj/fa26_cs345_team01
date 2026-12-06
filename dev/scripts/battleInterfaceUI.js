@@ -908,6 +908,9 @@ class BattleInterfaceUI {
         h += 10 + this.statsLineHeight;
         h += effects.length * 15;
         h += this.statsPadding;
+        if (ability.effectFunction) {
+            h += 15;
+        }
 
         this.statsHeight = h;
 
@@ -970,6 +973,12 @@ class BattleInterfaceUI {
                 textAlign(LEFT, TOP);
             }
 
+            y += 15;
+        }
+        if (ability.effectFunction) {
+            fill(220);
+            textSize(13);
+            text(ability.effectFunctionDesc, left, y);
             y += 15;
         }
 

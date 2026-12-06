@@ -553,6 +553,12 @@ class Troop {
 		this.squad.allTroops[this.base.id].count--;
 		if (this.squad.troops.length === 0) {
 			this.squad.dead = true;
+		} else {
+			const cP = this.squad.currentPos;
+			if (cP && this.squad.troops.length <= this.squad.lastChange * 0.8) {
+				this.squad.move(cP.x, cP.y);
+				this.squad.lastChange = this.squad.troops.length;
+			}
 		}
 		if (!this.playerOwned) {
 			mode.ui.currency += this.squad.base.curPer;

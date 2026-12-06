@@ -66,6 +66,10 @@ class Ability {
             addEffect(this.type, 'stun', data.stun);
         if ('dot' in data)
             addEffect(this.type, 'dot', data.dot);
+        if ('function' in data) {
+            this.effectFunction = data.function
+            this.effectFunctionDesc = data.functionDesc;
+        }
         this.effectBundle = eb;
         switch (this.target) {
             case AbilityTarget.SQUAD:
@@ -182,6 +186,9 @@ class Ability {
             // Clones object entries so we can decrement time for them separately from this
             const effects = eb.map(item => ({ ...item }));
             target.statusEffects.push(...effects);
+            if (this.effectFunction) {
+                this.effectFunction(target);
+            }
         }
         const seb = this.effectBundle.filter(i => i.type === 'spawns');
         if (seb.length > 0) {
