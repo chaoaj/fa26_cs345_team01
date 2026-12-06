@@ -1569,9 +1569,23 @@ const ABILITY_DEFS = {
 		cost: 2000,
 		visualTime: 2,
 		icon: new Visual(function (cols) {
-			fill(255, 0, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+			const cut = TROOP_OBJECTS['fireball'];
+			let scaleFactor = (21 / cut.w) * 0.8;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+            drawingContext.shadowOffsetX = 0;
+            drawingContext.shadowOffsetY = 0;
+            drawingContext.shadowBlur = 4;
+            drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+			imageMode(CENTER);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 6.4, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -3.2, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -5.6, -7.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 4, 6.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, -0.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			drawingContext.shadowColor = 'transparent';
 		}),
 		visual: new Visual(function (cols, maxtime) {
 			let cut = TROOP_OBJECTS['fireball'];
