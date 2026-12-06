@@ -49,6 +49,9 @@ class FactionSelectScreen {
         // Assassin class
         // Something similar to this was what I was aiming for
         this.factions = Object.values(factions);
+        if (!gameState.debugMode) {
+            this.factions = this.factions.filter(f => saveData.factionUnlocks.has(f.id))
+        }
         for (const fact of this.factions) {
             if (typeof fact.rootNode === 'string') {
                 fact.rootNode = progressNodes[fact.rootNode]

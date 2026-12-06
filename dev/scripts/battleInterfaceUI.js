@@ -70,8 +70,8 @@ class BattleInterfaceUI {
         this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base).sort((a, b) => a.cost - b.cost)
         this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).sort((a, b) => a.cost - b.cost)
         if (!gameState.debugMode) {
-            this.cards = this.cards.filter(s => s.faction === gameState.faction.id);
-            this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id);
+            this.cards = this.cards.filter(s => s.faction === gameState.faction.id && saveData.squadUnlocks.has(s.id));
+            this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id && saveData.abilityUnlocks.has(s.id));
         }
         this.options = [
             {

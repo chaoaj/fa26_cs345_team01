@@ -107,10 +107,7 @@ class ProgressNode {
         return result;
     }
 
-    unlock() {
-        if (this.unlocked || !this.unlockable)
-            return;
-        this.root.victoryPoints -= this.cost;
+    effectUnlock() {
         for (const effect of this.effects) {
             switch (effect.type) {
                 case 'unlockAbility':
@@ -170,6 +167,14 @@ class ProgressNode {
             }
         }
         this.unlocked = true;
+        console.log(saveData);
+    }
+
+    unlock() {
+        if (this.unlocked || !this.unlockable)
+            return;
+        this.root.victoryPoints -= this.cost;
+        this.effectUnlock();
     }
 }
 
@@ -756,7 +761,7 @@ function defineProgress() {
     const totalWidth = le * we + (le - 1) * gap;
     let x = (BASE_RES_X - totalWidth) / 2 + we / 2;
     for (const value of Object.values(trees)) {
-        value.unlocked = true;
+        value.effectUnlock();
         value.victoryPoints = Math.floor(random() * 3);
         const tree = new ProgressTree(value, x, 120, we, BASE_RES_Y - 250);
         treeEntries.push(tree)
