@@ -7,7 +7,8 @@ const saveData = {
     squadUnlocks: new Set(),
     upgradeUnlocks: new Set(),
     factionUnlocks: new Set(),
-    startingCurrency: 1000
+    startingCurrency: 1000,
+    blockedNodes: new Set()
 };
 
 class ProgressNode {
@@ -45,7 +46,18 @@ class ProgressNode {
         return !this.unlocked
             && (!this.parentNode
                 || this.parentNode.unlocked)
-            && this.root.victoryPoints >= this.cost;
+            && this.root.victoryPoints >= this.cost
+            && !saveData.blockedNodes.has(this.id);
+    }
+
+    get blocked() {
+        let node = this;
+        while (node) {
+            if (saveData.blockedNodes.has(node.id))
+                return true;
+            node = node.parentNode;
+        }
+        return false;
     }
 
     get effectStrings() {
@@ -116,6 +128,9 @@ class ProgressNode {
                         wepString += `Replace ${troopBase.weapons[effect.index].weapon.name}`;
                     }
                     result.push([`${troopBases[effect.troop].name}${wepString}`, w.name]);
+                    break;
+                case 'block':
+                    result.push(['Block Unlock', progressNodes[effect.value].name]);
                     break;
                 default:
                     break;
@@ -194,6 +209,9 @@ class ProgressNode {
                     } else {
                         troopBase.weapons[effect.index] = wep;
                     }
+                    break;
+                case 'block':
+                    saveData.blockedNodes.add(effect.value)
                     break;
                 default:
                     break;
@@ -346,7 +364,7 @@ const PROGRESS_DEFS = {
         ]
     },
     buffKnights2: {
-        name: 'Metallurgy',
+        name: 'Mass Production',
         cost: 2,
         parentNode: 'buffKnights',
         // bgColor: [80, 120, 70],
@@ -378,6 +396,51 @@ const PROGRESS_DEFS = {
                 type: 'squadCost',
                 squad: 'imperial_squad',
                 value: -200
+            },
+            {
+                type: 'block',
+                value: 'buffKnights3'
+            }
+        ]
+    },
+    buffKnights3: {
+        name: 'Master Craftsmen',
+        cost: 2,
+        parentNode: 'buffKnights',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['sword'];
+            let scaleFactor = 56 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'basic',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'crossbowman',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'axeSoldier',
+                value: 2
+            },
+            {
+                type: 'block',
+                value: 'buffKnights2'
             }
         ]
     },

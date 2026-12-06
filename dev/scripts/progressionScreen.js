@@ -520,8 +520,8 @@ class ProgressTree {
         const endY = to.y - Math.sin(angle) * radius;
 
         const condition = from.node.unlocked && to.node.unlockable;
-        const color = condition ? 255 : 150;
-        stroke(color);
+        const col = condition ? 255 : (to.node.blocked ? color(255, 50, 50) : 150);
+        stroke(col);
         strokeWeight(1.5);
 
         line(
@@ -549,7 +549,14 @@ class ProgressTree {
             if (node.hvrColor)
                 fill(node.hvrColor);
             else fill(75, 80, 110);
-            stroke(255);
+            if (node.blocked)
+                stroke(255, 50, 50);
+            else stroke(255);
+        } else if (node.blocked) {
+            if (node.bgColor)
+                fill(node.bgColor);
+            else fill(45, 45, 70);
+            stroke(255, 50, 50);
         } else if (node.unlockable) {
             if (node.hvrColor)
                 fill(node.hvrColor);
