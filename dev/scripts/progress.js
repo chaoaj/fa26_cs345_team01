@@ -7,9 +7,7 @@ const saveData = {
     squadUnlocks: new Set(),
     upgradeUnlocks: new Set(),
     factionUnlocks: new Set(),
-    startingCurrency: 1000,
-    buffs: {},
-    squadBuffs: {}
+    startingCurrency: 1000
 };
 
 class ProgressNode {
@@ -95,10 +93,15 @@ class ProgressNode {
                             buffName = 'Armor Piercing';
                             break;
                     }
-                    result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : '-'}${Math.round(effect.value * (percent ? 100 : 1))}${percent ? '%' : ''}`]);
+                    result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percent ? 100 : 1))}${percent ? '%' : ''}`]);
                     break;
                 case 'squadCost':
-                    result.push([`${squadBases[effect.squad].name} Cost`, `${effect.value > 0 ? '+' : ''}${effect.value}`]);
+                    const percentReduction = effect.percent ?? false;
+                    result.push([`${squadBases[effect.squad].name} Cost`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percentReduction ? 100 : 1))}${percentReduction ? '%' : ''}`]);
+                    break;
+                case 'abilityCost':
+                    const percentRed = effect.percent ?? false;
+                    result.push([`${abilities[effect.ability].name} Cost`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percentRed ? 100 : 1))}${percentRed ? '%' : ''}`]);
                     break;
                 case 'weapon':
                     let wepString = '\n';
@@ -140,12 +143,6 @@ class ProgressNode {
                     saveData.factionUnlocks.add(effect.value);
                     break;
                 case 'buff':
-                    if (!(effect.troop in saveData.buffs))
-                        saveData.buffs[effect.troop] = {}
-                    if (!(effect.buffType in saveData.buffs[effect.troop])) {
-                        saveData.buffs[effect.troop][effect.buffType] = 0;
-                    }
-                    saveData.buffs[effect.troop][effect.buffType] += effect.value;
                     const troop = troopBases[effect.troop];
                     if (!troop) break;
                     switch (effect.buffType) {
@@ -170,10 +167,16 @@ class ProgressNode {
                     }
                     break;
                 case 'squadCost':
-                    if (!(effect.squad in saveData.squadBuffs))
-                        saveData.squadBuffs[effect.squad] = 0
-                    saveData.squadBuffs[effect.squad] += effect.value;
-                    squadBases[effect.squad].cost += effect.value;
+                    const squadBase = squadBases[effect.squad];
+                    const percent = effect.percent ?? false;
+                    const val = percent ? effect.value * squadBase.cost : effect.value;
+                    squadBase.cost += val;
+                    break;
+                case 'abilityCost':
+                    const ability = abilities[effect.ability];
+                    const percentReduction = effect.percent ?? false;
+                    const costVal = percentReduction ? effect.value * ability.cost : effect.value;
+                    ability.cost += val;
                     break;
                 case 'weapon':
                     const troopBase = troopBases[effect.troop];
@@ -336,16 +339,18 @@ const PROGRESS_DEFS = {
             {
                 type: 'squadCost',
                 squad: 'basic_squad',
-                value: -200
-            },
-            {
-                type: 'squadCost',
-                squad: 'imperial_squad',
-                value: -200
+                value: -0.25,
+                percent: true
             },
             {
                 type: 'squadCost',
                 squad: 'imperial_axe',
+                value: -0.25,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_squad',
                 value: -200
             }
         ]
