@@ -640,6 +640,37 @@ const WEAPON_DEFS = {
 		})
 	},
 
+	weak_pistol: {
+		name: 'Pistol',
+		type: 'projectile',
+		damage: 2,
+		attackSpeed: 6,
+		range: 300,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['bullet'];
+				let scaleFactor = 1.5;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 250,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
+		},
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['pistol'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
 
 	// scythe weapon (ENEMY)
 	scythe: {

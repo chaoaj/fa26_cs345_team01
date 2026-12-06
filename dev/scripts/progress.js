@@ -100,6 +100,20 @@ class ProgressNode {
                 case 'squadCost':
                     result.push([`${squadBases[effect.squad].name} Cost`, `${effect.value > 0 ? '+' : ''}${effect.value}`]);
                     break;
+                case 'weapon':
+                    let wepString = '\n';
+                    const troopBase = troopBases[effect.troop];
+                    console.log(result);
+                    if (!troopBase)
+                        break;
+                    const w = weaponBases[effect.value.weapon];
+                    if (effect.index < 0 || effect.index >= troopBase.weapons.length) {
+                        wepString += 'Gain Weapon';
+                    } else {
+                        wepString += `Replace ${troopBase.weapons[effect.index].weapon.name}`;
+                    }
+                    result.push([`${troopBases[effect.troop].name}${wepString}`, w.name]);
+                    break;
                 default:
                     break;
             }
@@ -140,7 +154,6 @@ class ProgressNode {
                             break;
                         case 'health':
                             troop.health += effect.value;
-                            buffName = 'Health';
                             break;
                         case 'speed':
                             troop.speed *= (1 + effect.value);
@@ -161,6 +174,23 @@ class ProgressNode {
                         saveData.squadBuffs[effect.squad] = 0
                     saveData.squadBuffs[effect.squad] += effect.value;
                     squadBases[effect.squad].cost += effect.value;
+                    break;
+                case 'weapon':
+                    const troopBase = troopBases[effect.troop];
+                    if (!troopBase)
+                        break;
+                    const w = effect.value;
+                    const wep = {
+                        weapon: weaponBases[w.weapon],
+                        offset: w.offset,
+                        startingAngle: w.startingAngle,
+                        turnRange: w.turnRange
+                    };
+                    if (effect.index < 0 || effect.index >= troopBase.weapons.length) {
+                        troopBase.weapons.push(wep);
+                    } else {
+                        troopBase.weapons[effect.index] = wep;
+                    }
                     break;
                 default:
                     break;
@@ -694,6 +724,49 @@ const PROGRESS_DEFS = {
             },
         ]
     },
+    armedBrawlers: {
+        name: 'Proper Weaponry',
+        cost: 1,
+        parentNode: 'tougherBrawlers',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['sword'];
+            const cut2 = TROOP_OBJECTS['pistol'];
+            let scaleFactor = 56 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 4, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 0, 0, destW / 2, destH / 2, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'brawler',
+                value: {
+                    weapon: 'sword',
+                    offset: new Position(30, 1),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+            {
+                type: 'weapon',
+                index: -1,
+                troop: 'brawler',
+                value: {
+                    weapon: 'weak_pistol',
+                    offset: new Position(-2, 16),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            }
+        ]
+    },
     unlockRifleman: {
         name: 'Brass Riflemen',
         cost: 1,
@@ -762,7 +835,7 @@ function defineProgress() {
     let x = (BASE_RES_X - totalWidth) / 2 + we / 2;
     for (const value of Object.values(trees)) {
         value.effectUnlock();
-        value.victoryPoints = Math.floor(random() * 3);
+        value.victoryPoints = 10;
         const tree = new ProgressTree(value, x, 120, we, BASE_RES_Y - 250);
         treeEntries.push(tree)
         x += spacing;
