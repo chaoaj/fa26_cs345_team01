@@ -189,6 +189,7 @@ class BattleInterfaceUI {
      * Draw the bar
      */
     draw() {
+        textFont(defaultFont);
         this.drawTopBar();
         // RULER
         if (gameState.ruler) {
