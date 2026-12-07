@@ -47,9 +47,13 @@ class ProjectileInstance {
         if (this.toRemove) {
             this.continueOn--;
         } else {
-            for (const trp of mode.drawables) {
-                if (!trp.baseSize.hittable)
-                    continue;
+            const radius = getSpatialRadius(this, true);
+
+            const candidates = [
+                ...mode.dynamicGrid.query(this.position, radius, true),
+                ...mode.spatialTree.query(this.position, radius, true)
+            ];
+            for (const trp of candidates) {
                 if ((trp instanceof Troop && (trp.team === this.team || trp.health <= 0)) || (trp instanceof ProjectileInstance))
                     continue;
                 if (getProjContact(trp, this)) {

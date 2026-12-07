@@ -236,14 +236,12 @@ function calculateOffsets() {
 		if (!('baseOffset' in value)) {
 			value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);
 		}
-		if (value.hittable) {
-			if (!('hitW' in value))
-				value.hitW = value.baseW;
-			if (!('hitH' in value))
-				value.hitH = value.baseH;
-			if (!('hitOffset' in value))
-				value.hitOffset = new Position(0, (value.imageH - value.hitH) / 2);
-		}
+		if (!('hitW' in value))
+			value.hitW = value.baseW;
+		if (!('hitH' in value))
+			value.hitH = value.baseH;
+		if (!('hitOffset' in value))
+			value.hitOffset = new Position(0, (value.imageH - value.hitH) / 2);
 	}
 }
 calculateOffsets();

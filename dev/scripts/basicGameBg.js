@@ -232,6 +232,8 @@ class GameScreen {
 				this.registerMapObj(mO);
 			}
 		}
+		this.spatialTree = new StaticKDTree(this.mapObjects);
+		this.dynamicGrid = new SpatialHashGrid();
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
 		// GRASS TUFT PLACEMENT
 		for (let i = 0; i < 200 * powered; i++) {
@@ -477,6 +479,7 @@ class GameScreen {
 		for (const proj of this.projectiles) {
 			proj.tick(gameDt);
 		}
+		this.dynamicGrid.rebuild(this.troops);
 		const sel = {};
 		const center = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 		if (this.ui.selectedAbility) {
