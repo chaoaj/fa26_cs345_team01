@@ -953,9 +953,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(255, 215, 0, 25 - i * 4);
+                circle(0, 0, 9 * i);
             }
             const cut = TROOP_OBJECTS['axe'];
 			const cut2 = TROOP_OBJECTS.sword;
@@ -1436,9 +1436,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(62, 139, 170, 35 - i * 2);
-                circle(8.5, 1, 2.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(62, 139, 170, 35 - i * 4);
+                circle(8.5, 1, 5 * i);
             }
 			const cut = TROOP_OBJECTS.arrow;
             let scaleFactor = 36 / cut.w;
@@ -1515,9 +1515,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(62, 139, 170, 35 - i * 2);
-                circle(0, -9, 2.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(62, 139, 170, 35 - i * 4);
+                circle(0, -9, 5 * i);
             }
             const cut = TROOP_OBJECTS['wand'];
             let scaleFactor = 60 / cut.w;
@@ -1551,9 +1551,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(117, 159, 43, 35 - i * 2);
-                circle(0, -9, 2.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(117, 159, 43, 35 - i * 4);
+                circle(0, -9, 5 * i);
             }
             const cut = TROOP_OBJECTS['wand'];
             let scaleFactor = 60 / cut.w;
@@ -1654,7 +1654,7 @@ const PROGRESS_DEFS = {
                 troop: 'elf_swordsman',
                 value: {
                     weapon: 'sword',
-				    offset: new Position(-28, 4),
+				    offset: new Position(10, 6),
                     startingAngle: 0,
                     turnRange: [-Math.PI, Math.PI]
                 }
@@ -1675,9 +1675,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(62, 139, 170, 35 - i * 2);
-                circle(0, -9, 2.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(62, 139, 170, 35 - i * 4);
+                circle(0, -9, 5 * i);
             }
             const cut = TROOP_OBJECTS['wand'];
             let scaleFactor = 60 / cut.w;
@@ -1709,9 +1709,9 @@ const PROGRESS_DEFS = {
         parentNode: 'supportMagic',
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(117, 159, 43, 35 - i * 2);
-                circle(0, -9, 2.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(117, 159, 43, 35 - i * 4);
+                circle(0, -9, 5 * i);
             }
             const cut = TROOP_OBJECTS['wand'];
             let scaleFactor = 60 / cut.w;
@@ -1742,11 +1742,6 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
-            }
             const cut = TROOP_OBJECTS['dragon'];
             let scaleFactor = 42 / cut.w;
             let destW = cut.w * scaleFactor;
@@ -1772,9 +1767,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(117, 159, 43, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(117, 159, 43, 25 - i * 4);
+                circle(0, 0, 9 * i);
             }
             const cut = TROOP_OBJECTS.bow;
             const cut2 = TROOP_OBJECTS.sword;
@@ -1841,9 +1836,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(120, 6, 6, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(120, 6, 6, 25 - i * 4);
+                circle(0, 0, 9 * i);
             }
             const cut = TROOP_OBJECTS.bow;
             const cut2 = TROOP_OBJECTS.sword;
@@ -1910,9 +1905,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 255, 255, 35 - i * 2);
-                circle(0, -9, 2.5 * i);
+            for (let i = 0; i < 5; i++) {
+                fill(255, 255, 255, 35 - i * 4);
+                circle(0, -9, 5 * i);
             }
             const cut = TROOP_OBJECTS['wand'];
             let scaleFactor = 60 / cut.w;
