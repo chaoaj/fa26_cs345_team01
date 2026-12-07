@@ -1530,13 +1530,12 @@ const ABILITY_DEFS = {
 	},
 	reinforce_squad: {
 		name: "Reinforce Squad",
-		heal: 10,
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.OWN,
 		target: AbilityTarget.SQUAD,
 		radius: 100,
 		faction: 'imperial',
-		cooldown: 15,
+		cooldown: 10,
 		cost: 1500,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['knight'];

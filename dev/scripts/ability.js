@@ -130,7 +130,7 @@ class Ability {
             troops = mode.dynamicGrid.query(
                 center,
                 this.radius ?? 128,
-                false
+                true
             );
         }
         switch (this.target) {
