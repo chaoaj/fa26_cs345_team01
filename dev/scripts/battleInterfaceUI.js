@@ -52,8 +52,8 @@ class BattleInterfaceUI {
 
         // Squad cards
         this.cardSize = 44;
-        this.cardGap = 8;
-        this.cardsX = 150;
+        this.cardGap = 10;
+        this.cardsX = 175;
         this.cardY = this.barY + (this.barHeight - this.cardSize) / 2;
         this.selectedSquadBase = null; // SquadBase of the clicked card
         this.iconScale = 44;          // troop visuals are about 64px, the card is 44px
@@ -61,7 +61,7 @@ class BattleInterfaceUI {
         // Pause button, to the right of the time
         this.pauseWidth = 40;
         this.pauseHeight = 38;
-        this.pauseX = BASE_RES_X - 180;
+        this.pauseX = BASE_RES_X - 200;
         this.pauseY = this.barY + (this.barHeight - this.pauseHeight) / 2;
 
         // Speed button, to the right of the pause button. Cycles through speeds
@@ -211,7 +211,9 @@ class BattleInterfaceUI {
      * Draw the bar
      */
     draw() {
-        textFont(defaultFont);
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
         this.drawTopBar();
         // RULER
         if (gameState.ruler) {
@@ -254,7 +256,7 @@ class BattleInterfaceUI {
         rect(0, this.barY, BASE_RES_X, this.barHeight);
 
         fill(255);
-        textSize(18);
+        textSize(11);
 
         // Currency, left
         textAlign(LEFT, CENTER);
@@ -353,7 +355,7 @@ class BattleInterfaceUI {
         // Display selected option
         if (gameState.debugMode || gameState.showSeed) {
             let y = this.barHeight / 2 - 10;
-            textSize(18);
+            textSize(15);
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
             if (gameState.showSeed) {
@@ -413,7 +415,7 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(18);
+        textSize(10);
         text(label, x + this.btnWidth / 2, y + this.cardSize / 2);
     }
 
@@ -446,7 +448,7 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(10);
+        textSize(9);
         text(squadBase.cost, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
 
         strokeWeight(1);
@@ -523,7 +525,7 @@ class BattleInterfaceUI {
         drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(10);
+        textSize(8);
         let cy = this.cardY + this.cardSize - 8;
         if (textWidth(option.name) > this.cardSize) {
             cy -= 5;
@@ -556,7 +558,7 @@ class BattleInterfaceUI {
             noStroke();
             fill(255);
             textAlign(CENTER, CENTER);
-            textSize(18);
+            textSize(11);
             text((squadBase.name ?? "?")[0], cx, cy);
         }
         pop()
@@ -634,7 +636,7 @@ class BattleInterfaceUI {
         noStroke();
         fill(available ? 255 : 170);
         textAlign(CENTER, CENTER);
-        textSize(12);
+        textSize(10);
         text('Next Wave', this.nextWaveX, this.cardY + this.cardSize / 2, this.cardSize);
 
         return hovered;
@@ -665,7 +667,7 @@ class BattleInterfaceUI {
         // Grey the label out while paused, since the speed isn't being applied
         fill(unpaused ? 255 : 170);
         textAlign(CENTER, CENTER);
-        textSize(18);
+        textSize(15);
         text(this.game.speed + "x", this.speedX + this.cardSize / 2, this.cardY + this.cardSize / 2);
 
         return hovered;
@@ -926,14 +928,14 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(LEFT, TOP);
-        textSize(18);
+        textSize(12);
         textStyle(BOLD);
         text(base.name ?? "Squad", left, y, right - left - this.statsCloseSize - 4);
         textStyle(NORMAL);
         y += this.statsTitleHeight;
 
         // Summary
-        textSize(14);
+        textSize(10);
         fill(220);
         for (const line of summary) {
             text(line, left, y);
@@ -953,7 +955,7 @@ class BattleInterfaceUI {
         y += 6;
 
         fill(255);
-        textSize(14);
+        textSize(10);
         textStyle(BOLD);
         text("Units", left, y);
         textStyle(NORMAL);
@@ -1107,7 +1109,7 @@ class BattleInterfaceUI {
 
         // Name and count
         fill(255);
-        textSize(14);
+        textSize(10);
         const countText = row.count === row.maxCount
             ? "x" + row.count
             : row.count + " / " + row.maxCount;
@@ -1115,7 +1117,7 @@ class BattleInterfaceUI {
 
         // Stats
         fill(200);
-        textSize(12);
+        textSize(8);
         if (troop) {
             let stats = "HP " + troop.health + "   Armor " + troop.armor + "   Speed " + troop.speed;
             if (row.kills !== null) {
