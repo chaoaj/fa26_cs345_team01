@@ -5,8 +5,8 @@ const BUTTON_OBJECTS = {
     greyHover:    { x: 160,   y: 176, w: 146, h: 56 },
     blueButton:   { x: 320,   y: 176, w: 146, h: 56 },
     blueHover:    { x: 480,   y: 176, w: 146, h: 56 },
-    redButton:    { x: 640,   y: 176, w: 146, h: 56 },
-    redHover:     { x: 800,   y: 176, w: 146, h: 56 },
+    redButton:    { x: 640,   y: 240, w: 146, h: 56 },
+    redHover:     { x: 800,   y: 240, w: 146, h: 56 },
 
     imperialGem:  { x: 0,   y: 272, w: 160, h: 184 },
     spiritGem:    { x: 176,  y: 272, w: 144, h: 193 },
