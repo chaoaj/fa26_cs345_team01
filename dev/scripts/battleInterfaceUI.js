@@ -130,10 +130,10 @@ class BattleInterfaceUI {
         if (gameState.debugMode) {
             this.options.push(...[
                 {
-                    name: "Hitboxes",
+                    name: "Show Hitboxes",
                     icon: new Visual(function (cols) {
                         stroke(255, 255, 255, 75);
-                        fill(255, 255, 255, 75)
+                        fill(150, 150, 150, 75)
                         strokeWeight(1);
                         rectMode(CENTER);
                         rect(0, 0, 32, 32);
@@ -150,7 +150,7 @@ class BattleInterfaceUI {
                     selected: () => gameState.hitBoxes
                 },
                 {
-                    name: "Spawn for Enemy",
+                    name: "Spawn Enemy",
                     icon: new Visual(function (cols) {
                         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
                             let gemDef;
@@ -461,7 +461,6 @@ class BattleInterfaceUI {
             textWrap(WORD);
         }
         text(option.name, x, cy, this.cardSize);
-        strokeWeight(1);
         pop();
         return hovered;
     }
