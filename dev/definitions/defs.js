@@ -395,6 +395,24 @@ const WEAPON_DEFS = {
 		})
 	},
 
+	longsword: {
+		name: 'Longsword',
+		type: 'melee',
+		damage: 4,
+		ap: 1,
+		attackSpeed: 3,
+		range: 72,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['sword'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
 	spear: {
 		name: 'Spear',
 		type: 'melee',
