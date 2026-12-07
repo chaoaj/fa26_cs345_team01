@@ -204,7 +204,7 @@ class ProgressTree {
         this.scrollY = constrain(
             this.scrollY,
             0,
-            this.maxScrollY + this.gap
+            this.maxScrollY > 0 ? this.maxScrollY + this.gap : 0
         );
 
         this.scrollBarH = this.contentHeight > 0
@@ -877,7 +877,7 @@ class ProgressTree {
         this.scrollY = constrain(
             this.scrollY + event.delta * this.scrollSpeed / 80,
             0,
-            this.maxScrollY + this.gap
+            this.maxScrollY > 0 ? this.maxScrollY + this.gap : 0
         );
         this.scrollBarY = this.maxScrollY > 0
             ? this.scrollY / this.maxScrollY * (this.treeHeight - this.scrollBarH)
