@@ -406,7 +406,7 @@ class SpatialHashGrid {
                 if (!cell) continue;
 
                 for (const item of cell) {
-                    if (item.baseSize[flag]) {
+                    if (item.baseSize[flag] && !item.dead) {
                         result.add(item);
                     }
                 }

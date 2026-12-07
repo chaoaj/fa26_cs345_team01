@@ -476,10 +476,10 @@ class GameScreen {
 				troop.tick(gameDt);
 			}
 		}
+		this.dynamicGrid.rebuild(this.troops);
 		for (const proj of this.projectiles) {
 			proj.tick(gameDt);
 		}
-		this.dynamicGrid.rebuild(this.troops);
 		const sel = {};
 		const center = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 		if (this.ui.selectedAbility) {
