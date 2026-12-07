@@ -1625,14 +1625,15 @@ const ABILITY_DEFS = {
 	},
 	artillery_barrage: {
 		name: "Artillery Barrage",
-		dmg: 10,
+		dot: 10,
+		length: 2,
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.NONE,
 		target: AbilityTarget.AREA,
 		radius: 100,
 		faction: 'steampunk',
-		cooldown: 5,
-		cost: 2000,
+		cooldown: 8,
+		cost: 2500,
 		visualTime: 2,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['fireball'];
@@ -1660,7 +1661,7 @@ const ABILITY_DEFS = {
 				return;
 
 			// Generate positions once at the beginning of the animation
-			if (cols === maxtime || !this.fireballPositions) {
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.fireballPositions) {
 				const count = 5;
 				const radius = 50;
 
@@ -1699,6 +1700,102 @@ const ABILITY_DEFS = {
 				image(attackSprites, 0, 0,
 					cut.w * scale, cut.h * scale,
 					cut.x, cut.y, cut.w, cut.h);
+				pop();
+			}
+
+			noTint();
+		})
+	},
+	volley: {
+		name: "Volley",
+		dot: 8,
+		length: 1.5,
+		type: AbilityType.DEBUFF,
+		team: AbilityTeam.ENEMY,
+		target: AbilityTarget.AREA,
+		radius: 100,
+		faction: 'imperial',
+		cooldown: 8,
+		cost: 1800,
+		visualTime: 2,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['arrow'];
+			let scaleFactor = (21 / cut.w) * 0.8;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			drawingContext.shadowOffsetX = 0;
+			drawingContext.shadowOffsetY = 0;
+			drawingContext.shadowBlur = 4;
+			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+			imageMode(CENTER);
+            rotate(3 * Math.PI / 4);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, -6.4, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 3.2, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 5.6, 7.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -4, -6.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, 0.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			drawingContext.shadowColor = 'transparent';
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			const cut = TROOP_OBJECTS['arrow'];
+
+			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
+				return;
+
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.arrowPositions) {
+				const count = 35;
+				const radius = 100;
+
+				this.arrowPositions = Array.from({ length: count }, () => ({
+					x: gameState.random.range(-radius, radius),
+					y: gameState.random.range(-radius, radius),
+					delay: gameState.random.next(maxtime * 0.35),
+					fallDuration: gameState.random.range(maxtime * 0.1, maxtime * 0.2)
+				}));
+
+				const min = Math.min(...this.arrowPositions.map(p => p.delay));
+				this.arrowPositions.forEach(p => p.delay -= min);
+			}
+
+			const elapsed = maxtime - cols;
+			const fadeDuration = maxtime * 0.2;
+			const travelDistance = 100;
+			const angle = 3 * Math.PI / 4;
+
+			imageMode(CENTER);
+			noStroke();
+
+			for (const pos of this.arrowPositions) {
+				const progress = (elapsed - pos.delay) / pos.fallDuration;
+
+				if (progress < 0)
+					continue;
+
+				const landed = progress >= 1;
+				const travel = Math.min(progress, 1);
+
+				// Travel from upper-left toward bottom-right
+				const x = pos.x + travelDistance * (1 - travel);
+				const y = pos.y - travelDistance * (1 - travel);
+
+				const fade = landed
+					? Math.max(0, 1 - (elapsed - pos.delay - pos.fallDuration) / fadeDuration)
+					: 1;
+
+				if (fade <= 0)
+					continue;
+
+				push();
+				translate(x, y);
+				rotate(angle);
+				tint(255, 255 * fade);
+
+				image(attackSprites, 0, 0,
+					cut.w * 1.5, cut.h * 1.5,
+					cut.x, cut.y, cut.w, cut.h);
+
 				pop();
 			}
 

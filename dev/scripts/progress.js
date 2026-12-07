@@ -551,7 +551,7 @@ const PROGRESS_DEFS = {
         ]
     },
     buffCrossbowman: {
-        name: 'Quick Crossbows',
+        name: 'Repeating Crossbows',
         cost: 2,
         parentNode: 'unlockCrossbowmen',
         // bgColor: [80, 120, 70],
@@ -579,6 +579,32 @@ const PROGRESS_DEFS = {
                 troop: 'crossbowman',
                 value: 0.25
             }
+        ]
+    },
+    volley: {
+        name: 'Volley Fire',
+        cost: 2,
+        parentNode: 'buffCrossbowman',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['arrow'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            rotate(3 * Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 4, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 7, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'volley'
+            },
         ]
     },
 

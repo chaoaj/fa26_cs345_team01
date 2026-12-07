@@ -41,7 +41,7 @@ class Ability {
             eb.push({
                 type,
                 value,
-                length: at === AbilityType.DIRECT ? 0 : data.length
+                length: data.length ?? 0
             })
         };
         if ('dmg' in data)
@@ -270,14 +270,14 @@ function getAbilityEffectText(effect) {
         case "dmg": return `Damage: ${effect.value}`;
         case "heal": return `Healing: ${effect.value}`;
         case "spawns": return `Summons: ${effect.value.name}`;
-        case "regen": return `Regeneration: ${effect.value}/s`;
+        case "regen": return `Regeneration: ${effect.value} hp/s`;
         case "speed": return `Movement speed: +${effect.value * 100}%`;
         case "reload": return `Reload speed: +${effect.value * 100}%`;
         case "toughen": return `Armor: +${effect.value}`;
         case "slow": return `Slow: ${effect.value * 100}%`;
         case "weaken": return `Armor: -${effect.value}`;
         case "stun": return `Stun: ${effect.value}`;
-        case "dot": return `Damage over time: ${effect.value}/s`;
+        case "dot": return `Damage over time: ${effect.value} dmg/s`;
         default: return `${effect.type}: ${effect.value}`;
     }
 }

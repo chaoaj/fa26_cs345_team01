@@ -433,6 +433,9 @@ class GameScreen {
 			mode = new GameOverScreen();
 			return;
 		}
+		if (this.selectedSquad && this.selectedSquad.dead) {
+			this.selectedSquad = null;
+		}
 		for (const ability of Object.values(abilities)) {
 			ability.tick(gameDt);
 		}
