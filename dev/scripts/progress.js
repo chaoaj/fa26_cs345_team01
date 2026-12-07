@@ -84,6 +84,7 @@ this.icon = typeof data.icon === 'string'
                 case 'buff':
                     let buffName = '';
                     let percent = false;
+                    let round = true;
                     switch (effect.buffType) {
                         case 'armor':
                             buffName = 'Armor';
@@ -109,8 +110,12 @@ this.icon = typeof data.icon === 'string'
                         case 'accuracy':
                             buffName = 'Accuracy';
                             break;
+                        case 'regen':
+                            round = false;
+                            buffName = 'Regen';
+                            break;
                     }
-                    result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percent ? 100 : 1))}${percent ? '%' : ''}`]);
+                    result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : ''}${round ? Math.round(effect.value * (percent ? 100 : 1)) : effect.value + '/s'}${percent ? '%' : ''}`]);
                     break;
                 case 'squadCost':
                     const percentReduction = effect.percent ?? false;
@@ -186,6 +191,9 @@ this.icon = typeof data.icon === 'string'
                             break;
                         case 'accuracy':
                             troop.accuracy += effect.value;
+                            break;
+                        case 'regen':
+                            troop.regen += effect.value;
                             break;
                     }
                     break;
@@ -642,7 +650,7 @@ const PROGRESS_DEFS = {
             {
                 type: 'currency',
                 faction: 'imperial',
-                value: 250
+                value: 500
             }
         ]
     },
@@ -1074,6 +1082,8 @@ const PROGRESS_DEFS = {
         ]
     },
 
+    // SPIRITBOUND
+    // lvl 0
     unlockSpiritbound: {
         name: 'Unlock Spiritbound Faction',
         cost: 0,
@@ -1120,9 +1130,41 @@ const PROGRESS_DEFS = {
             }
         ]
     },
-    buffElves: {
-        name: 'Yew Bows',
-        cost: 2,
+    // lvl 1
+    // woodlandTraining: {
+    //     name: 'Woodland Training',
+    //     cost: 1,
+    //     parentNode: 'unlockSpiritbound',
+    //     // bgColor: [80, 120, 70],
+    //     // hvrColor: [120, 170, 100],
+    //     icon: new Visual(function (cols) {
+    //         const cut = TROOP_OBJECTS['elf'];
+    //         let scaleFactor = 42 / cut.w;
+    //         let destW = cut.w * scaleFactor;
+    //         let destH = cut.h * scaleFactor;
+    //         imageMode(CENTER);
+    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+    //             image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+    //         }
+    //     }),
+    //     effects: [
+    //         {
+    //             type: 'buff',
+    //             buffType: 'speed',
+    //             troop: 'elf',
+    //             value: 0.05
+    //         },
+    //         {
+    //             type: 'buff',
+    //             buffType: 'speed',
+    //             troop: 'elf_swordsman',
+    //             value: 0.05
+    //         }
+    //     ]
+    // },
+    keenEyes: {
+        name: 'Keen Eyes',
+        cost: 1,
         parentNode: 'unlockSpiritbound',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1139,51 +1181,46 @@ const PROGRESS_DEFS = {
         effects: [
             {
                 type: 'buff',
-                buffType: 'speed',
+                buffType: 'range',
                 troop: 'elf',
                 value: 0.25
             },
             {
                 type: 'buff',
-                buffType: 'range',
+                buffType: 'accuracy',
                 troop: 'elf',
-                value: 0.25
+                value: 5
             }
         ]
     },
-    buffElves2: {
-        name: 'Light Step',
+    naturalResilience: {
+        name: 'Resilience',
         cost: 1,
-        parentNode: 'buffElves',
+        parentNode: 'unlockSpiritbound',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
-            }
-            const cut = TROOP_OBJECTS['bow'];
-            let scaleFactor = 52 / cut.w;
+            const cut = TROOP_OBJECTS['elf'];
+            let scaleFactor = 42 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
             {
                 type: 'buff',
-                buffType: 'speed',
+                buffType: 'health',
                 troop: 'elf',
-                value: 0.3
+                value: 3
             },
             {
                 type: 'buff',
-                buffType: 'armor',
-                troop: 'elf',
-                value: 1
+                buffType: 'health',
+                troop: 'elf_swordsman',
+                value: 3
             }
         ]
     },
@@ -1210,25 +1247,126 @@ const PROGRESS_DEFS = {
             },
         ]
     },
-    strengthenSquad: {
-        name: 'Buff Squad',
-        cost: 2,
+    // lvl 2
+    // forestRunners: {
+    //     name: 'Forest Runners',
+    //     cost: 1,
+    //     parentNode: 'woodlandTraining',
+    //     // bgColor: [80, 120, 70],
+    //     // hvrColor: [120, 170, 100],
+    //     icon: new Visual(function (cols) {
+    //         const cut = TROOP_OBJECTS['elf'];
+    //         let scaleFactor = 42 / cut.w;
+    //         let destW = cut.w * scaleFactor;
+    //         let destH = cut.h * scaleFactor;
+    //         imageMode(CENTER);
+    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+    //             image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+    //         }
+    //     }),
+    //     effects: [
+    //         {
+    //             type: 'buff',
+    //             buffType: 'speed',
+    //             troop: 'elf',
+    //             value: 0.1
+    //         },
+    //         {
+    //             type: 'buff',
+    //             buffType: 'speed',
+    //             troop: 'elf_swordsman',
+    //             value: 0.1
+    //         }
+    //     ]
+    // },
+    yewWeapons: {
+        name: 'Yew Weapons',
+        cost: 1,
+        parentNode: 'keenEyes',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS.bow;
+            const cut2 = TROOP_OBJECTS.sword;
+            const scaleFactor = 52 / cut.w;
+            const scaleFactor2 = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                rotate(-Math.PI / 4);
+                image(troopSprites, 2, -2, cut2.w * scaleFactor2, cut2.h * scaleFactor2, cut.x, cut.y, cut.w, cut.h);
+                rotate(Math.PI / 4);
+                image(troopSprites, 0, 0, destW, destH, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'elf',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'accuracy',
+                troop: 'elf',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'elf_swordsman',
+                value: 1
+            }
+        ]
+    },
+    woodlandCamouflage: {
+        name: 'Woodland Camouflage',
+        cost: 1,
+        parentNode: 'naturalResilience',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['elf'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            tint(255, 196);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'elf',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'elf_swordsman',
+                value: 1
+            }
+        ]
+    },
+    arcaneStudies: {
+        name: 'Arcane Studies',
+        cost: 1,
         parentNode: 'unlockWizard',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
-            }
             const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 52 / cut.w;
+            let scaleFactor = 60 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -1236,6 +1374,12 @@ const PROGRESS_DEFS = {
                 type: 'unlockAbility',
                 value: 'buff_squad'
             },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'wizard',
+                value: 0.05
+            }
         ]
     },
     unlockDragon: {
@@ -1261,10 +1405,318 @@ const PROGRESS_DEFS = {
             },
         ]
     },
-    summonDragon: {
-        name: 'Summon Dragon',
+    // lvl 3
+    enchantedArrows: {
+        name: 'Enchanted Arrows',
         cost: 2,
+        parentNode: 'yewWeapons',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(62, 139, 170, 35 - i * 2);
+                circle(10, 1, 2.5 * i);
+            }
+			const cut = TROOP_OBJECTS.arrow;
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'elf',
+                value: 0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'accuracy',
+                troop: 'elf',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'elf',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'elf',
+                value: 0.05
+            },
+        ]
+    },
+    scaleArmor: {
+        name: 'Scale Armor',
+        cost: 1,
+        parentNode: 'woodlandCamouflage',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['elf'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'elf_swordsman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'elf_swordsman',
+                value: 4
+            }
+        ]
+    },
+    spiritualFocus: {
+        name: 'Spiritual Focus',
+        cost: 1,
+        parentNode: 'arcaneStudies',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(62, 139, 170, 35 - i * 2);
+                circle(0, -9, 2.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 60 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'wizard',
+                value: 0.05
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'wizard',
+                value: 0.05
+            }
+        ]
+    },
+    supportMagic: {
+        name: 'Support Magic',
+        cost: 1,
+        parentNode: 'arcaneStudies',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(117, 159, 43, 35 - i * 2);
+                circle(0, -9, 2.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 60 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'currency',
+                faction: 'spiritbound',
+                value: 500
+            }
+        ]
+    },
+    ironScales: {
+        name: 'Iron Scales',
+        cost: 1,
         parentNode: 'unlockDragon',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['dragon'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'dragon',
+                value: 2
+            }
+        ]
+    },
+    // lvl 4
+    masterSkirmishers: {
+        name: 'Master Skirmishers',
+        cost: 1,
+        parentNode: 'enchantedArrows',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['bow'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'elf',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'elf',
+                value: 0.15
+            },
+        ]
+    },
+    masterSwordsmen: {
+        name: 'Master Swordsmen',
+        cost: 1,
+        parentNode: 'scaleArmor',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS.sword;
+            const scaleFactor = 52 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                scale(-1, 1);
+                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'weapon',
+                index: -1,
+                troop: 'elf_swordsman',
+                value: {
+                    weapon: 'sword',
+				    offset: new Position(-28, 4),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'elf_swordsman',
+                value: 0.1
+            },
+        ]
+    },
+    preparedSpells: {
+        name: 'Prepared Spells',
+        cost: 1,
+        parentNode: 'spiritualFocus',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(62, 139, 170, 35 - i * 2);
+                circle(0, -9, 2.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 60 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'wizard',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'wizard',
+                value: 0.1
+            }
+        ]
+    },
+    plantMagic: {
+        name: 'Plant Magic',
+        cost: 1,
+        parentNode: 'supportMagic',
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(117, 159, 43, 35 - i * 2);
+                circle(0, -9, 2.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 60 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'grasping_roots'
+            },
+            {
+                type: 'buff',
+                buffType: 'regen',
+                troop: 'wizard',
+                value: 0.05
+            }
+        ]
+    },
+    summonDragon: {
+        name: 'Dragon Horn',
+        cost: 2,
+        parentNode: 'ironScales',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
@@ -1289,6 +1741,356 @@ const PROGRESS_DEFS = {
             },
         ]
     },
+    // lvl 5
+    spiritualGuardians: {
+        name: 'Spiritual Guardians',
+        cost: 2,
+        parentNode: 'masterSkirmishers',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(117, 159, 43, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS.bow;
+            const cut2 = TROOP_OBJECTS.sword;
+            const scaleFactor = 52 / cut.w;
+            const scaleFactor2 = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                rotate(-Math.PI / 4);
+                image(troopSprites, 2, -2, cut2.w * scaleFactor2, cut2.h * scaleFactor2, cut.x, cut.y, cut.w, cut.h);
+                rotate(Math.PI / 4);
+                image(troopSprites, 0, 0, destW, destH, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'block',
+                value: 'spiritualWarriors'
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'elf',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'elf',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'regen',
+                troop: 'elf',
+                value: 0.2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'elf_swordsman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'elf_swordsman',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'regen',
+                troop: 'elf_swordsman',
+                value: 0.2
+            },
+        ]
+    },
+    spiritualWarriors: {
+        name: 'Spiritual Warriors',
+        cost: 2,
+        parentNode: 'masterSwordsmen',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(120, 6, 6, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS.bow;
+            const cut2 = TROOP_OBJECTS.sword;
+            const scaleFactor = 52 / cut.w;
+            const scaleFactor2 = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                rotate(-Math.PI / 4);
+                image(troopSprites, 2, -2, cut2.w * scaleFactor2, cut2.h * scaleFactor2, cut.x, cut.y, cut.w, cut.h);
+                rotate(Math.PI / 4);
+                image(troopSprites, 0, 0, destW, destH, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'block',
+                value: 'spiritualGuardians'
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'elf',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'elf',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'elf',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'elf_swordsman',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'elf_swordsman',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'elf_swordsman',
+                value: 2
+            },
+        ]
+    },
+    archmagi: {
+        name: 'Archmagi',
+        cost: 3,
+        parentNode: 'preparedSpells',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 255, 255, 35 - i * 2);
+                circle(0, -9, 2.5 * i);
+            }
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 60 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'wizard_squad',
+                value: 0.2,
+                percent: true
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'wizard',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'wizard',
+                value: 0.15
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'wizard',
+                value: 0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'wizard',
+                value: 10
+            }
+        ]
+    },
+    ancientDragon: {
+        name: 'Ancient Dragon',
+        cost: 3,
+        parentNode: 'summonDragon',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['dragon'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'dragon_squad',
+                value: 0.1,
+                percent: true
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'dragon',
+                value: 4
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'dragon',
+                value: 25
+            },
+            {
+                type: 'buff',
+                buffType: 'regen',
+                troop: 'dragon',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'dragon',
+                value: 0.5
+            },
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'dragon',
+                value: {
+                    weapon: 'ancient_breath',
+                    offset: new Position(48, -60),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            }
+            // 
+        ]
+    },
+
+    // buffElves: {
+    //     name: 'Yew Bows',
+    //     cost: 2,
+    //     parentNode: 'unlockSpiritbound',
+    //     // bgColor: [80, 120, 70],
+    //     // hvrColor: [120, 170, 100],
+    //     icon: new Visual(function (cols) {
+    //         const cut = TROOP_OBJECTS['bow'];
+    //         let scaleFactor = 52 / cut.w;
+    //         let destW = cut.w * scaleFactor;
+    //         let destH = cut.h * scaleFactor;
+    //         imageMode(CENTER);
+    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+    //             image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+    //         }
+    //     }),
+    //     effects: [
+    //         {
+    //             type: 'buff',
+    //             buffType: 'speed',
+    //             troop: 'elf',
+    //             value: 0.25
+    //         },
+    //         {
+    //             type: 'buff',
+    //             buffType: 'range',
+    //             troop: 'elf',
+    //             value: 0.25
+    //         }
+    //     ]
+    // },
+    // buffElves2: {
+    //     name: 'Light Step',
+    //     cost: 1,
+    //     parentNode: 'buffElves',
+    //     // bgColor: [80, 120, 70],
+    //     // hvrColor: [120, 170, 100],
+    //     icon: new Visual(function (cols) {
+    //         noStroke();
+    //         for (let i = 0; i < 10; i++) {
+    //             fill(255, 215, 0, 25 - i * 2);
+    //             circle(0, 0, 4.5 * i);
+    //         }
+    //         const cut = TROOP_OBJECTS['bow'];
+    //         let scaleFactor = 52 / cut.w;
+    //         let destW = cut.w * scaleFactor;
+    //         let destH = cut.h * scaleFactor;
+    //         imageMode(CENTER);
+    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+    //             image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+    //         }
+    //     }),
+    //     effects: [
+    //         {
+    //             type: 'buff',
+    //             buffType: 'speed',
+    //             troop: 'elf',
+    //             value: 0.3
+    //         },
+    //         {
+    //             type: 'buff',
+    //             buffType: 'armor',
+    //             troop: 'elf',
+    //             value: 1
+    //         }
+    //     ]
+    // },
+    // strengthenSquad: {
+    //     name: 'Buff Squad',
+    //     cost: 2,
+    //     parentNode: 'unlockWizard',
+    //     // bgColor: [80, 120, 70],
+    //     // hvrColor: [120, 170, 100],
+    //     icon: new Visual(function (cols) {
+    //         noStroke();
+    //         for (let i = 0; i < 10; i++) {
+    //             fill(255, 215, 0, 25 - i * 2);
+    //             circle(0, 0, 4.5 * i);
+    //         }
+    //         const cut = TROOP_OBJECTS['wand'];
+    //         let scaleFactor = 52 / cut.w;
+    //         let destW = cut.w * scaleFactor;
+    //         let destH = cut.h * scaleFactor;
+    //         imageMode(CENTER);
+    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+    //             image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+    //         }
+    //     }),
+    //     effects: [
+    //         {
+    //             type: 'unlockAbility',
+    //             value: 'buff_squad'
+    //         },
+    //     ]
+    // },
 
     unlockSteampunk: {
         name: 'Unlock Steampunk Faction',

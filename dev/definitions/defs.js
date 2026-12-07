@@ -55,6 +55,12 @@ const BASES = {
 		imageW: 18,
 		imageH: 18
 	},
+	BLUE_FLAME: {
+		baseW: 26,
+		baseH: 28,
+		imageW: 26,
+		imageH: 28
+	},
 	FIRE_BREATH: {
 		baseW: 27,
 		baseH: 27,
@@ -368,6 +374,7 @@ const TROOP_OBJECTS = {
 	scythe: { x: 128, y: 0, w: 16, h: 32 },
 	club: { x: 128, y: 48, w: 16, h: 16 },
 	fireball: { x: 174, y: 46, w: 9, h: 9 },
+	blue_flame: { x: 212, y: 289, w: 13, h: 14 },
 	arrow: { x: 171, y: 69, w: 18, h: 18 },
 	bolt: { x: 169, y: 107, w: 13, h: 12 },
 	bullet: { x: 170, y: 138, w: 11, h: 11 },
@@ -499,7 +506,7 @@ const WEAPON_DEFS = {
 
 	// Fire breath
 	fire_breath: {
-		name: 'Fiery Breath',
+		name: 'Fire Breath',
 		type: 'projectile',
 		damage: 0.5,
 		ap: 2,
@@ -518,6 +525,32 @@ const WEAPON_DEFS = {
 			speed: 100,
 			accuracy: 75,
 			base: BASES.FIRE_BREATH,
+			offset: new Position(0, 0)
+		},
+		visual: new Visual(function (cols) {
+		})
+	},
+
+	ancient_breath: {
+		name: 'Ancient Fire Breath',
+		type: 'projectile',
+		damage: 1,
+		ap: 3,
+		attackSpeed: 0.15,
+		range: 400,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS.blue_flame;
+				let scaleFactor = 2;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 125,
+			accuracy: 60,
+			base: BASES.BLUE_FLAME,
 			offset: new Position(0, 0)
 		},
 		visual: new Visual(function (cols) {
@@ -967,7 +1000,7 @@ const TROOP_DEFS = {
 
 	// ELF ARCHERS (SPIRIT BOUND) -----------------
 	elf: {
-		name: 'Elf',
+		name: 'Elven Archer',
 		health: 6,
 		armor: 0,
 		speed: 60,
@@ -993,7 +1026,7 @@ const TROOP_DEFS = {
 		]
 	},
 	elf_swordsman: {
-		name: 'Elf',
+		name: 'Elven Swordsman',
 		health: 10,
 		armor: 1,
 		speed: 65,
@@ -1593,137 +1626,6 @@ const ABILITY_DEFS = {
 		},
 		functionDesc: 'Replace all dead troops in squad'
 	},
-	spawn_dragon: {
-		name: "Summon Dragon",
-		spawns: 'dragon_squad',
-		type: AbilityType.DIRECT,
-		team: AbilityTeam.NONE,
-		target: AbilityTarget.POINT,
-		faction: 'spiritbound',
-		cooldown: 20,
-		cost: 2500,
-		radius: 56,
-		radiusY: 28,
-		icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['dragon'];
-			let scaleFactor = 36 / cut.w;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
-			imageMode(CENTER);
-			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-				image(troopSprites, 1, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
-			}
-		}),
-		visual: new Visual(function (cols, maxtime) {
-			fill(255, 0, 0, cols / maxtime * 100);
-			strokeWeight(0);
-			ellipse(0, 0, 80);
-		})
-	},
-	buff_squad: {
-		name: "Buff Squad",
-		regen: 0.25,
-		toughen: 1,
-		speed: 1,
-		reload: 0.25,
-		length: 4,
-		type: AbilityType.BUFF,
-		team: AbilityTeam.OWN,
-		target: AbilityTarget.SQUAD,
-		faction: 'spiritbound',
-		cooldown: 15,
-		cost: 2000,
-		icon: new Visual(function (cols) {
-			fill(0, 0, 255);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
-		}),
-		visual: new Visual(function (cols, maxtime) {
-		})
-	},
-	artillery_barrage: {
-		name: "Artillery Barrage",
-		dot: 10,
-		length: 2,
-		type: AbilityType.DIRECT,
-		team: AbilityTeam.NONE,
-		target: AbilityTarget.AREA,
-		radius: 100,
-		faction: 'steampunk',
-		cooldown: 8,
-		cost: 2500,
-		visualTime: 2,
-		icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['fireball'];
-			let scaleFactor = (21 / cut.w) * 0.8;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
-			drawingContext.shadowOffsetX = 0;
-			drawingContext.shadowOffsetY = 0;
-			drawingContext.shadowBlur = 4;
-			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
-			imageMode(CENTER);
-			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-				image(attackSprites, 6.4, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, -3.2, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, -5.6, -7.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, 4, 6.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, 0, -0.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-			}
-			drawingContext.shadowColor = 'transparent';
-		}),
-		visual: new Visual(function (cols, maxtime) {
-			let cut = TROOP_OBJECTS['fireball'];
-
-			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
-				return;
-
-			// Generate positions once at the beginning of the animation
-			if ((cols === maxtime && mode.timeScale !== 0) || !this.fireballPositions) {
-				const count = 5;
-				const radius = 50;
-
-				this.fireballPositions = Array.from({ length: count }, () => {
-					let angle = gameState.random.next(TWO_PI);
-					let distance = gameState.random.range(radius * 0.3, radius);
-
-					return {
-						x: Math.cos(angle) * distance,
-						y: Math.sin(angle) * distance,
-						delay: gameState.random.next(maxtime * 0.5)
-					};
-				});
-				const min = this.fireballPositions.reduce((min, p) => p.delay < min ? p.delay : min, Infinity);
-				this.fireballPositions.forEach(p => p.delay -= min)
-			}
-
-			const fireballDuration = maxtime * 0.4;
-			const elapsed = maxtime - cols;
-
-			imageMode(CENTER);
-			noStroke();
-
-			for (const pos of this.fireballPositions) {
-				let progress = (elapsed - pos.delay) / fireballDuration;
-
-				if (progress < 0 || progress > 1)
-					continue;
-
-				let scale = 10 * (0.4 + progress * 0.8);
-				let alpha = 255 * (1 - progress);
-
-				push();
-				translate(pos.x, pos.y);
-				tint(255, alpha);
-				image(attackSprites, 0, 0,
-					cut.w * scale, cut.h * scale,
-					cut.x, cut.y, cut.w, cut.h);
-				pop();
-			}
-
-			noTint();
-		})
-	},
 	volley: {
 		name: "Volley",
 		dot: 8,
@@ -1814,6 +1716,158 @@ const ABILITY_DEFS = {
 					cut.w * 1.5, cut.h * 1.5,
 					cut.x, cut.y, cut.w, cut.h);
 
+				pop();
+			}
+
+			noTint();
+		})
+	},
+	grasping_roots: {
+		name: "Grasping Roots",
+		stun: true,
+		length: 3,
+		type: AbilityType.DEBUFF,
+		team: AbilityTeam.ENEMY,
+		target: AbilityTarget.SQUAD,
+		faction: 'spiritbound',
+		cooldown: 5,
+		cost: 1500,
+		icon: new Visual(function (cols) {
+			fill(0, 255, 0);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(0, 255, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 200);
+		})
+	},
+	buff_squad: {
+		name: "Buff Squad",
+		regen: 0.25,
+		toughen: 1,
+		speed: 1,
+		reload: 0.25,
+		length: 4,
+		type: AbilityType.BUFF,
+		team: AbilityTeam.OWN,
+		target: AbilityTarget.SQUAD,
+		faction: 'spiritbound',
+		cooldown: 15,
+		cost: 2000,
+		icon: new Visual(function (cols) {
+			fill(0, 0, 255);
+			strokeWeight(0);
+			ellipse(0, 0, 30);
+		}),
+		visual: new Visual(function (cols, maxtime) {
+		})
+	},
+	spawn_dragon: {
+		name: "Summon Dragon",
+		spawns: 'dragon_squad',
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.POINT,
+		faction: 'spiritbound',
+		cooldown: 20,
+		cost: 2500,
+		radius: 56,
+		radiusY: 28,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['dragon'];
+			let scaleFactor = 36 / cut.w;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 1, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(255, 0, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 80);
+		})
+	},
+	artillery_barrage: {
+		name: "Artillery Barrage",
+		dot: 10,
+		length: 2,
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.AREA,
+		radius: 100,
+		faction: 'steampunk',
+		cooldown: 8,
+		cost: 2500,
+		visualTime: 2,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['fireball'];
+			let scaleFactor = (21 / cut.w) * 0.8;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			drawingContext.shadowOffsetX = 0;
+			drawingContext.shadowOffsetY = 0;
+			drawingContext.shadowBlur = 4;
+			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+			imageMode(CENTER);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 6.4, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -3.2, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -5.6, -7.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 4, 6.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, -0.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			drawingContext.shadowColor = 'transparent';
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			let cut = TROOP_OBJECTS['fireball'];
+
+			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
+				return;
+
+			// Generate positions once at the beginning of the animation
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.fireballPositions) {
+				const count = 5;
+				const radius = 50;
+
+				this.fireballPositions = Array.from({ length: count }, () => {
+					let angle = gameState.random.next(TWO_PI);
+					let distance = gameState.random.range(radius * 0.3, radius);
+
+					return {
+						x: Math.cos(angle) * distance,
+						y: Math.sin(angle) * distance,
+						delay: gameState.random.next(maxtime * 0.5)
+					};
+				});
+				const min = this.fireballPositions.reduce((min, p) => p.delay < min ? p.delay : min, Infinity);
+				this.fireballPositions.forEach(p => p.delay -= min)
+			}
+
+			const fireballDuration = maxtime * 0.4;
+			const elapsed = maxtime - cols;
+
+			imageMode(CENTER);
+			noStroke();
+
+			for (const pos of this.fireballPositions) {
+				let progress = (elapsed - pos.delay) / fireballDuration;
+
+				if (progress < 0 || progress > 1)
+					continue;
+
+				let scale = 10 * (0.4 + progress * 0.8);
+				let alpha = 255 * (1 - progress);
+
+				push();
+				translate(pos.x, pos.y);
+				tint(255, alpha);
+				image(attackSprites, 0, 0,
+					cut.w * scale, cut.h * scale,
+					cut.x, cut.y, cut.w, cut.h);
 				pop();
 			}
 

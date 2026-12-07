@@ -276,7 +276,7 @@ function getAbilityEffectText(effect) {
         case "toughen": return `Armor: +${effect.value}`;
         case "slow": return `Slow: ${effect.value * 100}%`;
         case "weaken": return `Armor: -${effect.value}`;
-        case "stun": return `Stun: ${effect.value}`;
+        case "stun": return `Stuns Troops`;
         case "dot": return `Damage over time: ${effect.value} dmg/s`;
         default: return `${effect.type}: ${effect.value}`;
     }

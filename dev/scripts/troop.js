@@ -8,6 +8,7 @@ class TroopBase {
 		this.armor = data.armor ?? 0;
 		this.ap = 0;
 		this.accuracy = 0;
+		this.regen = data.regen ?? 0;
 		this.reloadSpeed = 1;
 		this.range = 1;
 		this.speed = data.speed ?? 50;
@@ -288,7 +289,10 @@ class Troop {
 		if (this.isInRiver()) {
 			this.calcSpeed *= 0.5;
 		}
-
+		if (this.base.regen) {
+			this.health += this.base.regen * dt;
+			this.health = Math.min(this.health, this.base.health);
+		}
 		let target = null;
 		const attackSquad = this.squad?.attack;
 		const hasAtkSquad = this.squad.attack !== null;
