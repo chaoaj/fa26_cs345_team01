@@ -125,11 +125,19 @@ class Ability {
      * @returns {Troop[]}       targets
      */
     getTargets(center) {
+        let troops;
+        if (this.target !== AbilityTarget.POINT) {
+            troops = mode.dynamicGrid.query(
+                center,
+                this.radius ?? 128,
+                false
+            );
+        }
         switch (this.target) {
             case AbilityTarget.SQUAD:
                 let hovered = null;
                 let maxDst = Infinity;
-                for (const trp of mode.troops) {
+                for (const trp of troops) {
                     if (this.team === AbilityTeam.OWN && !trp.team
                         || this.team === AbilityTeam.ENEMY && trp.team) {
                         continue;
@@ -158,7 +166,7 @@ class Ability {
                 return [];
             case AbilityTarget.AREA:
                 const results = [];
-                for (const trp of mode.troops) {
+                for (const trp of troops) {
                     if (this.team === AbilityTeam.OWN && !trp.team
                         || this.team === AbilityTeam.ENEMY && trp.team) {
                         continue;
