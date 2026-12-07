@@ -1996,102 +1996,8 @@ const PROGRESS_DEFS = {
         ]
     },
 
-    // buffElves: {
-    //     name: 'Yew Bows',
-    //     cost: 2,
-    //     parentNode: 'unlockSpiritbound',
-    //     // bgColor: [80, 120, 70],
-    //     // hvrColor: [120, 170, 100],
-    //     icon: new Visual(function (cols) {
-    //         const cut = TROOP_OBJECTS['bow'];
-    //         let scaleFactor = 52 / cut.w;
-    //         let destW = cut.w * scaleFactor;
-    //         let destH = cut.h * scaleFactor;
-    //         imageMode(CENTER);
-    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-    //             image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-    //         }
-    //     }),
-    //     effects: [
-    //         {
-    //             type: 'buff',
-    //             buffType: 'speed',
-    //             troop: 'elf',
-    //             value: 0.25
-    //         },
-    //         {
-    //             type: 'buff',
-    //             buffType: 'range',
-    //             troop: 'elf',
-    //             value: 0.25
-    //         }
-    //     ]
-    // },
-    // buffElves2: {
-    //     name: 'Light Step',
-    //     cost: 1,
-    //     parentNode: 'buffElves',
-    //     // bgColor: [80, 120, 70],
-    //     // hvrColor: [120, 170, 100],
-    //     icon: new Visual(function (cols) {
-    //         noStroke();
-    //         for (let i = 0; i < 10; i++) {
-    //             fill(255, 215, 0, 25 - i * 2);
-    //             circle(0, 0, 4.5 * i);
-    //         }
-    //         const cut = TROOP_OBJECTS['bow'];
-    //         let scaleFactor = 52 / cut.w;
-    //         let destW = cut.w * scaleFactor;
-    //         let destH = cut.h * scaleFactor;
-    //         imageMode(CENTER);
-    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-    //             image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-    //         }
-    //     }),
-    //     effects: [
-    //         {
-    //             type: 'buff',
-    //             buffType: 'speed',
-    //             troop: 'elf',
-    //             value: 0.3
-    //         },
-    //         {
-    //             type: 'buff',
-    //             buffType: 'armor',
-    //             troop: 'elf',
-    //             value: 1
-    //         }
-    //     ]
-    // },
-    // strengthenSquad: {
-    //     name: 'Buff Squad',
-    //     cost: 2,
-    //     parentNode: 'unlockWizard',
-    //     // bgColor: [80, 120, 70],
-    //     // hvrColor: [120, 170, 100],
-    //     icon: new Visual(function (cols) {
-    //         noStroke();
-    //         for (let i = 0; i < 10; i++) {
-    //             fill(255, 215, 0, 25 - i * 2);
-    //             circle(0, 0, 4.5 * i);
-    //         }
-    //         const cut = TROOP_OBJECTS['wand'];
-    //         let scaleFactor = 52 / cut.w;
-    //         let destW = cut.w * scaleFactor;
-    //         let destH = cut.h * scaleFactor;
-    //         imageMode(CENTER);
-    //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-    //             image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-    //         }
-    //     }),
-    //     effects: [
-    //         {
-    //             type: 'unlockAbility',
-    //             value: 'buff_squad'
-    //         },
-    //     ]
-    // },
-
+    // STEAMPUNK
+    // lvl 0
     unlockSteampunk: {
         name: 'Unlock Steampunk Faction',
         cost: 0,
@@ -2134,6 +2040,7 @@ const PROGRESS_DEFS = {
             }
         ]
     },
+    // lvl 1
     tougherBrawlers: {
         name: 'Welding Mask',
         cost: 1,

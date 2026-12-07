@@ -382,10 +382,10 @@ class BattleInterfaceUI {
     drawButton(label, x, i) {
         const y = this.cardY - this.barY;
         const selected = this.bottomBar === i;
-        const hovered = scaledMouse.x >= x &&
+        const hovered = (scaledMouse.x >= x &&
             scaledMouse.x <= x + this.btnWidth &&
             scaledMouse.y >= y &&
-            scaledMouse.y <= y + this.btnHeight;
+            scaledMouse.y <= y + this.btnHeight) || selected;
 
         if (hovered) {
             cursor(HAND);
