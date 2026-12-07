@@ -7,7 +7,7 @@ const saveData = {
     squadUnlocks: new Set(),
     upgradeUnlocks: new Set(),
     factionUnlocks: new Set(),
-    startingCurrency: 1000,
+    startingCurrency: 0,
     blockedNodes: new Set()
 };
 
