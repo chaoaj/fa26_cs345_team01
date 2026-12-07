@@ -2011,7 +2011,7 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'health',
                 troop: 'dragon',
-                value: 25
+                value: 30
             },
             {
                 type: 'buff',
@@ -2023,7 +2023,7 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'speed',
                 troop: 'dragon',
-                value: 0.5
+                value: 0.75
             },
             {
                 type: 'weapon',
