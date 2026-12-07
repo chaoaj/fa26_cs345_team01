@@ -759,7 +759,12 @@ class GameScreen {
 			if (mouseY >= 60 && mouseY < this.ui.barY && this.selectedSquad && this.selectedSquad.playerOwned) {
 				let selected = null;
 				let maxDst = Infinity;
-				for (const trp of this.troops) {
+				const trps = this.dynamicGrid.query(
+					mPos,
+					64,
+					true
+				);
+				for (const trp of trps) {
 					if (trp.team)
 						continue;
 					const lPos = new Position(trp.position.x, trp.position.y);
@@ -815,7 +820,12 @@ class GameScreen {
 		}
 		let selected = null;
 		let maxDst = Infinity;
-		for (const trp of this.troops) {
+        const trps = this.dynamicGrid.query(
+			mPos,
+			64,
+			true
+		);
+		for (const trp of trps) {
 			const lPos = new Position(trp.position.x, trp.position.y);
 			const bOffset = trp.baseSize.baseOffset;
 			lPos.y -= bOffset.y;
