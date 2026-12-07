@@ -555,8 +555,9 @@ class Troop {
 			this.squad.dead = true;
 		} else {
 			const cP = this.squad.currentPos;
-			if (cP && this.squad.troops.length <= this.squad.lastChange * 0.8) {
-				this.squad.move(cP.x, cP.y);
+			if (cP && this.squad.troops.length <= Math.floor(this.squad.lastChange / 2)) {
+				if (!this.squad.attack)
+					this.squad.move(cP.x, cP.y);
 				this.squad.lastChange = this.squad.troops.length;
 			}
 		}

@@ -269,6 +269,10 @@ const PROGRESS_DEFS = {
             {
                 type: 'unlockSquad',
                 value: 'basic_squad'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'spear_squad'
             }
         ]
     },
@@ -352,6 +356,12 @@ const PROGRESS_DEFS = {
             {
                 type: 'buff',
                 buffType: 'armor',
+                troop: 'spearman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
                 troop: 'crossbowman',
                 value: 1
             },
@@ -394,6 +404,11 @@ const PROGRESS_DEFS = {
             },
             {
                 type: 'squadCost',
+                squad: 'spear_squad',
+                value: -200
+            },
+            {
+                type: 'squadCost',
                 squad: 'imperial_squad',
                 value: -200
             },
@@ -430,6 +445,12 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'armor',
                 troop: 'crossbowman',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'spearman',
                 value: 2
             },
             {

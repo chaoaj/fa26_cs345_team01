@@ -170,6 +170,22 @@ class Squad {
 			if (dst > this.disPos)
 				this.disPos = dst;
 		}
+		if (!this.playerOwned && !this.attack) {
+			let closest = null;
+			let distance = Infinity;
+			for (const squad of mode.playerSquads) {
+				if (squad.dead)
+					continue;
+				const dst = squad.currentPos.distanceTo(this.avgPos);
+				if (dst < distance) {
+					distance = dst;
+					closest = squad;
+				}
+			}
+			if (closest) {
+				this.orderAttack(closest);
+			}
+		}
 	}
 
     /**

@@ -371,7 +371,8 @@ const TROOP_OBJECTS = {
 	arrow: { x: 171, y: 69, w: 18, h: 18 },
 	bolt: { x: 169, y: 107, w: 13, h: 12 },
 	bullet: { x: 170, y: 138, w: 11, h: 11 },
-  enemySword: {x: 120, y:70, w: 32, h: 32 }
+	spear: { x: 128, y: 193, w: 4, h: 30 },
+	enemySword: { x: 120, y: 70, w: 32, h: 32 }
 };
 
 // defintions for weapon objects
@@ -388,6 +389,25 @@ const WEAPON_DEFS = {
 			let scaleFactor = 2;
 			let destW = cut.w * scaleFactor;
 			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	spear: {
+		name: 'Spear',
+		type: 'melee',
+		damage: 2,
+		attackSpeed: 2.5,
+		range: 96,
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['spear'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			rotate(7 * Math.PI / 16);
+			scale(-1, 1);
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -846,6 +866,59 @@ const TROOP_DEFS = {
 		]
 	},
 
+	spearman: {
+		name: 'Spearman',
+		health: 8,
+		armor: 1,
+		speed: 45,
+		// size: 64,
+		base: BASES.DEFAULT,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['crossbowmanWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'spear',
+				offset: new Position(18, 8),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	// CROSSBOWMAN TROOP (IMPERIAL) -----------------
+	crossbowman: {
+		name: 'Crossbowman',
+		health: 8,
+		armor: 1,
+		speed: 45,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['crossbowmanWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'crossbow',
+				offset: new Position(37, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
 	// WIZARD TROOP (SPIRIT BOUND) -----------------
 	wizard: {
 		name: 'Wizard',
@@ -922,32 +995,6 @@ const TROOP_DEFS = {
 			{
 				weapon: 'sword',
 				offset: new Position(28, 4),
-				startingAngle: 0,
-				turnRange: [-Math.PI, Math.PI]
-			}
-		]
-	},
-	// CROSSBOWMAN TROOP (IMPERIAL) -----------------
-	crossbowman: {
-		name: 'Crossbowman',
-		health: 8,
-		armor: 1,
-		speed: 45,
-		// size: 64,
-		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['crossbowmanWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
-			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-			}
-		}),
-		weapons: [
-			{
-				weapon: 'crossbow',
-				offset: new Position(37, 10),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
@@ -1222,6 +1269,26 @@ const SQUAD_DEFS = {
 		cons: ['too basic'],
 		startingTroops: [
 			{ troop: "basic", count: 6 }
+		],
+		formation: [
+			new Position(45, 0),
+			new Position(0, -22.5),
+			new Position(0, 22.5),
+			new Position(-45, 0),
+			new Position(-45, 45),
+			new Position(-45, -45)
+		]
+	},
+
+	// knight squad
+	spear_squad: {
+		name: 'Spearmen',
+		faction: 'imperial',
+		cost: 800,
+		pros: ['Cheap & dependable'],
+		cons: ['too basic'],
+		startingTroops: [
+			{ troop: "spearman", count: 6 }
 		],
 		formation: [
 			new Position(45, 0),
@@ -1521,14 +1588,14 @@ const ABILITY_DEFS = {
 		radius: 56,
 		radiusY: 28,
 		icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['dragon'];
-            let scaleFactor = 36 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 1, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
+			const cut = TROOP_OBJECTS['dragon'];
+			let scaleFactor = 36 / cut.w;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 1, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
 		}),
 		visual: new Visual(function (cols, maxtime) {
 			fill(255, 0, 0, cols / maxtime * 100);
@@ -1573,10 +1640,10 @@ const ABILITY_DEFS = {
 			let scaleFactor = (21 / cut.w) * 0.8;
 			let destW = cut.w * scaleFactor;
 			let destH = cut.h * scaleFactor;
-            drawingContext.shadowOffsetX = 0;
-            drawingContext.shadowOffsetY = 0;
-            drawingContext.shadowBlur = 4;
-            drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+			drawingContext.shadowOffsetX = 0;
+			drawingContext.shadowOffsetY = 0;
+			drawingContext.shadowBlur = 4;
+			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
 			imageMode(CENTER);
 			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 				image(attackSprites, 6.4, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
