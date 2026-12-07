@@ -448,7 +448,7 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(9);
+        textSize(8);
         text(squadBase.cost, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
 
         strokeWeight(1);
@@ -484,9 +484,14 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(10);
-        text(ability.iconText, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
-        strokeWeight(1);
+        textSize(8);
+        let cy = this.cardY + this.cardSize - 8;
+        const txt = ability.iconText;
+        if (textWidth(txt) > this.cardSize) {
+            cy -= 5;
+            textWrap(WORD);
+        }
+        text(txt, x, cy, this.cardSize);
         return hovered;
     }
 
@@ -865,6 +870,7 @@ class BattleInterfaceUI {
      * Draw the squad stats panel, if a squad card or a squad on the map is selected
      */
     drawSquadStats() {
+        textFont(defaultFont);
         const selection = this.getStatsSelection();
         if (!selection) {
             this.statsHeight = 0;
@@ -928,14 +934,14 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(LEFT, TOP);
-        textSize(12);
+        textSize(18);
         textStyle(BOLD);
         text(base.name ?? "Squad", left, y, right - left - this.statsCloseSize - 4);
         textStyle(NORMAL);
         y += this.statsTitleHeight;
 
         // Summary
-        textSize(10);
+        textSize(14);
         fill(220);
         for (const line of summary) {
             text(line, left, y);
@@ -955,7 +961,7 @@ class BattleInterfaceUI {
         y += 6;
 
         fill(255);
-        textSize(10);
+        textSize(14);
         textStyle(BOLD);
         text("Units", left, y);
         textStyle(NORMAL);
@@ -977,6 +983,7 @@ class BattleInterfaceUI {
      * Draw the ability stats panel, if an ability is selected
      */
     drawAbilityStats() {
+        textFont(defaultFont);
         const ability = this.selectedAbility;
         if (!ability) {
             this.statsHeight = 0;
@@ -1109,7 +1116,7 @@ class BattleInterfaceUI {
 
         // Name and count
         fill(255);
-        textSize(10);
+        textSize(14);
         const countText = row.count === row.maxCount
             ? "x" + row.count
             : row.count + " / " + row.maxCount;
@@ -1117,7 +1124,7 @@ class BattleInterfaceUI {
 
         // Stats
         fill(200);
-        textSize(8);
+        textSize(12);
         if (troop) {
             let stats = "HP " + troop.health + "   Armor " + troop.armor + "   Speed " + troop.speed;
             if (row.kills !== null) {
