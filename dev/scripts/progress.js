@@ -62,6 +62,33 @@ this.icon = typeof data.icon === 'string'
         return false;
     }
 
+    get maxTreeCost() {
+        const root = this.root;
+        const nodes = Object.values(progressNodes)
+            .filter(node => node.root === root);
+
+        const blockedPairs = new Set();
+        let total = nodes.reduce((sum, node) => sum + node.cost, 0);
+
+        for (const node of nodes) {
+            for (const effect of node.effects) {
+                if (effect.type !== 'block') continue;
+
+                const other = progressNodes[effect.value];
+                if (!other || other.root !== root) continue;
+
+                const pair = [node.id, other.id].sort().join('|');
+
+                if (blockedPairs.has(pair)) continue;
+                blockedPairs.add(pair);
+
+                total -= Math.min(node.cost, other.cost);
+            }
+        }
+
+        return total;
+    }
+
     get effectStrings() {
         let result = [];
         for (const effect of this.effects) {
@@ -2246,7 +2273,7 @@ const PROGRESS_DEFS = {
 			const scaleFactor = 24 / cut.w;
 			const destW = cut.w * scaleFactor;
 			const destH = cut.h * scaleFactor;
-			tint(255, 128);
+			tint(255, 192);
 			imageMode(CENTER);
 			rotate(Math.PI / 2);
 			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
@@ -2747,7 +2774,7 @@ function defineProgress() {
     let x = (BASE_RES_X - totalWidth) / 2 + we / 2;
     for (const value of Object.values(trees)) {
         value.effectUnlock();
-        value.victoryPoints = 100;
+        value.victoryPoints = value.maxTreeCost;
         const tree = new ProgressTree(value, x, 120, we, BASE_RES_Y - 250);
         treeEntries.push(tree)
         x += spacing;
