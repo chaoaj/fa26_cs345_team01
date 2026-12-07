@@ -2635,7 +2635,7 @@ const PROGRESS_DEFS = {
             {
                 type: 'buff',
                 buffType: 'range',
-                troop: 'inventory',
+                troop: 'inventor',
                 value: 0.2
             },
             {
