@@ -398,7 +398,7 @@ const WEAPON_DEFS = {
 	bow: {
 		name: 'Bow',
 		type: 'projectile',
-		damage: 2,
+		damage: 2.5,
 		attackSpeed: 4,
 		range: 800,
 		projectile: {
@@ -431,6 +431,7 @@ const WEAPON_DEFS = {
 		name: 'Wand',
 		type: 'projectile',
 		damage: 5,
+		ap: 1,
 		attackSpeed: 5,
 		range: 800,
 		projectile: {
@@ -464,7 +465,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 0.5,
 		ap: 2,
-		attackSpeed: 0.1,
+		attackSpeed: 0.25,
 		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
@@ -490,7 +491,7 @@ const WEAPON_DEFS = {
 		name: 'Dagger',
 		type: 'melee',
 		damage: 2.5,
-		attackSpeed: 3,
+		attackSpeed: 2,
 		range: 32,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['dagger'];
@@ -507,7 +508,7 @@ const WEAPON_DEFS = {
 	crossbow: {
 		name: 'Crossbow',
 		type: 'projectile',
-		damage: 4,
+		damage: 5,
 		ap: 2,
 		attackSpeed: 5,
 		range: 1000,
@@ -540,10 +541,10 @@ const WEAPON_DEFS = {
 	steam_rifle: {
 		name: 'Steam Rifle',
 		type: 'projectile',
-		damage: 4,
+		damage: 5,
 		ap: 3,
-		attackSpeed: 6,
-		range: 1200,
+		attackSpeed: 7,
+		range: 1400,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['bullet'];
@@ -554,7 +555,7 @@ const WEAPON_DEFS = {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 250,
+			speed: 400,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
 		},
@@ -572,7 +573,7 @@ const WEAPON_DEFS = {
 	steam_musket: {
 		name: 'Steam Rifle',
 		type: 'projectile',
-		damage: 4,
+		damage: 5,
 		ap: 3,
 		attackSpeed: 6,
 		range: 1200,
@@ -586,7 +587,7 @@ const WEAPON_DEFS = {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 250,
+			speed: 350,
 			accuracy: 75,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
@@ -606,10 +607,10 @@ const WEAPON_DEFS = {
 	pistol: {
 		name: 'Pistol',
 		type: 'projectile',
-		damage: 4,
-		ap: 2,
-		attackSpeed: 6,
-		range: 900,
+		damage: 3,
+		ap: 1,
+		attackSpeed: 3.5,
+		range: 700,
 		projectile: {
 			visual: new Visual(function (cols) {
 				let cut = TROOP_OBJECTS['bullet'];
@@ -620,7 +621,7 @@ const WEAPON_DEFS = {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 250,
+			speed: 300,
 			accuracy: 70,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
@@ -641,7 +642,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 4,
 		ap: 2,
-		attackSpeed: 6,
+		attackSpeed: 4,
 		range: 900,
 		projectile: {
 			visual: new Visual(function (cols) {
@@ -653,7 +654,7 @@ const WEAPON_DEFS = {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 250,
+			speed: 300,
 			accuracy: 95,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
@@ -674,7 +675,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 2,
 		ap: 1,
-		attackSpeed: 6,
+		attackSpeed: 4,
 		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
@@ -686,7 +687,7 @@ const WEAPON_DEFS = {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 250,
+			speed: 300,
 			accuracy: 70,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
@@ -707,7 +708,7 @@ const WEAPON_DEFS = {
 		name: 'Steam Wrench',
 		type: 'melee',
 		damage: 4,
-		attackSpeed: 4,
+		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['steam_wrench'];
@@ -743,9 +744,9 @@ const WEAPON_DEFS = {
 	battleaxe: {
 		name: 'Battleaxe',
 		type: 'melee',
-		damage: 5,
+		damage: 6,
 		ap: 2,
-		attackSpeed: 3,
+		attackSpeed: 4,
 		range: 56,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['axe'];
@@ -762,9 +763,9 @@ const WEAPON_DEFS = {
 	scythe: {
 		name: 'Scythe',
 		type: 'melee',
-		damage: 6,
+		damage: 5,
 		ap: 2,
-		attackSpeed: 15,
+		attackSpeed: 4,
 		range: 48,
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['scythe'];
@@ -781,8 +782,8 @@ const WEAPON_DEFS = {
 	club: {
 		name: 'Club',
 		type: 'melee',
-		damage: 5,
-		ap: 2,
+		damage: 4,
+		ap: 1,
 		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
@@ -903,7 +904,7 @@ const TROOP_DEFS = {
 	elf_swordsman: {
 		name: 'Elf',
 		health: 10,
-		armor: 2,
+		armor: 1,
 		speed: 65,
 		// size: 64,
 		base: BASES.DEFAULT,
@@ -983,8 +984,8 @@ const TROOP_DEFS = {
 	// BRAWLER TROOP (STEAMPUNK) --------------------
 	brawler: {
 		name: 'Steam Brawler',
-		health: 14,
-		armor: 2,
+		health: 16,
+		armor: 3,
 		speed: 35,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1010,8 +1011,8 @@ const TROOP_DEFS = {
 	// AXE SOLDIER TROOP (IMPERIAL) --------------------
 	axeSoldier: {
 		name: 'Axe Soldier',
-		health: 12,
-		armor: 2,
+		health: 15,
+		armor: 3,
 		speed: 40,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1038,7 +1039,7 @@ const TROOP_DEFS = {
 	inventor: {
 		name: 'Inventor Gun-Woman',
 		health: 8,
-		armor: 1,
+		armor: 0,
 		speed: 45,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1064,9 +1065,9 @@ const TROOP_DEFS = {
 	// DRAGON TROOP (SPIRIT BOUND) --------------------
 	dragon: {
 		name: 'Dragon',
-		health: 20,
+		health: 30,
 		armor: 3,
-		speed: 60,
+		speed: 55,
 		base: BASES.DRAGON,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1093,7 +1094,7 @@ const TROOP_DEFS = {
 	// REAPER ENEMY --------------------
 	reaper: {
 		name: 'Reaper',
-		health: 15,
+		health: 16,
 		armor: 1,
 		speed: 30,
 		base: BASES.DEFAULT_NO_COLLISION,
@@ -1122,9 +1123,9 @@ const TROOP_DEFS = {
 	// GOBLIN ENEMY --------------------
 	goblin: {
 		name: 'Goblin',
-		health: 10,
+		health: 8,
 		armor: 0,
-		speed: 35,
+		speed: 40,
 		base: BASES.GOBLIN,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1150,7 +1151,7 @@ const TROOP_DEFS = {
 	// SKELETON ENEMY --------------------
 	skeleton: {
 		name: 'Skeleton',
-		health: 15,
+		health: 12,
 		armor: 1,
 		speed: 25,
 		// size: 64,
@@ -1236,7 +1237,7 @@ const SQUAD_DEFS = {
 	imperial_squad: {
 		name: 'Crossbow Squad',
 		faction: 'imperial',
-		cost: 1300,
+		cost: 1400,
 		pros: ['Long range volleys', 'Armored'],
 		cons: ['Slow to reload'],
 		startingTroops: [
@@ -1254,7 +1255,7 @@ const SQUAD_DEFS = {
 	wizard_squad: {
 		name: 'Wizard Squad',
 		faction: 'spiritbound',
-		cost: 1400,
+		cost: 1300,
 		pros: ['Heavy hitting range'],
 		cons: ['Slow (they are old)'],
 		startingTroops: [
@@ -1270,7 +1271,7 @@ const SQUAD_DEFS = {
 	elf_squad: {
 		name: 'Elven Archers',
 		faction: 'spiritbound',
-		cost: 1200,
+		cost: 1000,
 		pros: [],
 		cons: [],
 		startingTroops: [
@@ -1287,7 +1288,7 @@ const SQUAD_DEFS = {
 	elf_sword_squad: {
 		name: 'Elven Swordsmen',
 		faction: 'spiritbound',
-		cost: 800,
+		cost: 1000,
 		pros: [],
 		cons: [],
 		startingTroops: [
@@ -1321,9 +1322,9 @@ const SQUAD_DEFS = {
 	steamPunk_ranged: {
 		name: 'Brass Riflemen',
 		faction: 'steampunk',
-		cost: 1200,
-		pros: ['Longest range', 'Fast firing'],
-		cons: ['Fragile'],
+		cost: 1400,
+		pros: ['Longest range'],
+		cons: ['Fragile', 'Slow firing'],
 		startingTroops: [
 			{ troop: 'rifleman', count: 4 }
 		],
@@ -1356,7 +1357,7 @@ const SQUAD_DEFS = {
 	steampunk_inventor: {
 		name: 'Inventors',
 		faction: 'steampunk',
-		cost: 1400,
+		cost: 1300,
 		pros: ['High damage', 'Good mobility'],
 		cons: ['Low health'],
 		startingTroops: [
@@ -1374,7 +1375,7 @@ const SQUAD_DEFS = {
 	dragon_squad: {
 		name: 'Dragon',
 		faction: 'spiritbound',
-		cost: 2000,
+		cost: 2500,
 		pros: ['High damage', 'Good armor', 'Fast movement'],
 		cons: ['Expensive', 'Requires special training'],
 		startingTroops: [
@@ -1389,7 +1390,7 @@ const SQUAD_DEFS = {
 	reaper_squad: {
 		name: 'Reapers',
 		faction: 'enemy_faction',
-		cost: 1200,
+		cost: 1400,
 		pros: ['High damage', 'Fast movement'],
 		cons: ['Low health'],
 		startingTroops: [
@@ -1405,7 +1406,7 @@ const SQUAD_DEFS = {
 	goblin_squad: {
 		name: 'Goblins',
 		faction: 'enemy_faction',
-		cost: 1000,
+		cost: 800,
 		pros: ['Fast movement', 'Low cost'],
 		cons: ['Low health', 'Low damage'],
 		startingTroops: [
@@ -1422,7 +1423,7 @@ const SQUAD_DEFS = {
 	skeleton_squad: {
 		name: 'Skeletons',
 		faction: 'enemy_faction',
-		cost: 1200,
+		cost: 1000,
 		pros: ['High damage', 'Good armor'],
 		cons: ['Slow movement'],
 		startingTroops: [
@@ -1441,14 +1442,14 @@ const SQUAD_DEFS = {
 const ABILITY_DEFS = {
 	heal_area: {
 		name: "Heal Area",
-		heal: 10,
+		heal: 7,
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.OWN,
 		target: AbilityTarget.AREA,
 		radius: 100,
 		faction: 'imperial',
-		cooldown: 5,
-		cost: 1500,
+		cooldown: 8,
+		cost: 800,
 		icon: new Visual(function (cols) {
 			fill(0, 255, 0);
 			strokeWeight(0);
@@ -1468,8 +1469,8 @@ const ABILITY_DEFS = {
 		target: AbilityTarget.SQUAD,
 		radius: 100,
 		faction: 'imperial',
-		cooldown: 5,
-		cost: 2000,
+		cooldown: 15,
+		cost: 1500,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['knight'];
 			let scaleFactor = (32 / cut.w) * 0.8;
@@ -1515,7 +1516,8 @@ const ABILITY_DEFS = {
 		team: AbilityTeam.NONE,
 		target: AbilityTarget.POINT,
 		faction: 'spiritbound',
-		cooldown: 10,
+		cooldown: 20,
+		cost: 2500,
 		radius: 56,
 		radiusY: 28,
 		icon: new Visual(function (cols) {
@@ -1545,8 +1547,8 @@ const ABILITY_DEFS = {
 		team: AbilityTeam.OWN,
 		target: AbilityTarget.SQUAD,
 		faction: 'spiritbound',
-		cooldown: 5,
-		cost: 1000,
+		cooldown: 15,
+		cost: 2000,
 		icon: new Visual(function (cols) {
 			fill(0, 0, 255);
 			strokeWeight(0);

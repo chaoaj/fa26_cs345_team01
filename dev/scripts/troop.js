@@ -344,7 +344,7 @@ class Troop {
 		// Update weapon targets and attack
 		for (const weapon of this.weapons) {
 			let nve = this.getNearestValidEnemy(weapon, mode.troops, this.facingLeft);
-			weapon.reload = Math.max(0, weapon.reload - dt);
+			weapon.reload = Math.max(0, weapon.reload - (dt * this.calcReload));
 
 			if (!this.checkTarget(weapon, weapon.target)) {
 				weapon.target = nve;
