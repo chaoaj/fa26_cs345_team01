@@ -1107,7 +1107,7 @@ const PROGRESS_DEFS = {
             {
                 type: 'abilityCost',
                 ability: 'reinforce_squad',
-                value: -0.25,
+                value: -0.5,
                 percent: true
             },
             {
@@ -1956,7 +1956,7 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'ap',
                 troop: 'wizard',
-                value: 2
+                value: 5
             },
             {
                 type: 'buff',
