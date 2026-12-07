@@ -223,6 +223,9 @@ class Camera {
  * @returns {boolean}   always false 
  */
 function mouseWheel(event) {
+    if (mode instanceof ProgressionScreen) {
+        return mode.mouseWheel(event);
+    }
     if (mode.finished) return;
     // World position underneath the mouse before zooming
     const before = camera.screenToWorld(scaledMouse.x, scaledMouse.y);

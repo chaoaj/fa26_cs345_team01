@@ -99,6 +99,32 @@ class ProgressionScreen {
         return true;
     }
 
+    mouseWheel(event) {
+        for (const tree of treeEntries) {
+            if (tree.mouseWheel(event))
+                return false;
+        }
+    }
+
+    mouseReleased() {
+        for (const tree of treeEntries) {
+            tree.mouseReleased();
+        }
+    }
+
+    mouseDragged() {
+        for (const tree of treeEntries) {
+            tree.mouseDragged();
+        }
+    }
+
+    mouseWheel(event) {
+        for (const tree of treeEntries) {
+            if (tree.mouseWheel(event))
+                return false;
+        }
+    }
+
     isOver(x, y, w, h) {
         return scaledMouse.x >= x &&
             scaledMouse.x <= x + w &&
@@ -121,11 +147,19 @@ class ProgressTree {
         this.targetDetails = false;
 
         // Dimensions
-        this.nodeSize = 55;
+        this.nodeSize = 48;
         this.headerHeight = 64;
+        this.footerHeight = 85;
 
-        this.gap = 22.5;
+        this.gap = 18;
         this.spacing = this.nodeSize + this.gap;
+
+        this.scrollY = 0;
+        this.maxScrollY = 0;
+        this.scrollSpeed = 40;
+        this.scrollBarWidth = 8;
+        this.scrollBarDragging = false;
+        this.scrollBarDragOffset = 0;
 
         this.nodes = [];
         this.edges = [];
@@ -133,11 +167,55 @@ class ProgressTree {
 
         this.btnWidth = BUTTON_OBJECTS.blueButton.w;
         this.btnHeight = BUTTON_OBJECTS.blueButton.h;
-        this.backX = this.x - this.btnWidth - 5;
-        this.btnY = this.y + this.height - this.btnHeight - 10;
-        this.confirmX = this.x + 5;
 
         this.layout();
+    }
+
+    get height() {
+        return this.minHeight;
+    }
+
+    get treeTop() {
+        return this.y + this.headerHeight;
+    }
+
+    get treeBottom() {
+        return this.y + this.height - this.footerHeight;
+    }
+
+    get treeHeight() {
+        return Math.max(0, this.treeBottom - this.treeTop);
+    }
+
+    get contentHeight() {
+        const nodeBottom = Math.max(
+            ...this.nodes.map(n => n.y + this.nodeSize / 2)
+        );
+
+        return nodeBottom - this.treeTop;
+    }
+
+    updateScroll() {
+        this.maxScrollY = Math.max(
+            0,
+            this.contentHeight - this.treeHeight
+        );
+
+        this.scrollY = constrain(
+            this.scrollY,
+            0,
+            this.maxScrollY + this.gap
+        );
+
+        this.scrollBarH = this.contentHeight > 0
+            ? Math.max(20, this.treeHeight * this.treeHeight / this.contentHeight)
+            : this.treeHeight;
+
+        this.scrollBarH = Math.min(this.treeHeight, this.scrollBarH);
+
+        this.scrollBarY = this.maxScrollY > 0
+            ? this.scrollY / this.maxScrollY * (this.treeHeight - this.scrollBarH)
+            : 0;
     }
 
     tick(dt) {
@@ -267,6 +345,11 @@ class ProgressTree {
         for (const position of this.nodes) {
             position.x += offset;
         }
+
+        this.backX = this.x - this.btnWidth - 5;
+        this.confirmX = this.x + 5;
+        this.btnY = this.treeBottom + (this.footerHeight - this.btnHeight) / 2;
+        this.updateScroll();
     }
 
     drawHeader() {
@@ -310,6 +393,28 @@ class ProgressTree {
         );
 
         pop();
+    }
+
+    drawScrollBar() {
+        if (this.maxScrollY <= 0)
+            return;
+
+        const x = this.x + this.maxWidth / 2 - this.scrollBarWidth - 3;
+        const y = this.treeTop;
+
+        // Track
+        noStroke();
+        fill(20, 20, 35, 150);
+        rect(x, y, this.scrollBarWidth, this.treeHeight);
+
+        // Thumb
+        fill(this.scrollBarDragging ? 255 : 150);
+        rect(
+            x,
+            y + this.scrollBarY,
+            this.scrollBarWidth,
+            this.scrollBarH
+        );
     }
 
     draw() {
@@ -420,40 +525,53 @@ class ProgressTree {
             textSize(16);
             text("Back", this.backX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
         } else {
-            // Connections
+            // Clip to tree viewport only
+            drawingContext.save();
+            drawingContext.beginPath();
+            drawingContext.rect(
+                this.x - this.maxWidth / 2,
+                this.treeTop,
+                this.maxWidth,
+                this.treeHeight
+            );
+            drawingContext.clip();
+
+            // Scroll tree contents
+            push();
+            translate(0, -this.scrollY);
+
             for (const edge of this.edges) {
                 this.drawLine(edge.from, edge.to);
             }
 
-            // Nodes
             for (const position of this.nodes) {
                 this.drawNode(position);
             }
+
+            pop();
+            drawingContext.restore();
+
+            // Fixed footer
             noStroke();
             fill(60, 60, 85);
-            const w = this.maxWidth / 2;
-            const h = this.height / 2;
 
-            const x = this.x - this.maxWidth / 2 + w;
-            const y = this.y + h;
-            beginShape();
-            vertex(x + w, this.btnY);
-            vertex(x + w, y + h - 5);
-            vertex(x + w - 5, y + h - 5);
-            vertex(x + w - 5, y + h);
-            vertex(x + w - 10, y + h);
-            vertex(x + w - 10, y + h + 5);
-            vertex(x - w + 10, y + h + 5);
-            vertex(x - w + 10, y + h);
-            vertex(x - w + 5, y + h);
-            vertex(x - w + 5, y + h - 5);
-            vertex(x - w, y + h - 5);
-            vertex(x - w, this.btnY);
-            endShape(CLOSE);
+            const w = this.maxWidth / 2;
+            const y = this.treeBottom + this.footerHeight / 2;
+
+            rectMode(CENTER);
+            rect(this.x, y, this.maxWidth - 20, this.footerHeight - 10);
+            rectMode(CORNER);
+
             fill(255);
             textSize(24);
             textAlign(CENTER, CENTER);
-            text(`Victory Points: ${this.root.victoryPoints}`, this.x, (this.y + this.height + this.btnY) / 2);
+
+            text(
+                `Victory Points: ${this.root.victoryPoints}`,
+                this.x,
+                y
+            );
+            this.drawScrollBar();
         }
         pop();
     }
@@ -492,17 +610,6 @@ class ProgressTree {
         vertex(x - w, y - h + 5);
         vertex(x - w + 5, y - h + 5);
         endShape(CLOSE);
-    }
-
-    get height() {
-        const nodeBottom = Math.max(
-            ...this.nodes.map(n => n.y + this.nodeSize / 2)
-        );
-
-        return Math.max(
-            nodeBottom - this.y,
-            this.minHeight
-        );
     }
 
     drawLine(from, to) {
@@ -544,7 +651,21 @@ class ProgressTree {
                 fill(node.hvrColor);
             else fill(75, 80, 110);
             stroke(255);
-        } else if (this.flip >= 1 && this.isOver(x - this.nodeSize / 2, y - this.nodeSize / 2, this.nodeSize, this.nodeSize)) {
+        } else if (
+            this.flip >= 1 &&
+            this.isOver(
+                this.x - this.maxWidth / 2,
+                this.treeTop,
+                this.maxWidth,
+                this.treeHeight
+            ) &&
+            this.isOver(
+                x - this.nodeSize / 2,
+                y - this.scrollY - this.nodeSize / 2,
+                this.nodeSize,
+                this.nodeSize
+            )
+        ) {
             this.anyHovered = true;
             if (node.hvrColor)
                 fill(node.hvrColor);
@@ -568,8 +689,6 @@ class ProgressTree {
             else fill(45, 45, 70);
             stroke(150);
         }
-        // drawingContext.shadowColor = "transparent";
-        // rectMode(CENTER);
         const wh = this.nodeSize / 2;
         beginShape();
         if (!node.unlocked) {
@@ -601,19 +720,12 @@ class ProgressTree {
         vertex(x + wh, y - wh + 10);
         endShape(CLOSE);
 
-        // rect(
-        //     x,
-        //     y,
-        //     this.nodeSize,
-        //     this.nodeSize,
-        //     8
-        // );
-
         // Node icon
         if (node.icon) {
             push();
 
             translate(x, y);
+            scale(0.8)
             node.icon.draw();
 
             pop();
@@ -642,18 +754,13 @@ class ProgressTree {
     mousePressed() {
         if (this.flip < 1)
             return false;
+
         // Detail view
         if (this.selectedNode) {
             const node = this.selectedNode;
 
-            // Unlock button
             if (!node.unlocked &&
-                this.isOver(
-                    this.confirmX,
-                    this.btnY,
-                    this.btnWidth,
-                    this.btnHeight
-                )) {
+                this.isOver(this.confirmX, this.btnY, this.btnWidth, this.btnHeight)) {
                 if (node.unlockable) {
                     node.unlock();
                     this.backToTree();
@@ -661,13 +768,7 @@ class ProgressTree {
                 return true;
             }
 
-            // Back button
-            if (this.isOver(
-                this.backX,
-                this.btnY,
-                this.btnWidth,
-                this.btnHeight
-            )) {
+            if (this.isOver(this.backX, this.btnY, this.btnWidth, this.btnHeight)) {
                 this.backToTree();
                 return true;
             }
@@ -675,13 +776,51 @@ class ProgressTree {
             return false;
         }
 
-        // Tree view: check node clicks
+        // Scrollbar interaction
+        if (this.maxScrollY > 0) {
+            const barX = this.x + this.maxWidth / 2 - this.scrollBarWidth - 3;
+            const barY = this.treeTop + this.scrollBarY;
+
+            if (this.isOver(
+                barX - 4,
+                this.treeTop,
+                this.scrollBarWidth + 8,
+                this.treeHeight
+            )) {
+                this.scrollBarDragging = true;
+
+                if (this.isOver(
+                    barX - 4,
+                    barY,
+                    this.scrollBarWidth + 8,
+                    this.scrollBarH
+                )) {
+                    this.scrollBarDragOffset = scaledMouse.y - barY;
+                } else {
+                    this.scrollBarDragOffset = this.scrollBarH / 2;
+                    this.dragScrollBar();
+                }
+
+                return true;
+            }
+        }
+
+        // Tree viewport
+        if (!this.isOver(
+            this.x - this.maxWidth / 2,
+            this.treeTop,
+            this.maxWidth,
+            this.treeHeight
+        )) {
+            return false;
+        }
+
         for (const position of this.nodes) {
             const { node, x, y } = position;
 
             if (this.isOver(
                 x - this.nodeSize / 2,
-                y - this.nodeSize / 2,
+                y - this.scrollY - this.nodeSize / 2,
                 this.nodeSize,
                 this.nodeSize
             )) {
@@ -692,8 +831,62 @@ class ProgressTree {
 
         return false;
     }
+
+    dragScrollBar() {
+        const availableTrack = this.treeHeight - this.scrollBarH;
+
+        if (availableTrack <= 0)
+            return;
+
+        const thumbY = constrain(
+            scaledMouse.y - this.treeTop - this.scrollBarDragOffset,
+            0,
+            availableTrack
+        );
+
+        this.scrollY = thumbY / availableTrack * this.maxScrollY;
+
+        this.updateScroll();
+    }
+
+    mouseDragged() {
+        if (!this.scrollBarDragging)
+            return false;
+
+        this.dragScrollBar();
+        return true;
+    }
+
+    mouseReleased() {
+        this.scrollBarDragging = false;
+    }
+
+    mouseWheel(event) {
+        if (this.selectedNode || this.flip < 1)
+            return false;
+
+        if (!this.isOver(
+            this.x - this.maxWidth / 2,
+            this.treeTop,
+            this.maxWidth,
+            this.treeHeight
+        )) {
+            return false;
+        }
+
+        this.scrollY = constrain(
+            this.scrollY + event.delta * this.scrollSpeed / 80,
+            0,
+            this.maxScrollY + this.gap
+        );
+        this.scrollBarY = this.maxScrollY > 0
+            ? this.scrollY / this.maxScrollY * (this.treeHeight - this.scrollBarH)
+            : 0;
+        return true;
+    }
 }
 
+// Turn string into array of strings for knowing line wrap in advance
 function wrap(str, font, size, width) {
     if (width <= 0)
         return str.split('\n');
