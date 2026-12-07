@@ -674,6 +674,39 @@ const WEAPON_DEFS = {
 		})
 	},
 
+	machine_gun: {
+		name: 'Machine Gun',
+		type: 'projectile',
+		damage: 2,
+		ap: 2,
+		attackSpeed: 0.25,
+		range: 800,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['bullet'];
+				let scaleFactor = 1.5;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 800,
+			accuracy: 80,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
+		},
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['steam_rifle'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
 	// pistol weapon (STEAMPUNK)
 	pistol: {
 		name: 'Pistol',
@@ -1051,7 +1084,8 @@ const TROOP_DEFS = {
 			}
 		]
 	},
-
+ 
+	//	,
 	// RIFLEMAN TROOP (STEAMPUNK) -------------------
 	rifleman: {
 		name: 'Rifleman',
@@ -1072,6 +1106,32 @@ const TROOP_DEFS = {
 		weapons: [
 			{
 				weapon: 'steam_musket',
+				offset: new Position(35, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	machineGunner: {
+		name: 'Machine Gunner',
+		health: 8,
+		armor: 1,
+		static: true,
+		canTurn: true,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let cut = TROOP_OBJECTS['rifleman'];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'machine_gun',
 				offset: new Position(35, 10),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
@@ -1454,6 +1514,21 @@ const SQUAD_DEFS = {
 		]
 	},
 
+	machine_gun_nest: {
+		name: 'Machine Gun Nest',
+		faction: 'steampunk',
+		cost: 1400,
+		base: true,
+		pros: ['Rapid fire'],
+		cons: ['Fragile', 'Low accuracy'],
+		startingTroops: [
+			{ troop: 'machineGunner', count: 1 }
+		],
+		formation: [
+			new Position(0, 0)
+		]
+	},
+
 	// imperial axe soldier squad
 	imperial_axe: {
 		name: 'Axe Soldiers',
@@ -1791,6 +1866,48 @@ const ABILITY_DEFS = {
 			ellipse(0, 0, 80);
 		})
 	},
+	steam_blast: {
+		name: "Steam Blast",
+		dot: 2,
+		slow: 0.5,
+		weaken: 1,
+		length: 4,
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.ENEMY,
+		target: AbilityTarget.AREA,
+		radius: 120,
+		faction: 'steampunk',
+		cooldown: 8,
+		cost: 2000,
+		visualTime: 1,
+		icon: new Visual(function (cols, maxtime) {
+			const cut = TROOP_OBJECTS.blue_flame;
+			const scaleFactor = 28 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			tint(255, 128);
+			imageMode(CENTER);
+			rotate(Math.PI / 2);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			noTint();
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			const elapsed = maxtime - cols;
+			const cut = TROOP_OBJECTS.blue_flame;
+			const scaleFactor = (30 * (elapsed / maxtime) / cut.w) * 0.8 + 15;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			tint(255, 128 * cols / maxtime);
+			imageMode(CENTER);
+			rotate(Math.PI / 2);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, -30, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			noTint();
+		})
+	},
 	artillery_barrage: {
 		name: "Artillery Barrage",
 		dot: 10,
@@ -1872,6 +1989,38 @@ const ABILITY_DEFS = {
 			}
 
 			noTint();
+		})
+	},
+	sentry: {
+		name: "Deploy Sentry",
+		spawns: 'machine_gun_nest',
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.POINT,
+		faction: 'steampunk',
+		cooldown: 20,
+		cost: 2500,
+		radius: 56,
+		radiusY: 28,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bullet'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            // rotate(3 * Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(255, 0, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 80);
 		})
 	},
 }

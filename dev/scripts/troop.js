@@ -16,6 +16,8 @@ class TroopBase {
 		this.weapons = data.weapons ?? [];
 		this.visual = data.visual ?? null;
 		this.static = data.static ?? false;
+		if (this.static)
+			this.canTurn = data.canTurn ?? false;
 		this.baseSize = data.base ?? BASES.DEFAULT;
 		this.size = this.baseSize.imageW;
 		this.sizeY = this.baseSize.imageH;
@@ -340,7 +342,7 @@ class Troop {
 				}
 			}
 		}
-		if (target && (!this.moveTo || this.moveToTarget) && !this.base.static) {
+		if (target && (!this.moveTo || this.moveToTarget) && (!this.base.static || this.base.canTurn)) {
 			const angle = this.position.angleTo(target.position);
 			this.position.angle = Math.cos(angle) < 0 ? Math.PI : 0;
 		}
