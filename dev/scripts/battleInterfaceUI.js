@@ -25,7 +25,7 @@ class BattleInterfaceUI {
         this.bottomBar = 0;
 
         // Placeholders until the game has real state for these
-        this.currency = 0;
+        this.currency = (2000 + saveData.startingCurrency) * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
         this.wave = 1;
         this.waveTime = 0; // seconds left in the wave
 

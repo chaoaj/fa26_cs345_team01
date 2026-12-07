@@ -89,7 +89,6 @@ class GameScreen {
 
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
-		this.ui.currency = (5000 + saveData.startingCurrency) * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
 		this.ui.waveInterval = 90;

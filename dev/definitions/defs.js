@@ -1270,7 +1270,7 @@ const SQUAD_DEFS = {
 
 	// elf squad
 	elf_squad: {
-		name: 'Elf Squad',
+		name: 'Elven Archers',
 		faction: 'spiritbound',
 		cost: 1200,
 		pros: [],
@@ -1287,7 +1287,7 @@ const SQUAD_DEFS = {
 
 	// elf squad
 	elf_sword_squad: {
-		name: 'Elf Squad',
+		name: 'Elven Swordsmen',
 		faction: 'spiritbound',
 		cost: 800,
 		pros: [],
