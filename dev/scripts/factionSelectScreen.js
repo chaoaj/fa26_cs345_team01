@@ -21,6 +21,7 @@ class Faction {
         this.colors = { primary, accent };
         this.squads = squads;
         this.rootNode = root;
+        saveData.startingCurrency[this.id] = 0;
         factions[id] = this
     }
 }

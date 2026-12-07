@@ -7,7 +7,7 @@ const saveData = {
     squadUnlocks: new Set(),
     upgradeUnlocks: new Set(),
     factionUnlocks: new Set(),
-    startingCurrency: 0,
+    startingCurrency: {},
     blockedNodes: new Set()
 };
 
@@ -79,7 +79,7 @@ this.icon = typeof data.icon === 'string'
                     result.push(['Unlock Faction', factions[effect.value]?.name ?? 'N/A']);
                     break;
                 case 'currency':
-                    result.push(['Extra Starting Currency', effect.value]);
+                    result.push([`${factions[effect.faction].name} Starting Currency`, effect.value]);
                     break;
                 case 'buff':
                     let buffName = '';
@@ -166,7 +166,7 @@ this.icon = typeof data.icon === 'string'
                     saveData.upgradeUnlocks.add(effect.value)
                     break;
                 case 'currency':
-                    saveData.startingCurrency += effect.value;
+                    saveData.startingCurrency[effect.faction ?? 'imperial'] += effect.value;
                     break;
                 case 'unlockFaction':
                     saveData.factionUnlocks.add(effect.value);
@@ -185,7 +185,7 @@ this.icon = typeof data.icon === 'string'
                             troop.speed *= (1 + effect.value);
                             break;
                         case 'attackSpeed':
-                            troop.reloadSpeed *= (1 - effect.value);
+                            troop.reloadSpeed *= (1 + effect.value);
                             break;
                         case 'range':
                             troop.range *= (1 + effect.value);
