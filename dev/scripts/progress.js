@@ -25,7 +25,9 @@ class ProgressNode {
         } else {
             this.parentNode = data.parentNode;
         }
-        this.icon = data.icon;
+this.icon = typeof data.icon === 'string'
+    ? PROGRESS_DEFS[data.icon]?.icon
+    : data.icon;
         this.bgColor = data.bgColor ?? null;
         this.hvrColor = data.hvrColor ?? this.bgColor;
         this.effects = data.effects;
@@ -104,6 +106,9 @@ class ProgressNode {
                         case 'ap':
                             buffName = 'Armor Piercing';
                             break;
+                        case 'accuracy':
+                            buffName = 'Accuracy';
+                            break;
                     }
                     result.push([`${troopBases[effect.troop].name} ${buffName}`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percent ? 100 : 1))}${percent ? '%' : ''}`]);
                     break;
@@ -179,6 +184,9 @@ class ProgressNode {
                         case 'ap':
                             troop.ap += effect.value;
                             break;
+                        case 'accuracy':
+                            troop.accuracy += effect.value;
+                            break;
                     }
                     break;
                 case 'squadCost':
@@ -191,7 +199,7 @@ class ProgressNode {
                     const ability = abilities[effect.ability];
                     const percentReduction = effect.percent ?? false;
                     const costVal = percentReduction ? effect.value * ability.cost : effect.value;
-                    ability.cost += val;
+                    ability.cost += costVal;
                     break;
                 case 'weapon':
                     const troopBase = troopBases[effect.troop];
@@ -230,6 +238,8 @@ class ProgressNode {
 }
 
 const PROGRESS_DEFS = {
+    // IMPERIAL
+    // lvl 0
     unlockImperial: {
         name: 'Unlock Imperial Faction',
         cost: 0,
@@ -276,38 +286,11 @@ const PROGRESS_DEFS = {
             }
         ]
     },
-    healArea: {
-        name: 'Heal Area',
-        cost: 1,
-        parentNode: 'unlockImperial',
-        // bgColor: [80, 120, 70],
-        // hvrColor: [120, 170, 100],
-        icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
-            }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 52 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
-        }),
-        effects: [
-            {
-                type: 'unlockAbility',
-                value: 'heal_area'
-            },
-        ]
-    },
+    // lvl 1
     conscription: {
         name: 'Conscription',
-        cost: 1,
-        parentNode: 'healArea',
+        cost: 2,
+        parentNode: 'unlockImperial',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
@@ -330,9 +313,32 @@ const PROGRESS_DEFS = {
             }
         ]
     },
+    healArea: {
+        name: 'Heal Area',
+        cost: 1,
+        parentNode: 'unlockImperial',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['wand'];
+            let scaleFactor = 60 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'heal_area'
+            },
+        ]
+    },
     buffKnights: {
-        name: 'Plate Armor',
-        cost: 2,
+        name: 'Knightly Training',
+        cost: 1,
         parentNode: 'unlockImperial',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -352,116 +358,6 @@ const PROGRESS_DEFS = {
                 buffType: 'armor',
                 troop: 'basic',
                 value: 2
-            },
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'spearman',
-                value: 1
-            },
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'crossbowman',
-                value: 1
-            },
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'axeSoldier',
-                value: 1
-            }
-        ]
-    },
-    buffKnights2: {
-        name: 'Mass Production',
-        cost: 2,
-        parentNode: 'buffKnights',
-        // bgColor: [80, 120, 70],
-        // hvrColor: [120, 170, 100],
-        icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['sword'];
-            let scaleFactor = 56 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
-        }),
-        effects: [
-            {
-                type: 'squadCost',
-                squad: 'basic_squad',
-                value: -0.25,
-                percent: true
-            },
-            {
-                type: 'squadCost',
-                squad: 'imperial_axe',
-                value: -0.25,
-                percent: true
-            },
-            {
-                type: 'squadCost',
-                squad: 'spear_squad',
-                value: -200
-            },
-            {
-                type: 'squadCost',
-                squad: 'imperial_squad',
-                value: -200
-            },
-            {
-                type: 'block',
-                value: 'buffKnights3'
-            }
-        ]
-    },
-    buffKnights3: {
-        name: 'Master Craftsmen',
-        cost: 2,
-        parentNode: 'buffKnights',
-        // bgColor: [80, 120, 70],
-        // hvrColor: [120, 170, 100],
-        icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['sword'];
-            let scaleFactor = 56 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
-        }),
-        effects: [
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'basic',
-                value: 2
-            },
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'crossbowman',
-                value: 2
-            },
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'spearman',
-                value: 2
-            },
-            {
-                type: 'buff',
-                buffType: 'armor',
-                troop: 'axeSoldier',
-                value: 2
-            },
-            {
-                type: 'block',
-                value: 'buffKnights2'
             }
         ]
     },
@@ -472,7 +368,7 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['axeSoldierWalk'][0];
+            const cut = TROOP_OBJECTS['axeSoldier'];
             let scaleFactor = 38 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
@@ -488,53 +384,12 @@ const PROGRESS_DEFS = {
             },
         ]
     },
-    buffAxemen: {
-        name: 'Great Axes',
-        cost: 2,
-        parentNode: 'unlockAxemen',
-        // bgColor: [80, 120, 70],
-        // hvrColor: [120, 170, 100],
-        icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 20 - i * 1.5);
-                circle(0, 0, 4.5 * i);
-            }
-            const cut = TROOP_OBJECTS['axe'];
-            let scaleFactor = 28 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 2, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
-        }),
-        effects: [
-            {
-                type: 'weapon',
-                index: 0,
-                troop: 'axeSoldier',
-                value: {
-                    weapon: 'battleaxe',
-                    offset: new Position(25, -5),
-                    startingAngle: 0,
-                    turnRange: [-Math.PI, Math.PI]
-                }
-            },
-            {
-                type: 'buff',
-                buffType: 'health',
-                troop: 'axeSoldier',
-                value: 5
-            }
-        ]
-    },
     unlockCrossbowmen: {
         name: 'Crossbowmen',
         cost: 1,
         parentNode: 'unlockImperial',
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['crossbowmanWalk'][0];
+            const cut = TROOP_OBJECTS['crossbowman'];
             let scaleFactor = 52 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
@@ -550,41 +405,336 @@ const PROGRESS_DEFS = {
             },
         ]
     },
-    buffCrossbowman: {
-        name: 'Repeating Crossbows',
-        cost: 2,
-        parentNode: 'unlockCrossbowmen',
+    // lvl 2
+    veterans: {
+        name: 'Veteran Soldiers',
+        cost: 1,
+        parentNode: 'conscription',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['crossbow'];
-            let scaleFactor = 64 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.crossbow;
+			const cut2 = TROOP_OBJECTS.spear;
+            const scaleFactor = 56 / cut.w;
+            const scaleFactor2 = 42 / cut2.h;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            const dest2W = cut2.w * scaleFactor2;
+            const dest2H = cut2.h * scaleFactor2;
             imageMode(CENTER);
+            rotate(-Math.PI / 4);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 6, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 0, -1, dest2W, dest2H, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 8, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
             {
                 type: 'buff',
-                buffType: 'speed',
-                troop: 'crossbowman',
-                value: 0.25
+                buffType: 'health',
+                troop: 'spearman',
+                value: 3
             },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'crossbowman',
+                value: 3
+            }
+        ]
+    },
+    rations: {
+        name: 'Rations',
+        cost: 1,
+        parentNode: 'healArea',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['crossbowman'];
+            let scaleFactor = 52 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'basic_squad',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'spear_squad',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_squad',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_axe',
+                value: -0.05,
+                percent: true
+            }
+        ]
+    },
+    heaterShields: {
+        name: 'Heater Shields',
+        cost: 1,
+        parentNode: 'buffKnights',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = BUTTON_OBJECTS.shieldEmblem;
+            let scaleFactor = 24 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof buttonSprites !== 'undefined' && buttonSprites && buttonSprites.width > 0) {
+                image(buttonSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'basic',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'spearman',
+                value: 1
+            }
+        ]
+    },
+    heavyInfantry: {
+        name: 'Heavy Infantry',
+        cost: 1,
+        parentNode: 'unlockAxemen',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['axeSoldier'];
+            let scaleFactor = 38 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'basic',
+                value: 3
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'axeSoldier',
+                value: 3
+            }
+        ]
+    },
+    bolts: {
+        name: 'Improved Bolts',
+        cost: 1,
+        parentNode: 'unlockCrossbowmen',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bolt'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'crossbowman',
+                value: 1
+            }
+        ]
+    }, 
+    // lvl 3
+    drills: {
+        name: 'Regular Drills',
+        cost: 1,
+        parentNode: 'veterans',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS.crossbow;
+			const cut2 = TROOP_OBJECTS.spear;
+            const scaleFactor = 56 / cut.w;
+            const scaleFactor2 = 42 / cut2.h;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            const dest2W = cut2.w * scaleFactor2;
+            const dest2H = cut2.h * scaleFactor2;
+            imageMode(CENTER);
+            rotate(-Math.PI / 4);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -1, dest2W, dest2H, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 8, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
             {
                 type: 'buff',
                 buffType: 'attackSpeed',
                 troop: 'crossbowman',
-                value: 0.25
+                value: 0.05
+            },
+            {
+                type: 'buff',
+                buffType: 'accuracy',
+                troop: 'crossbowman',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'spearman',
+                value: 0.05
+            }
+        ]
+    },
+    salarium: {
+        name: 'Salarium',
+        cost: 1,
+        parentNode: 'rations',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['crossbowman'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 2.5, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, -2, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'currency',
+                faction: 'imperial',
+                value: 250
+            }
+        ]
+    },
+    shieldWall: {
+        name: 'Shield Wall',
+        cost: 1,
+        parentNode: 'heaterShields',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = BUTTON_OBJECTS.shieldEmblem;
+            const scaleFactor = 24 / cut.w;
+            const smallScaleFactor = 16 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            const sDestW = cut.w * smallScaleFactor;
+            const sDestH = cut.h * smallScaleFactor;
+            imageMode(CENTER);
+            if (typeof buttonSprites !== 'undefined' && buttonSprites && buttonSprites.width > 0) {
+                image(buttonSprites, -14, -1, sDestW, sDestH, cut.x, cut.y, cut.w, cut.h);
+                image(buttonSprites, 14, -1, sDestW, sDestH, cut.x, cut.y, cut.w, cut.h);
+                image(buttonSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'basic',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'spearman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'spearman',
+                value: -0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'basic',
+                value: -0.1
+            }
+        ]
+    },
+    plateArmor: {
+        name: 'Plate Armor',
+        cost: 1,
+        parentNode: 'heavyInfantry',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['axeSoldier'];
+            let scaleFactor = 38 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'axeSoldier',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'axeSoldier',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'axeSoldier',
+                value: -0.1
             }
         ]
     },
     volley: {
         name: 'Volley Fire',
         cost: 2,
-        parentNode: 'buffCrossbowman',
+        parentNode: 'bolts',
         icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['arrow'];
             let scaleFactor = 21 / cut.w;
@@ -605,6 +755,322 @@ const PROGRESS_DEFS = {
                 type: 'unlockAbility',
                 value: 'volley'
             },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'crossbowman',
+                value: 0.1
+            },
+        ]
+    },
+    // lvl 4
+    ncos: {
+        name: 'NCOs',
+        cost: 1,
+        parentNode: 'drills',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS.crossbow;
+			const cut2 = TROOP_OBJECTS.sword;
+            const scaleFactor = 56 / cut.w;
+            const scaleFactor2 = 48 / cut2.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            const dest2W = cut2.w * scaleFactor2;
+            const dest2H = cut2.h * scaleFactor2;
+            imageMode(CENTER);
+            rotate(-Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 8, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+            rotate(-Math.PI / 4);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -1, dest2W, dest2H, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'basic',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'spearman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'spearman',
+                value: 3
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'crossbowman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'crossbowman',
+                value: 2
+            }
+        ]
+    },
+    logistics: {
+        name: 'Standing Army',
+        cost: 1,
+        parentNode: 'salarium',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['crossbowman'];
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, -5.5, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 9.5, -7, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, -9.5, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 5, 3, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'basic_squad',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'spear_squad',
+                value: -0.1,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_squad',
+                value: -0.1,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'imperial_axe',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'abilityCost',
+                ability: 'heal_area',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'abilityCost',
+                ability: 'reinforce_squad',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'abilityCost',
+                ability: 'volley',
+                value: -0.05,
+                percent: true
+            }
+        ]
+    },
+    squires: {
+        name: 'Squires',
+        cost: 1,
+        parentNode: 'shieldWall',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['knight'];
+			const cut2 = TROOP_OBJECTS.sword;
+            let scaleFactor = 42 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                rotate(-Math.PI / 2)
+                image(troopSprites, 2, -2, destW, destH, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'basic',
+                value: 3
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'basic',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'basic',
+                value: 0.05
+            }
+        ]
+    },
+    greatWeapons: {
+        name: 'Great Weapons',
+        cost: 1,
+        parentNode: 'plateArmor',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            noStroke();
+            for (let i = 0; i < 10; i++) {
+                fill(255, 215, 0, 25 - i * 2);
+                circle(0, 0, 4.5 * i);
+            }
+            const cut = TROOP_OBJECTS['axe'];
+			const cut2 = TROOP_OBJECTS.sword;
+            const scaleFactor = 28 / cut.w;
+            const scaleFactor2 = 28 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            const dest2W = cut2.w * scaleFactor2;
+            const dest2H = cut2.h * scaleFactor2;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                rotate(-Math.PI / 2);
+                image(troopSprites, 2, -2, dest2W, dest2H, cut2.x, cut2.y, cut2.w, cut2.h);
+                rotate(Math.PI / 2);
+                image(troopSprites, 2, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'axeSoldier',
+                value: {
+                    weapon: 'battleaxe',
+                    offset: new Position(25, -5),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'basic',
+                value: {
+                    weapon: 'longsword',
+                    offset: new Position(26, 1),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+        ]
+    },
+    repeatingCrossbows: {
+        name: 'Repeating Crossbows',
+        cost: 2,
+        parentNode: 'volley',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bolt'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            // rotate(3 * Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'crossbowman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'crossbowman',
+                value: -0.5
+            },
+            {
+                type: 'buff',
+                buffType: 'accuracy',
+                troop: 'crossbowman',
+                value: -15
+            },
+        ]
+    },
+    // lvl 5
+    imperialArsenal: {
+        name: 'Imperial Arsenal',
+        cost: 2,
+        parentNode: 'logistics',
+        icon: new Visual(function (cols) {
+            const cut = BUTTON_OBJECTS.shieldEmblem;
+            const scaleFactor = 24 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof buttonSprites !== 'undefined' && buttonSprites && buttonSprites.width > 0) {
+                image(buttonSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+
+			const cutA = TROOP_OBJECTS.crossbow;
+			const cutA2 = TROOP_OBJECTS.spear;
+            const scaleFactorA = 42 / cutA.w;
+            const scaleFactorA2 = 36 / cutA2.h;
+            const destAW = cutA.w * scaleFactorA;
+            const destAH = cutA.h * scaleFactorA;
+            const dest2W = cutA2.w * scaleFactorA2;
+            const dest2H = cutA2.h * scaleFactorA2;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 8, -1, dest2W, dest2H, cutA2.x, cutA2.y, cutA2.w, cutA2.h);
+            }
+            rotate(-Math.PI / 2)
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 4, -8, destAW, destAH, cutA.x, cutA.y, cutA.w, cutA.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'abilityCost',
+                ability: 'heal_area',
+                value: -0.1,
+                percent: true
+            },
+            {
+                type: 'abilityCost',
+                ability: 'reinforce_squad',
+                value: -0.1,
+                percent: true
+            },
+            {
+                type: 'abilityCost',
+                ability: 'volley',
+                value: -0.1,
+                percent: true
+            }
         ]
     },
 

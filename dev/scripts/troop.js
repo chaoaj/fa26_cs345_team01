@@ -7,6 +7,7 @@ class TroopBase {
 		this.health = data.health ?? 10;
 		this.armor = data.armor ?? 0;
 		this.ap = 0;
+		this.accuracy = 0;
 		this.reloadSpeed = 1;
 		this.range = 1;
 		this.speed = data.speed ?? 50;
@@ -580,7 +581,7 @@ class Troop {
 				break;
 			case 'projectile':
 				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset);
-				const accuracy = baseWeapon.projectile.accuracy;
+				const accuracy = Math.min(baseWeapon.projectile.accuracy + this.base.accuracy, 100);
 				const variance = (1 - accuracy / 100) * Math.PI / 4;
 				const randomAngle = gameState.random.range(-variance, variance);
 				const tPos = target.hitPos;
