@@ -125,6 +125,10 @@ this.icon = typeof data.icon === 'string'
                     const percentRed = effect.percent ?? false;
                     result.push([`${abilities[effect.ability].name} Cost`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percentRed ? 100 : 1))}${percentRed ? '%' : ''}`]);
                     break;
+                case 'abilityCooldown':
+                    const percentCd = effect.percent ?? false;
+                    result.push([`${abilities[effect.ability].name} Cooldown`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percentCd ? 100 : 1))}${percentCd ? '%' : ''}`]);
+                    break;
                 case 'weapon':
                     let wepString = '\n';
                     const troopBase = troopBases[effect.troop];
@@ -208,6 +212,12 @@ this.icon = typeof data.icon === 'string'
                     const percentReduction = effect.percent ?? false;
                     const costVal = percentReduction ? effect.value * ability.cost : effect.value;
                     ability.cost += costVal;
+                    break;
+                case 'abilityCooldown':
+                    const abilityS = abilities[effect.ability];
+                    const percentCooldownReduction = effect.percent ?? false;
+                    const cooldownVal = percentCooldownReduction ? effect.value * abilityS.cooldown : effect.value;
+                    abilityS.cooldown += cooldownVal;
                     break;
                 case 'weapon':
                     const troopBase = troopBases[effect.troop];
@@ -297,7 +307,7 @@ const PROGRESS_DEFS = {
     // lvl 1
     conscription: {
         name: 'Conscription',
-        cost: 2,
+        cost: 3,
         parentNode: 'unlockImperial',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -323,7 +333,7 @@ const PROGRESS_DEFS = {
     },
     healArea: {
         name: 'Heal Area',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockImperial',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -346,7 +356,7 @@ const PROGRESS_DEFS = {
     },
     buffKnights: {
         name: 'Knightly Training',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockImperial',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -371,7 +381,7 @@ const PROGRESS_DEFS = {
     },
     unlockAxemen: {
         name: 'Axe Soldiers',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockImperial',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -394,7 +404,7 @@ const PROGRESS_DEFS = {
     },
     unlockCrossbowmen: {
         name: 'Crossbowmen',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockImperial',
         icon: new Visual(function (cols) {
             const cut = TROOP_OBJECTS['crossbowman'];
@@ -416,7 +426,7 @@ const PROGRESS_DEFS = {
     // lvl 2
     veterans: {
         name: 'Veteran Soldiers',
-        cost: 1,
+        cost: 2,
         parentNode: 'conscription',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -455,7 +465,7 @@ const PROGRESS_DEFS = {
     },
     rations: {
         name: 'Rations',
-        cost: 1,
+        cost: 4,
         parentNode: 'healArea',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -498,7 +508,7 @@ const PROGRESS_DEFS = {
     },
     heaterShields: {
         name: 'Heater Shields',
-        cost: 1,
+        cost: 3,
         parentNode: 'buffKnights',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -529,7 +539,7 @@ const PROGRESS_DEFS = {
     },
     heavyInfantry: {
         name: 'Heavy Infantry',
-        cost: 1,
+        cost: 2,
         parentNode: 'unlockAxemen',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -560,7 +570,7 @@ const PROGRESS_DEFS = {
     },
     bolts: {
         name: 'Improved Bolts',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockCrossbowmen',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -586,7 +596,7 @@ const PROGRESS_DEFS = {
     // lvl 3
     drills: {
         name: 'Regular Drills',
-        cost: 1,
+        cost: 4,
         parentNode: 'veterans',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -631,7 +641,7 @@ const PROGRESS_DEFS = {
     },
     salarium: {
         name: 'Salarium',
-        cost: 1,
+        cost: 2,
         parentNode: 'rations',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -656,7 +666,7 @@ const PROGRESS_DEFS = {
     },
     shieldWall: {
         name: 'Shield Wall',
-        cost: 1,
+        cost: 4,
         parentNode: 'heaterShields',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -704,7 +714,7 @@ const PROGRESS_DEFS = {
     },
     plateArmor: {
         name: 'Plate Armor',
-        cost: 1,
+        cost: 4,
         parentNode: 'heavyInfantry',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -741,7 +751,7 @@ const PROGRESS_DEFS = {
     },
     volley: {
         name: 'Volley Fire',
-        cost: 2,
+        cost: 4,
         parentNode: 'bolts',
         icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['arrow'];
@@ -774,7 +784,7 @@ const PROGRESS_DEFS = {
     // lvl 4
     ncos: {
         name: 'NCOs',
-        cost: 1,
+        cost: 5,
         parentNode: 'drills',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -833,7 +843,7 @@ const PROGRESS_DEFS = {
     },
     logistics: {
         name: 'Standing Army',
-        cost: 1,
+        cost: 5,
         parentNode: 'salarium',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -897,7 +907,7 @@ const PROGRESS_DEFS = {
     },
     squires: {
         name: 'Squires',
-        cost: 1,
+        cost: 5,
         parentNode: 'shieldWall',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -937,7 +947,7 @@ const PROGRESS_DEFS = {
     },
     greatWeapons: {
         name: 'Great Weapons',
-        cost: 1,
+        cost: 5,
         parentNode: 'plateArmor',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -990,7 +1000,7 @@ const PROGRESS_DEFS = {
     },
     repeatingCrossbows: {
         name: 'Repeating Crossbows',
-        cost: 2,
+        cost: 4,
         parentNode: 'volley',
         icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['bolt'];
@@ -1031,7 +1041,7 @@ const PROGRESS_DEFS = {
     // lvl 5
     imperialArsenal: {
         name: 'Imperial Arsenal',
-        cost: 2,
+        cost: 5,
         parentNode: 'logistics',
         icon: new Visual(function (cols) {
             const cut = BUTTON_OBJECTS.shieldEmblem;
@@ -1064,19 +1074,31 @@ const PROGRESS_DEFS = {
             {
                 type: 'abilityCost',
                 ability: 'heal_area',
-                value: -0.1,
+                value: -0.25,
                 percent: true
             },
             {
                 type: 'abilityCost',
                 ability: 'reinforce_squad',
-                value: -0.1,
+                value: -0.25,
+                percent: true
+            },
+            {
+                type: 'abilityCooldown',
+                ability: 'reinforce_squad',
+                value: -0.2,
                 percent: true
             },
             {
                 type: 'abilityCost',
                 ability: 'volley',
-                value: -0.1,
+                value: -0.25,
+                percent: true
+            },
+            {
+                type: 'abilityCooldown',
+                ability: 'volley',
+                value: -0.2,
                 percent: true
             }
         ]
@@ -1164,7 +1186,7 @@ const PROGRESS_DEFS = {
     // },
     keenEyes: {
         name: 'Keen Eyes',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockSpiritbound',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1195,7 +1217,7 @@ const PROGRESS_DEFS = {
     },
     naturalResilience: {
         name: 'Resilience',
-        cost: 1,
+        cost: 2,
         parentNode: 'unlockSpiritbound',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1226,7 +1248,7 @@ const PROGRESS_DEFS = {
     },
     unlockWizard: {
         name: 'Wizards',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockSpiritbound',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1281,7 +1303,7 @@ const PROGRESS_DEFS = {
     // },
     yewWeapons: {
         name: 'Yew Weapons',
-        cost: 1,
+        cost: 4,
         parentNode: 'keenEyes',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1323,7 +1345,7 @@ const PROGRESS_DEFS = {
     },
     woodlandCamouflage: {
         name: 'Woodland Camouflage',
-        cost: 1,
+        cost: 3,
         parentNode: 'naturalResilience',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1355,7 +1377,7 @@ const PROGRESS_DEFS = {
     },
     arcaneStudies: {
         name: 'Arcane Studies',
-        cost: 1,
+        cost: 4,
         parentNode: 'unlockWizard',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1384,7 +1406,7 @@ const PROGRESS_DEFS = {
     },
     unlockDragon: {
         name: 'Dragon',
-        cost: 1,
+        cost: 4,
         parentNode: 'unlockWizard',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1408,7 +1430,7 @@ const PROGRESS_DEFS = {
     // lvl 3
     enchantedArrows: {
         name: 'Enchanted Arrows',
-        cost: 2,
+        cost: 5,
         parentNode: 'yewWeapons',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1416,10 +1438,10 @@ const PROGRESS_DEFS = {
             noStroke();
             for (let i = 0; i < 10; i++) {
                 fill(62, 139, 170, 35 - i * 2);
-                circle(10, 1, 2.5 * i);
+                circle(8.5, 1, 2.5 * i);
             }
 			const cut = TROOP_OBJECTS.arrow;
-            let scaleFactor = 42 / cut.w;
+            let scaleFactor = 36 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
             imageMode(CENTER);
@@ -1456,7 +1478,7 @@ const PROGRESS_DEFS = {
     },
     scaleArmor: {
         name: 'Scale Armor',
-        cost: 1,
+        cost: 3,
         parentNode: 'woodlandCamouflage',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1487,7 +1509,7 @@ const PROGRESS_DEFS = {
     },
     spiritualFocus: {
         name: 'Spiritual Focus',
-        cost: 1,
+        cost: 3,
         parentNode: 'arcaneStudies',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1523,7 +1545,7 @@ const PROGRESS_DEFS = {
     },
     supportMagic: {
         name: 'Support Magic',
-        cost: 1,
+        cost: 2,
         parentNode: 'arcaneStudies',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1552,7 +1574,7 @@ const PROGRESS_DEFS = {
     },
     ironScales: {
         name: 'Iron Scales',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockDragon',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1578,7 +1600,7 @@ const PROGRESS_DEFS = {
     // lvl 4
     masterSkirmishers: {
         name: 'Master Skirmishers',
-        cost: 1,
+        cost: 4,
         parentNode: 'enchantedArrows',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1609,7 +1631,7 @@ const PROGRESS_DEFS = {
     },
     masterSwordsmen: {
         name: 'Master Swordsmen',
-        cost: 1,
+        cost: 4,
         parentNode: 'scaleArmor',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1647,7 +1669,7 @@ const PROGRESS_DEFS = {
     },
     preparedSpells: {
         name: 'Prepared Spells',
-        cost: 1,
+        cost: 4,
         parentNode: 'spiritualFocus',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1683,7 +1705,7 @@ const PROGRESS_DEFS = {
     },
     plantMagic: {
         name: 'Plant Magic',
-        cost: 1,
+        cost: 4,
         parentNode: 'supportMagic',
         icon: new Visual(function (cols) {
             noStroke();
@@ -1714,8 +1736,8 @@ const PROGRESS_DEFS = {
         ]
     },
     summonDragon: {
-        name: 'Dragon Horn',
-        cost: 2,
+        name: 'Dragon Calling Horn',
+        cost: 4,
         parentNode: 'ironScales',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1744,7 +1766,7 @@ const PROGRESS_DEFS = {
     // lvl 5
     spiritualGuardians: {
         name: 'Spiritual Guardians',
-        cost: 2,
+        cost: 5,
         parentNode: 'masterSkirmishers',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1813,7 +1835,7 @@ const PROGRESS_DEFS = {
     },
     spiritualWarriors: {
         name: 'Spiritual Warriors',
-        cost: 2,
+        cost: 5,
         parentNode: 'masterSwordsmen',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1882,7 +1904,7 @@ const PROGRESS_DEFS = {
     },
     archmagi: {
         name: 'Archmagi',
-        cost: 3,
+        cost: 5,
         parentNode: 'preparedSpells',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -1936,7 +1958,7 @@ const PROGRESS_DEFS = {
     },
     ancientDragon: {
         name: 'Ancient Dragon',
-        cost: 3,
+        cost: 6,
         parentNode: 'summonDragon',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -2042,17 +2064,37 @@ const PROGRESS_DEFS = {
     },
     // lvl 1
     tougherBrawlers: {
-        name: 'Welding Mask',
-        cost: 1,
+        name: 'Tougher Brawlers',
+        cost: 3,
         parentNode: 'unlockSteampunk',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 10; i++) {
-                fill(255, 215, 0, 25 - i * 2);
-                circle(0, 0, 4.5 * i);
+            const cut = TROOP_OBJECTS['brawler'];
+            let scaleFactor = 48 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'brawler',
+                value: 7
+            }
+        ]
+    },
+    reinforcedGloves: {
+        name: 'Reinforced Gloves',
+        cost: 2,
+        parentNode: 'unlockSteampunk',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
             const cut = TROOP_OBJECTS['brawler'];
             let scaleFactor = 48 / cut.w;
             let destW = cut.w * scaleFactor;
@@ -2068,18 +2110,67 @@ const PROGRESS_DEFS = {
                 buffType: 'armor',
                 troop: 'brawler',
                 value: 1
+            }
+        ]
+    },
+    metallurgy: {
+        name: 'Metallurgy',
+        cost: 4,
+        parentNode: 'unlockSteampunk',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['brawler'];
+            let scaleFactor = 48 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'steamPunk_melee',
+                value: -0.1,
+                percent: true
             },
             {
-                type: 'buff',
-                buffType: 'health',
-                troop: 'brawler',
-                value: 10
+                type: 'squadCost',
+                squad: 'steamPunk_ranged',
+                value: -0.1,
+                percent: true
+            }
+        ]
+    },
+    unlockRifleman: {
+        name: 'Brass Soldiers',
+        cost: 3,
+        parentNode: 'unlockSteampunk',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['rifleman'];
+            let scaleFactor = 50 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'steamPunk_ranged'
             },
         ]
     },
+    // lvl 2
     armedBrawlers: {
         name: 'Proper Weaponry',
-        cost: 1,
+        cost: 4,
         parentNode: 'tougherBrawlers',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -2120,32 +2211,95 @@ const PROGRESS_DEFS = {
             }
         ]
     },
-    unlockRifleman: {
-        name: 'Brass Riflemen',
-        cost: 1,
-        parentNode: 'unlockSteampunk',
+    weldingMasks: {
+        name: 'Welding Masks',
+        cost: 4,
+        parentNode: 'reinforcedGloves',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['rifleman'];
-            let scaleFactor = 50 / cut.w;
+            const cut = TROOP_OBJECTS['brawler'];
+            let scaleFactor = 48 / cut.w;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
             {
-                type: 'unlockSquad',
-                value: 'steamPunk_ranged'
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'brawler',
+                value: 2
             },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'rifleman',
+                value: 1
+            },
+        ]
+    },
+    steamEngine: {
+        name: 'Steam Engine',
+        cost: 3,
+        parentNode: 'metallurgy',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS.blue_flame;
+			const scaleFactor = 24 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			tint(255, 128);
+			imageMode(CENTER);
+			rotate(Math.PI / 2);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			noTint();
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'steam_blast'
+            },
+        ]
+    },
+    percussionCaps: {
+        name: 'Percussion Caps',
+        cost: 4,
+        parentNode: 'unlockRifleman',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bullet'];
+            let scaleFactor = 36 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'rifleman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'brawler',
+                value: 1
+            }
         ]
     },
     unlockInventors: {
         name: 'Inventor Gunwomen',
-        cost: 1,
+        cost: 3,
         parentNode: 'unlockRifleman',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
@@ -2166,10 +2320,93 @@ const PROGRESS_DEFS = {
             },
         ]
     },
+    // lvl 3
+    industrialTraining: {
+        name: 'Industrial Training',
+        cost: 4,
+        parentNode: 'armedBrawlers',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['sword'];
+            const cut2 = TROOP_OBJECTS['pistol'];
+            let scaleFactor = 56 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 4, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(troopSprites, 0, 0, destW / 2, destH / 2, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'brawler',
+                value: 7
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'brawler',
+                value: 0.15
+            },
+        ]
+    },
+    factories: {
+        name: 'Factories',
+        cost: 2,
+        parentNode: 'weldingMasks',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['steam_wrench'];
+            let scaleFactor = 56 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 1, 4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'currency',
+                faction: 'steampunk',
+                value: 500
+            }
+        ]
+    },
+    artilleryBarrage: {
+        name: 'Howitzers',
+        cost: 4,
+        parentNode: 'steamEngine',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['fireball'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 8, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -4, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -7, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 5, 8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'artillery_barrage'
+            },
+        ]
+    },
     rifles: {
         name: 'Rifles',
-        cost: 1,
-        parentNode: 'unlockInventors',
+        cost: 5,
+        parentNode: 'percussionCaps',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
@@ -2207,10 +2444,151 @@ const PROGRESS_DEFS = {
             },
         ]
     },
-    artilleryBarrage: {
-        name: 'Artillery Barrage',
-        cost: 2,
-        parentNode: 'unlockRifleman',
+    fieldEngineers: {
+        name: 'Field Engineers',
+        cost: 4,
+        parentNode: 'unlockInventors',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['inventor'];
+            let scaleFactor = 46 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -3, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'inventor',
+                value: 4
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'inventor',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'inventor',
+                value: 0.2
+            }
+        ]
+    },
+    // lvl 4
+    exoskeletons: {
+        name: 'Powered Exoskeletons',
+        cost: 5,
+        parentNode: 'industrialTraining',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['brawler'];
+            let scaleFactor = 48 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'brawler',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'brawler',
+                value: 0.5
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'brawler',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'rifleman',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'rifleman',
+                value: 0.5
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'rifleman',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'inventor',
+                value: 0.5
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'inventor',
+                value: 0.25
+            },
+        ]
+    },
+    divisionOfLabor: {
+        name: 'Division of Labor',
+        cost: 4,
+        parentNode: 'factories',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['steam_wrench'];
+            let scaleFactor = 56 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 1, 4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'currency',
+                faction: 'steampunk',
+                value: 250
+            },
+            {
+                type: 'abilityCost',
+                ability: 'sentry',
+                value: -0.1,
+                percent: true
+            },
+            {
+                type: 'abilityCost',
+                ability: 'steam_blast',
+                value: -0.1,
+                percent: true
+            }
+        ]
+    },
+    spotting: {
+        name: 'Spotting',
+        cost: 4,
+        parentNode: 'artilleryBarrage',
         icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['fireball'];
             let scaleFactor = 21 / cut.w;
@@ -2227,9 +2605,129 @@ const PROGRESS_DEFS = {
         }),
         effects: [
             {
-                type: 'unlockAbility',
-                value: 'artillery_barrage'
+                type: 'buff',
+                buffType: 'range',
+                troop: 'rifleman',
+                value: 0.2
             },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'inventory',
+                value: 0.2
+            },
+            {
+                type: 'buff',
+                buffType: 'range',
+                troop: 'brawler',
+                value: 0.1
+            }
+        ]
+    },
+    machineGun: {
+        name: 'Machine Gun',
+        cost: 4,
+        parentNode: 'rifles',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bullet'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            // rotate(3 * Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'unlockAbility',
+                value: 'sentry'
+            }
+        ]
+    },
+    revolvers: {
+        name: 'Revolvers',
+        cost: 5,
+        parentNode: 'fieldEngineers',
+        // bgColor: [80, 120, 70],
+        // hvrColor: [120, 170, 100],
+        icon: new Visual(function (cols) {
+            const cut = TROOP_OBJECTS['inventor'];
+            let scaleFactor = 46 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+                image(troopSprites, 0, -3, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'inventor',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'brawler',
+                value: 0.5
+            },
+        ]
+    },
+    // lvl 5
+    breechloaders: {
+        name: 'Breechloaders',
+        cost: 5,
+        parentNode: 'spotting',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bullet'];
+            let scaleFactor = 21 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            // rotate(3 * Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'abilityCooldown',
+                ability: 'steam_blast',
+                value: -0.5,
+                percent: true
+            },
+            {
+                type: 'abilityCooldown',
+                ability: 'artillery_barrage',
+                value: -0.5,
+                percent: true
+            },
+            {
+                type: 'abilityCooldown',
+                ability: 'sentry',
+                value: -0.5,
+                percent: true
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'rifleman',
+                value: 0.25
+            }
         ]
     },
 };
@@ -2254,7 +2752,7 @@ function defineProgress() {
     let x = (BASE_RES_X - totalWidth) / 2 + we / 2;
     for (const value of Object.values(trees)) {
         value.effectUnlock();
-        value.victoryPoints = 10;
+        value.victoryPoints = 100;
         const tree = new ProgressTree(value, x, 120, we, BASE_RES_Y - 250);
         treeEntries.push(tree)
         x += spacing;

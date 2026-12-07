@@ -368,7 +368,7 @@ const TROOP_OBJECTS = {
 	dagger: { x: 128, y: 64, w: 32, h: 32 },
 	crossbow: { x: 128, y: 96, w: 32, h: 32 },
 	steam_rifle: { x: 128, y: 128, w: 32, h: 32 },
-	steam_wrench: { x: 128, y: 160, w: 32, h: 32 },
+	steam_wrench: { x: 129, y: 160, w: 32, h: 32 },
 	axe: { x: 144, y: 207, w: 17, h: 17 },
 	pistol: { x: 128, y: 240, w: 16, h: 16 },
 	scythe: { x: 128, y: 0, w: 16, h: 32 },
@@ -536,7 +536,7 @@ const WEAPON_DEFS = {
 		type: 'projectile',
 		damage: 1,
 		ap: 3,
-		attackSpeed: 0.15,
+		attackSpeed: 0.1,
 		range: 400,
 		projectile: {
 			visual: new Visual(function (cols) {
@@ -548,8 +548,8 @@ const WEAPON_DEFS = {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 125,
-			accuracy: 60,
+			speed: 100,
+			accuracy: 65,
 			base: BASES.BLUE_FLAME,
 			offset: new Position(0, 0)
 		},
@@ -694,7 +694,7 @@ const WEAPON_DEFS = {
 			speed: 800,
 			accuracy: 80,
 			base: BASES.BULLET,
-			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
+			offset: new Position(12, -TROOP_OBJECTS.steam_rifle.h)
 		},
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['steam_rifle'];
@@ -1498,7 +1498,7 @@ const SQUAD_DEFS = {
 
 	// steampunk rifleman squad
 	steamPunk_ranged: {
-		name: 'Brass Riflemen',
+		name: 'Brass Soldiers',
 		faction: 'steampunk',
 		cost: 1400,
 		pros: ['Longest range'],
@@ -1633,6 +1633,7 @@ const SQUAD_DEFS = {
 };
 
 const ABILITY_DEFS = {
+	// Imperial
 	heal_area: {
 		name: "Heal Area",
 		heal: 7,
@@ -1797,6 +1798,7 @@ const ABILITY_DEFS = {
 			noTint();
 		})
 	},
+	// Spiritbound
 	grasping_roots: {
 		name: "Grasping Roots",
 		stun: true,
@@ -1866,6 +1868,7 @@ const ABILITY_DEFS = {
 			ellipse(0, 0, 80);
 		})
 	},
+	// Steampunk
 	steam_blast: {
 		name: "Steam Blast",
 		dot: 2,
@@ -1992,7 +1995,7 @@ const ABILITY_DEFS = {
 		})
 	},
 	sentry: {
-		name: "Deploy Sentry",
+		name: "Machine Gun Nest",
 		spawns: 'machine_gun_nest',
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.NONE,

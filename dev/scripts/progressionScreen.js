@@ -824,7 +824,11 @@ class ProgressTree {
                 this.nodeSize,
                 this.nodeSize
             )) {
-                this.selectNode(node);
+                if (keyIsDown(SHIFT) && this.root.victoryPoints >= node.cost) {
+                    node.unlock();
+                } else {
+                    this.selectNode(node);
+                }
                 return true;
             }
         }
