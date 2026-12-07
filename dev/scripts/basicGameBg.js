@@ -414,7 +414,7 @@ class GameScreen {
 			let y = side === 1 || side === 3 ? gameState.random.range(200, MAP_H - 200) : (side === 0 ? 200 : MAP_H - 200);
 			const choices = [{value: squadBases.goblin_squad, weight: 6}, {value: squadBases.skeleton_squad, weight: 5}, {value: squadBases.reaper_squad, weight: 5}];
 			const squad = new Squad(x, y, 0, gameState.random.weighted(choices), false, this);
-			squad.orderAttack(this.tower);
+			// squad.orderAttack(this.tower);
 			this.ui.waveGrouping[index].push(squad);
 		}
 	}
@@ -465,6 +465,16 @@ class GameScreen {
 		// this.troops.sort((a, b) => a.position.y - b.position.y);
 		this.drawables.sort((a, b) => (a.position.y + a.baseSize.baseH / 2) - (b.position.y + b.baseSize.baseH / 2));
 		if (gameDt > 0) {
+			for (const squad of this.enemySquads) {
+				if (squad.dead)
+					continue;
+				squad.tick(gameDt);
+			}
+			for (const squad of this.playerSquads) {
+				if (squad.dead)
+					continue;
+				squad.tick(gameDt);
+			}
 			for (const troop of this.troops) {
 				// calculate troop movement
 				troop.updateMovement(gameDt);
@@ -877,9 +887,9 @@ class GameScreen {
 		this.ui.selectedSquadBase = null;
 
 		// if an enemy is spawn make them auto agro the tower
-		if (!isPlayerOwned && this.tower) {
-			squad.orderAttack(this.tower);
-		}
+		// if (!isPlayerOwned && this.tower) {
+		// 	squad.orderAttack(this.tower);
+		// }
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
 	}
