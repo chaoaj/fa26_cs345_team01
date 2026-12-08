@@ -194,7 +194,7 @@ class ProgressionScreen {
             // Main input box
             fill(45, 45, 70);
             stroke(255);
-            strokeWeight(2);
+            strokeWeight(1);
             drawPixelBox(mainX, centerY, mainW, h);
 
             if (this.isOver(this.loadSubmitX - this.loadSubmitW / 2, (BASE_RES_Y - this.loadH) / 2, this.loadSubmitW, this.loadH)) {
