@@ -61,6 +61,7 @@ class GameScreen {
 		this.playerSquads = new Set();
 		this.enemySquads = new Set();
 		this.playerTeam = { colors: TEAMS.PLAYER };
+		this.awardedVP = 0;
 		this.timer = 0;
 
 		// Game speed. Game logic uses dt * timeScale, so pausing freezes the battle and
@@ -311,9 +312,17 @@ class GameScreen {
 		if (key === ' ') {				// Toggle pause
 			this.togglePause();
 		} else if (key === 'Escape') {	// Clear selections
-			this.selectedSquad = null;
-			this.ui.selectedSquadBase = null;
-			this.ui.selectedAbility = null;
+			if (!this.selectedSquad && !this.ui.selectedSquadBase && !this.ui.selectedAbility) {
+				this.showContinuePopup = !this.showContinuePopup;
+				this.removeVP = true;
+				if (!this.showContinuePopup) {
+					cursor(ARROW);
+				}
+			} else {
+				this.selectedSquad = null;
+				this.ui.selectedSquadBase = null;
+				this.ui.selectedAbility = null;
+			}
 		} else if (key === 'Tab') { 	// Cycle between top buttons
 			this.ui.bottomBar = (this.ui.bottomBar + 1) % BOTTOM_BAR.length;
 			this.ui.selectedAbility = null;
@@ -366,6 +375,7 @@ class GameScreen {
 			if (!this.showContinuePopup) {
 				cursor(ARROW);
 			}
+			this.removeVP = true;
 		}
 		return false;
 	}
@@ -430,6 +440,7 @@ class GameScreen {
 			this.baseHealth = this.tower.troops.reduce((sum, t) => sum + Math.max(0, t.health), 0);
 		}
 		if (this.baseHealth <= 0) {
+			gameState.faction.rootNode.victoryPoints -= this.awardedVP;
 			mode = new GameOverScreen();
 			return;
 		}
@@ -629,6 +640,8 @@ class GameScreen {
 			if (allDead) {
 				this.ui.waveGrouping[i] = null;
 				this.showContinuePopup = true;
+				this.removeVP = false;
+				this.awardedVP += gameState.pointMultiplier;
     			gameState.faction.rootNode.victoryPoints += gameState.pointMultiplier;
 			}
 		}
@@ -696,7 +709,7 @@ class GameScreen {
 
 	// end conditon pop up box
 	drawContinuePopup() {
-		console.log('Continue popupp')
+		console.log('Continue popup');
 		push();
 		rectMode(CORNER);
 		textAlign(CENTER, CENTER);
@@ -718,7 +731,9 @@ class GameScreen {
 		noStroke();
 		fill(255);
 		textSize(20);
-		text("Would you like to continue?", BASE_RES_X / 2, boxY + 42);
+		textWrap(WORD);
+		const txt = 'Would you like to continue?' + (this.removeVP ? ' Leaving now would forfeit any Victory Points you\'ve earned' : '');
+		text(txt, boxX + 16, boxY + 42, boxW - 32);
 
 		const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
 		const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
@@ -752,6 +767,9 @@ class GameScreen {
 				this.showContinuePopup = false;
 				cursor(ARROW);
 				mode = new VictoryScreen();
+				if (this.removeVP) {
+					gameState.faction.rootNode.victoryPoints -= this.awardedVP;
+				}
 			}
 			return;
 		}
