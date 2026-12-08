@@ -1757,7 +1757,7 @@ const ABILITY_DEFS = {
 
 			const elapsed = maxtime - cols;
 			const fadeDuration = maxtime * 0.2;
-			const travelDistance = 100;
+			const travelDistance = 250;
 			const angle = 3 * Math.PI / 4;
 
 			imageMode(CENTER);
