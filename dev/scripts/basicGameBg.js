@@ -709,52 +709,143 @@ class GameScreen {
 
 	// end conditon pop up box
 	drawContinuePopup() {
-		console.log('Continue popup');
+	push();
+	rectMode(CORNER);
+	textAlign(CENTER, CENTER);
+	if (typeof pixelFont !== 'undefined' && pixelFont) {
+		textFont(pixelFont);
+	}
+	noStroke();
+	fill(0, 0, 0, 105);
+	rect(0, 60, BASE_RES_X, this.ui.barY - 60);
+
+	const factionKey = (
+		(typeof gameState !== 'undefined' && gameState?.faction?.id
+			? gameState.faction.id
+			: (typeof this.faction === 'string' ? this.faction : this.faction?.id || 'imperial'))
+	).toLowerCase();
+
+	const fallbackColors = {
+		imperial: [75, 35, 35],
+		spiritbound: [35, 70, 48],
+		steampunk: [35, 52, 78]
+	};
+
+	const rawFactionColor = (typeof FACTION_BAR_COLORS !== 'undefined' && FACTION_BAR_COLORS[factionKey])
+		? FACTION_BAR_COLORS[factionKey]
+		: (fallbackColors[factionKey] || [50, 70, 50]);
+
+	// Darkened card fill + brighter accent stroke derived from the faction color
+	const bgR = Math.round(rawFactionColor[0] * 0.65);
+	const bgG = Math.round(rawFactionColor[1] * 0.65);
+	const bgB = Math.round(rawFactionColor[2] * 0.65);
+
+	const strokeR = Math.min(255, Math.round(rawFactionColor[0] * 1.45 + 50));
+	const strokeG = Math.min(255, Math.round(rawFactionColor[1] * 1.45 + 50));
+	const strokeB = Math.min(255, Math.round(rawFactionColor[2] * 1.45 + 50));
+
+	const boxW = 520;
+	const boxH = 225;
+	const boxX = BASE_RES_X / 2 - boxW / 2;
+	const boxY = BASE_RES_Y / 2 - boxH / 2;
+
+	// Less transparent faction-themed popup card
+	fill(bgR, bgG, bgB, 215);
+	stroke(strokeR, strokeG, strokeB, 240);
+	strokeWeight(2.5);
+	rect(boxX, boxY, boxW, boxH, 10);
+
+	// Smaller title at top with faction-tinted stroke and drop shadow
+	push();
+	drawingContext.shadowOffsetX = 0;
+	drawingContext.shadowOffsetY = 3;
+	drawingContext.shadowBlur = 6;
+	drawingContext.shadowColor = color(0, 0, 0, 140);
+	stroke(bgR, bgG, bgB);
+	strokeWeight(4);
+	fill(255);
+	textSize(19);
+	textAlign(CENTER, TOP);
+	text("Would u like to continue?", BASE_RES_X / 2, boxY + 18);
+	pop();
+
+	// Finer print even lower under the title
+	if (this.removeVP) {
 		push();
-		rectMode(CORNER);
-		textAlign(CENTER, CENTER);
-
+		drawingContext.shadowBlur = 0;
 		noStroke();
-		fill(0, 0, 0, 90);
-		rect(0, 60, BASE_RES_X, this.ui.barY - 60);
-
-		const boxW = 360;
-		const boxH = 150;
-		const boxX = BASE_RES_X / 2 - boxW / 2;
-		const boxY = BASE_RES_Y / 2 - boxH / 2;
-
-		fill(50, 70, 50);
-		stroke(255);
-		strokeWeight(2);
-		rect(boxX, boxY, boxW, boxH, 10);
-
-		noStroke();
-		fill(255);
-		textSize(20);
+		fill(240, 244, 250);
+		textSize(13);
+		textLeading(18);
 		textWrap(WORD);
-		const txt = 'Would you like to continue?' + (this.removeVP ? ' Leaving now would forfeit any Victory Points you\'ve earned' : '');
-		text(txt, boxX + 16, boxY + 42, boxW - 32);
+		textAlign(CENTER, TOP);
+		text("Leaving now would forfeit any Victory Points you've earned.", boxX + 32, boxY + 64, boxW - 64);
+		pop();
+	}
 
-		const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
-		const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
+	// Buttons slightly higher inside the popup card
+	const btnW = 142;
+	const btnH = 46;
+	const gap = 28;
+	const totalRowW = btnW * 2 + gap;
+	const rowStartX = BASE_RES_X / 2 - totalRowW / 2;
+	const btnY = boxY + boxH - btnH - 36;
 
+	this.continueBtnYes = { x: rowStartX, y: btnY, w: btnW, h: btnH };
+	this.continueBtnNo  = { x: rowStartX + btnW + gap, y: btnY, w: btnW, h: btnH };
+
+	const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
+	const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
+
+	const greenButton = {
+		primary: { x: 960, y: 240, w: 146, h: 56 },
+		hover:   { x: 1120, y: 240, w: 146, h: 56 }
+	};
+	const redButton = {
+		primary: { x: 640, y: 240, w: 146, h: 56 },
+		hover:   { x: 800, y: 240, w: 146, h: 56 }
+	};
+
+	const yesSprite = yesHover ? greenButton.hover : greenButton.primary;
+	if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+		image(
+			buttonSprites,
+			this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h,
+			yesSprite.x, yesSprite.y, yesSprite.w, yesSprite.h
+		);
+	} else {
 		stroke(255);
 		strokeWeight(1.5);
 		fill(yesHover ? color(80, 190, 110) : color(55, 150, 85));
 		rect(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h, 6);
+	}
 
+	const noSprite = noHover ? redButton.hover : redButton.primary;
+	if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+		image(
+			buttonSprites,
+			this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h,
+			noSprite.x, noSprite.y, noSprite.w, noSprite.h
+		);
+	} else {
+		stroke(255);
+		strokeWeight(1.5);
 		fill(noHover ? color(215, 85, 85) : color(175, 60, 60));
 		rect(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h, 6);
-
-		noStroke();
-		fill(255);
-		textSize(16);
-		text("Yes", this.continueBtnYes.x + this.continueBtnYes.w / 2, this.continueBtnYes.y + this.continueBtnYes.h / 2);
-		text("No", this.continueBtnNo.x + this.continueBtnNo.w / 2, this.continueBtnNo.y + this.continueBtnNo.h / 2);
-
-		cursor((yesHover || noHover) ? HAND : ARROW);
-		pop();
 	}
+
+	drawingContext.shadowBlur = 0;
+	textAlign(CENTER, CENTER);
+	noStroke();
+	fill(255);
+	textSize(14);
+	text("Yes", this.continueBtnYes.x + this.continueBtnYes.w / 2, this.continueBtnYes.y + this.continueBtnYes.h / 2);
+	text("No", this.continueBtnNo.x + this.continueBtnNo.w / 2, this.continueBtnNo.y + this.continueBtnNo.h / 2);
+
+	cursor((yesHover || noHover) ? HAND : ARROW);
+	pop();
+}
+
 
 	mousePressed() {
 
@@ -896,7 +987,7 @@ class GameScreen {
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
 
-		// check if troop or enemy 
+		// check if troop or enemy
 		const isPlayerOwned = !gameState.spawnEnemy;
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, !gameState.spawnEnemy, this);
 		this.ui.selectedSquadBase = null;

@@ -5,20 +5,30 @@
 // Game win condition
 // To show it (e.g. after 3 waves pop up asks to contuine or end)
 //     mode = new VictoryScreen();
+let BUTTON_OPTIONS = {
+    redButton: {
+    primary: { x: 640, y: 240, w: 146, h: 56 },
+        hover: { x: 800, y: 240, w: 146, h: 56 }
+    },
+    greenButton: {
+        primary: { x: 960, y: 240, w: 146, h: 56 },
+        hover: { x: 1120, y: 240, w: 146, h: 56 }
+    }
+}
 class GameOverScreen {
     constructor() {
         saveProgressLocal();
         this.speed = 1;
 
-        this.btnWidth = 200;
-        this.btnHeight = 50;
+        this.btnWidth = 219;
+        this.btnHeight = 84;
         this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
 
-      // Restart button 
-        this.restartBtnY = BASE_RES_Y / 2 + 25;
+      // Restart button
+        this.restartBtnY = BASE_RES_Y / 2 + 10;
 
-      // Exit button 
-      this.exitBtnY = BASE_RES_Y / 2 + 90;
+      // Exit button
+      this.exitBtnY = BASE_RES_Y / 2 + 105;
     }
 
     tickBefore() {
@@ -28,18 +38,47 @@ class GameOverScreen {
     tick(dt) {
     }
 
+    drawButtons(optionSet, isHovered, x, y, w, h) {
+        const frame = isHovered ? optionSet.hover : optionSet.primary;
+
+        if (typeof buttonSprites !== "undefined" && buttonSprites) {
+            image(
+                buttonSprites,
+                x, y, w, h,
+                frame.x, frame.y, frame.w, frame.h
+            );
+        } else {
+            // Fallback rectangle if the sprite sheet hasn't loaded yet
+            fill(isHovered ? 120 : 80);
+            stroke(255);
+            rect(x, y, w, h, 10);
+        }
+    }
+
     drawAfter() {
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 4;
+        drawingContext.shadowBlur = 8;
+        drawingContext.shadowColor = color(0, 0, 0, 100);
         textAlign(CENTER, CENTER);
-        noStroke();
-        fill(225, 90, 90);
+        stroke(165, 31, 45);
+        strokeWeight(8);
+        fill(255);
         textSize(48);
         text("Game Over!", BASE_RES_X / 2, BASE_RES_Y / 2 - 60);
 
       // Restart button
       let restartHovered = this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight);
-      fill(restartHovered ? color(100, 180, 130) : color(70, 145, 100));
-      stroke(255);
-      rect(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight, 10);
+      this.drawButtons(BUTTON_OPTIONS.greenButton,
+        restartHovered,
+        this.btnX,
+        this.restartBtnY,
+        this.btnWidth,
+        this.btnHeight);
+
 
       noStroke();
       fill(255);
@@ -48,9 +87,12 @@ class GameOverScreen {
 
       // Exit button
       let exitHovered = this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight);
-      fill(exitHovered ? color(210, 110, 110) : color(170, 75, 75));
-      stroke(255);
-      rect(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight, 10);
+      this.drawButtons(BUTTON_OPTIONS.redButton,
+        exitHovered,
+        this.btnX,
+        this.exitBtnY,
+        this.btnWidth,
+        this.btnHeight);
 
       noStroke();
       fill(255);

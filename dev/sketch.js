@@ -158,6 +158,11 @@ function keyPressed() {
     if (mode && typeof mode.keyPressed === 'function') {
         result = mode.keyPressed();
     }
+    if (key === 'g' || key === 'G') {
+        if (typeof GameOverScreen === 'function') {
+            mode = new GameOverScreen();
+        }
+    }
     // Stop arrow keys from scrolling the page
     if (isArrowKey(key)) {
         return false;
