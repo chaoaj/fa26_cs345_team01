@@ -1049,19 +1049,19 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'attackSpeed',
                 troop: 'crossbowman',
-                value: 1
+                value: 1.25
             },
             {
                 type: 'buff',
                 buffType: 'range',
                 troop: 'crossbowman',
-                value: -0.5
+                value: -0.25
             },
             {
                 type: 'buff',
-                buffType: 'accuracy',
+                buffType: 'ap',
                 troop: 'crossbowman',
-                value: -15
+                value: -1
             },
         ]
     },
