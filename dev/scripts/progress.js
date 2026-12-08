@@ -2,6 +2,9 @@ const progressNodes = {};
 const trees = {};
 const treeEntries = [];
 
+// CODE FOR ALL UNLOCKS
+// 03FFFFFFFFFFFFFFFFFFFFFF
+
 const saveData = {
     abilityUnlocks: new Set(),
     squadUnlocks: new Set(),
