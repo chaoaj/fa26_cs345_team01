@@ -188,11 +188,7 @@ class ProgressTree {
     }
 
     get contentHeight() {
-        const nodeBottom = Math.max(
-            ...this.nodes.map(n => n.y + this.nodeSize / 2)
-        );
-
-        return nodeBottom - this.treeTop;
+        return this.nodeBottom - this.treeTop;
     }
 
     updateScroll() {
@@ -349,6 +345,9 @@ class ProgressTree {
         this.backX = this.x - this.btnWidth - 5;
         this.confirmX = this.x + 5;
         this.btnY = this.treeBottom + (this.footerHeight - this.btnHeight) / 2;
+        this.nodeBottom = Math.max(
+            ...this.nodes.map(n => n.y + this.nodeSize / 2)
+        );
         this.updateScroll();
     }
 
@@ -436,7 +435,6 @@ class ProgressTree {
         noStroke();
         this.drawPanel();
         this.anyHovered = false;
-        this.drawHeader();
 
         textFont(defaultFont);
 
@@ -526,30 +524,46 @@ class ProgressTree {
             text("Back", this.backX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
         } else {
             // Clip to tree viewport only
-            drawingContext.save();
-            drawingContext.beginPath();
-            drawingContext.rect(
-                this.x - this.maxWidth / 2,
-                this.treeTop,
-                this.maxWidth,
-                this.treeHeight
-            );
-            drawingContext.clip();
+            // drawingContext.save();
+            // drawingContext.beginPath();
+            // drawingContext.rect(
+            //     this.x - this.maxWidth / 2,
+            //     this.treeTop,
+            //     this.maxWidth,
+            //     this.treeHeight
+            // );
+            // drawingContext.clip();
 
             // Scroll tree contents
             push();
             translate(0, -this.scrollY);
 
+            const top = this.treeTop + this.scrollY;
+            const bottom = this.treeBottom + 5 + this.scrollY;
+
             for (const edge of this.edges) {
-                this.drawLine(edge.from, edge.to);
+                const minY = Math.min(edge.from.y, edge.to.y);
+                const maxY = Math.max(edge.from.y, edge.to.y);
+
+                if (
+                    maxY + this.nodeSize / 2 < top ||
+                    minY - this.nodeSize / 2 > bottom
+                ) continue;
+
+                this.drawClippedLine(edge.from, edge.to);
             }
 
             for (const position of this.nodes) {
+                if (
+                    position.y < top ||
+                    position.y - this.nodeSize / 2 > bottom
+                ) continue;
+
                 this.drawNode(position);
             }
 
             pop();
-            drawingContext.restore();
+            // drawingContext.restore();
 
             // Fixed footer
             noStroke();
@@ -574,6 +588,8 @@ class ProgressTree {
             this.drawScrollBar();
         }
         pop();
+        this.drawHeader();
+        textFont(defaultFont);
     }
 
     drawPanel() {
@@ -636,6 +652,57 @@ class ProgressTree {
             startY,
             endX,
             endY
+        );
+    }
+
+    drawClippedLine(from, to) {
+        const left = this.x - this.maxWidth / 2;
+        const right = this.x + this.maxWidth / 2;
+        const top = this.treeTop + this.scrollY;
+        const bottom = this.treeBottom + 10 + this.scrollY;
+
+        let x1 = from.x;
+        let y1 = from.y;
+        let x2 = to.x;
+        let y2 = to.y;
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+
+        let t0 = 0;
+        let t1 = 1;
+
+        const p = [-dx, dx, -dy, dy];
+        const q = [x1 - left, right - x1, y1 - top, bottom - y1];
+
+        for (let i = 0; i < 4; i++) {
+            if (p[i] === 0) {
+                if (q[i] < 0) return;
+                continue;
+            }
+
+            const r = q[i] / p[i];
+
+            if (p[i] < 0) {
+                t0 = Math.max(t0, r);
+            } else {
+                t1 = Math.min(t1, r);
+            }
+
+            if (t0 > t1) return;
+        }
+
+        this.drawLine(
+            {
+                x: x1 + t0 * dx,
+                y: y1 + t0 * dy,
+                node: from.node
+            },
+            {
+                x: x1 + t1 * dx,
+                y: y1 + t1 * dy,
+                node: to.node
+            }
         );
     }
 
