@@ -368,6 +368,17 @@ function defineProgress() {
 const PROGRESS_SAVE_KEY = 'battleProgression';
 const PROGRESS_SAVE_VERSION = 1;
 
+/**
+ * @typedef {Object} SaveData
+ * @property {number} version                   version to ensure up to date only
+ * @property {string[]} unlocked                unlocked node ids
+ * @property {[string, number][]} victoryPoints points, where string is tree id and number is VP
+ */
+
+/**
+ * Turn current version into save data
+ * @returns {SaveData} save data
+ */
 function getProgressSaveData() {
     return {
         version: PROGRESS_SAVE_VERSION,
@@ -383,6 +394,11 @@ function getProgressSaveData() {
     };
 }
 
+/**
+ * Load save data
+ * @param {SaveData} data save data
+ * @returns {boolean}     if success
+ */
 function loadProgressSave(data) {
     if (!data || data.version !== PROGRESS_SAVE_VERSION)
         return false;
@@ -407,6 +423,9 @@ function loadProgressSave(data) {
     return true;
 }
 
+/**
+ * Reset any previous data just in case
+ */
 function resetProgression() {
     // Reset node states.
     for (const node of Object.values(progressNodes)) {
@@ -430,6 +449,10 @@ function resetProgression() {
     defineItems();
 }
 
+/**
+ * Save current progress to localStorage
+ * @returns {boolean} if success
+ */
 function saveProgressLocal() {
     try {
         localStorage.setItem(
@@ -443,6 +466,10 @@ function saveProgressLocal() {
     }
 }
 
+/**
+ * Load localStorage save data
+ * @returns {boolean} if success
+ */
 function loadProgressLocal() {
     try {
         const raw = localStorage.getItem(PROGRESS_SAVE_KEY);
@@ -453,4 +480,114 @@ function loadProgressLocal() {
         console.error('Failed to load progression:', error);
         return false;
     }
+}
+
+function getUnlockStringMaxLength() {
+    const nodeCount = Object.values(progressNodes).length;
+    const treeCount = Object.values(trees).length;
+
+    const totalBits = 4 + (treeCount * 8) + nodeCount;
+    return Math.ceil(totalBits / 4);
+}
+
+function exportUnlockString() {
+    const bits = [];
+    function writeBits(value, count, description) {
+        value = Number(value);
+
+        if (!Number.isInteger(value) || value < 0 || value >= 2 ** count) {
+            throw new Error(`Invalid ${count}-bit value for ${description}: ${value}`);
+        }
+
+        for (let i = count - 1; i >= 0; i--) {
+            bits.push(Math.floor(value / (2 ** i)) % 2);
+        }
+    };
+    writeBits(PROGRESS_SAVE_VERSION, 7, "Version");
+    const sortedTrees = Object.values(trees)
+        .sort((a, b) => a.id.localeCompare(b.id));
+    for (const tree of sortedTrees) {
+        writeBits(tree.victoryPoints, 8, `${tree.id} currency`);
+    }
+
+    function traverse(node) {
+        writeBits(node.unlocked ? 1 : 0, 1, `${node.id} unlocked`);
+
+        for (const child of node.children) {
+            traverse(child);
+        }
+    };
+
+    for (const tree of sortedTrees) {
+        traverse(tree);
+    }
+
+    const bitString = bits.join("").padEnd(Math.ceil(bits.length / 4) * 4, "0");
+    return BigInt("0b" + bitString).toString(16).toUpperCase()
+        .padStart(Math.ceil(bitString.length / 4), "0");
+}
+
+function importUnlockString(hex) {
+    let idealLength = treeEntries.length * 8 + 7 + Object.values(progressNodes).length;
+    const expectedLength = Math.ceil(idealLength / 4);
+    if (hex.length !== expectedLength) {
+        return 'Save code is too ' + (hex.length < expectedLength ? 'short' : 'long');
+    }
+    const sortedTrees = Object.values(trees)
+        .sort((a, b) => a.id.localeCompare(b.id));
+
+    // Convert hex to binary, preserving leading zeroes
+    const bits = BigInt("0x" + hex)
+        .toString(2)
+        .padStart(hex.length * 4, "0")
+        .split("")
+        .map(Number);
+
+    let offset = 0;
+
+    function readBits(count) {
+        let value = 0;
+
+        for (let i = 0; i < count; i++) {
+            value = value * 2 + bits[offset++];
+        }
+
+        return value;
+    };
+
+    const version = readBits(7);
+    if (version !== PROGRESS_SAVE_VERSION)
+        return 'Save code is from old version';
+
+    const currencies = {};
+    for (const tree of sortedTrees) {
+        currencies[tree.id] = readBits(8);
+    }
+
+    const unlocks = [];
+    function traverse(node, parentUnlocked = true) {
+        const unlocked = readBits(1) === 1;
+        if (unlocked) {
+            unlocks.push(node.id);
+        }
+
+        // An unlocked child requires its parent to be unlocked.
+        if (unlocked && !parentUnlocked) {
+            return false;
+        }
+
+        for (const child of node.children) {
+            if (!traverse(child, unlocked))
+                return false;
+        }
+        return true;
+    }
+
+    for (const tree of sortedTrees) {
+        if (!traverse(tree)) {
+            return 'Code has unlocks out of order'
+        }
+    }
+
+    return loadProgressSave({ version, victoryPoints: currencies, unlocked: unlocks });
 }

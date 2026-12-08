@@ -132,8 +132,8 @@ function isRightButton() {
 /** @returns {'left'|'right'|null} which button a key stands in for */
 function clickButtonForKey(k) {
     const lower = typeof k === 'string' ? k.toLowerCase() : k;
-    if (lower === KEY_LEFT_CLICK) return 'left';
-    if (lower === KEY_RIGHT_CLICK) return 'right';
+    if (lower === KEY_LEFT_CLICK && !(mode instanceof ProgressionScreen)) return 'left';
+    if (lower === KEY_RIGHT_CLICK && !keyIsDown(CONTROL)) return 'right';
     return null;
 }
 

@@ -167,9 +167,9 @@ class StartScreen {
             if (typeof pixelFont !== 'undefined' && pixelFont) {
                 textFont(pixelFont);
             }
-            textSize(12);
+            textSize(16);
             fill(255);
-            text("DEBUG MODE", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
+            text("Debug", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
             pop();
         }
         // Hover Options
@@ -185,8 +185,8 @@ class StartScreen {
         if (typeof pixelFont !== 'undefined' && pixelFont) {
             textFont(pixelFont);
         }
-        textSize(12);
-        text("OPTIONS", this.optBtnX + this.optBtnW / 2, this.optBtnY + this.optBtnH / 2);
+        textSize(16);
+        text("Options", this.optBtnX + this.optBtnW / 2, this.optBtnY + this.optBtnH / 2);
 
         // Hover Quit
         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
@@ -194,6 +194,16 @@ class StartScreen {
             image(buttonSprites,
                 this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH,
                 b.x, b.y, b.w, b.h);
+        } else {
+            // Fallback rectangle if sprites are not loaded
+            if (hoverQuit) {
+                fill(208, 52, 61);
+            } else {
+                fill(155, 32, 47);
+            }
+            stroke(255);
+            rect(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH, 10);
+            noStroke();
         }
 
         fill(255);
@@ -201,8 +211,8 @@ class StartScreen {
         if (typeof pixelFont !== 'undefined' && pixelFont) {
             textFont(pixelFont);
         }
-        textSize(12);
-        text("UNLOCKS", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
+        textSize(16);
+        text("Unlocks", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
     }
 
     mousePressed() {

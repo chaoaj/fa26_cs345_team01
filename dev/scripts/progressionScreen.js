@@ -9,8 +9,26 @@ class ProgressionScreen {
         // Stack the buttons vertically, one below the other
         this.btnWidth = BUTTON_OBJECTS.blueButton.w;
         this.btnHeight = BUTTON_OBJECTS.blueButton.h;
-        this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
-        this.btnY = 120 + BASE_RES_Y - 250 + 30;
+        this.btnX = (BASE_RES_X - this.btnWidth) / 2;
+        this.loadBtnX = BASE_RES_X / 2 - 250;
+        this.saveBtnX = BASE_RES_X / 2 + 104;
+        this.btnY = 610;
+        this.copiedOpacity = 0;
+        this.copiedLength = 1.5;
+        this.loadTxt = false;
+        this.loadString = '';
+        this.time = 0;
+
+        const centerX = BASE_RES_X / 2;
+
+        this.loadInputW = treeEntries[0].maxWidth * 1.5;
+        this.loadSubmitW = 42;
+        this.loadH = 32;
+        const gap = 8;
+
+        this.loadInputX = centerX - this.loadSubmitW / 2 - gap / 2;
+        this.loadSubmitX = centerX + this.loadInputW / 2 + gap / 2;
+        this.copiedOpacityTxt = 'Copied Save Code to Clipboard';
     }
 
     tickBefore() {
@@ -26,6 +44,10 @@ class ProgressionScreen {
         for (const tree of treeEntries) {
             tree.tick(dt);
         }
+        if (this.copiedOpacity > 0) {
+            this.copiedOpacity -= dt / this.copiedLength;
+        }
+        this.time += dt;
     }
 
     drawAfter() {
@@ -71,8 +93,64 @@ class ProgressionScreen {
             } else {
                 fill(70, 130, 180);
             }
-            stroke(255);
             rect(this.btnX, this.btnY, this.btnWidth, this.btnHeight, 10);
+            noStroke();
+        }
+
+        let loadHovered = this.isOver(this.loadBtnX, this.btnY, this.btnWidth, this.btnHeight);
+        if (loadHovered) {
+            anyHovered = true;
+        }
+
+        // Draw Save Button
+        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+            let b;
+            if (loadHovered) {
+                b = BUTTON_OBJECTS.greyHover;  // Red hover when active and hovered
+            } else {
+                b = BUTTON_OBJECTS.greyButton; // Red when active
+            }
+
+            image(buttonSprites,
+                this.loadBtnX, this.btnY, this.btnWidth, this.btnHeight,
+                b.x, b.y, b.w, b.h);
+        } else {
+            // Fallback rectangle if sprites are not loaded
+            if (loadHovered) {
+                fill(200);
+            } else {
+                fill(155);
+            }
+            rect(this.loadBtnX, this.btnY, this.btnWidth, this.btnHeight, 10);
+            noStroke();
+        }
+
+        let saveHovered = this.isOver(this.saveBtnX, this.btnY, this.btnWidth, this.btnHeight);
+        if (saveHovered) {
+            anyHovered = true;
+        }
+
+        // Draw Save Button
+        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+            let b;
+            if (saveHovered) {
+                b = BUTTON_OBJECTS.redHover;  // Red hover when active and hovered
+            } else {
+                b = BUTTON_OBJECTS.redButton; // Red when active
+            }
+
+            image(buttonSprites,
+                this.saveBtnX, this.btnY, this.btnWidth, this.btnHeight,
+                b.x, b.y, b.w, b.h);
+        } else {
+            // Fallback rectangle if sprites are not loaded
+            if (saveHovered) {
+                fill(208, 52, 61);
+            } else {
+                fill(155, 32, 47);
+            }
+            stroke(255);
+            rect(this.saveBtnX, this.btnY, this.btnWidth, this.btnHeight, 10);
             noStroke();
         }
 
@@ -82,21 +160,127 @@ class ProgressionScreen {
             textFont(pixelFont);
         }
         textSize(16);
+        text("Load", this.loadBtnX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
         text("Back", this.btnX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
+        text("Save", this.saveBtnX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
         cursor(anyHovered ? HAND : ARROW);
+        textAlign(CENTER, CENTER);
+        if (this.copiedOpacity > 0) {
+            drawingContext.shadowOffsetX = 0;
+            drawingContext.shadowOffsetY = 0;
+            drawingContext.shadowBlur = 8;
+            drawingContext.shadowColor = color(0, 0, 0, 200);
+            textSize(24);
+            noStroke();
+            fill(255, 255, 255, Math.pow(this.copiedOpacity, 1.5) * 255);
+            text(this.copiedOpacityTxt, BASE_RES_X / 2, this.btnY - 100 * this.copiedOpacity - 10);
+            drawingContext.shadowColor = 'transparent';
+        }
+
+        if (this.loadTxt) {
+            push();
+            noStroke();
+            fill(0, 0, 0, 90);
+            rect(0, 0, BASE_RES_X, BASE_RES_Y);
+            const centerY = BASE_RES_Y / 2;
+
+            const mainW = this.loadInputW;
+            const btnW = this.loadSubmitW;
+            const h = this.loadH;
+
+            const mainX = this.loadInputX;
+            const btnX = this.loadSubmitX;
+
+            // Main input box
+            fill(45, 45, 70);
+            stroke(255);
+            strokeWeight(2);
+            drawPixelBox(mainX, centerY, mainW, h);
+
+            // Load button
+            drawPixelBox(btnX, centerY, btnW, h);
+
+            // drawingContext.shadowColor = 'transparent';
+            textFont(pixelFont);
+            textSize(16);
+            textAlign(CENTER, CENTER);
+            fill(255);
+            noStroke();
+
+            text(this.loadString, mainX, centerY);
+            const lineX = mainX + textWidth(this.loadString) / 2 + 4;
+            textSize(32);
+            text('⏎', btnX, centerY - 2);
+
+            const alpha = 127.5 + 127.5 * sin(this.time * TWO_PI);
+            fill(255, 255, 255, alpha);
+            rectMode(CENTER);
+            rect(lineX, centerY, 4, 16);
+            // DRAW ENTER BTN
+            pop();
+        }
     }
 
     mousePressed() {
+        if (this.loadTxt) {
+            if (this.isOver(this.loadSubmitX - this.loadSubmitW / 2, (BASE_RES_Y - this.loadH) / 2, this.loadSubmitW, this.loadH)) {
+                const imp = importUnlockString(this.loadString);
+                if (imp !== false && imp !== true) {
+                    this.copiedOpacity = 1;
+                    this.copiedOpacityTxt = imp;
+                }
+                this.loadTxt = false;
+                this.loadString = '';
+            }
+            return true;
+        }
         if (this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
             mode = new StartScreen();
+            return true;
+        } else if (this.isOver(this.saveBtnX, this.btnY, this.btnWidth, this.btnHeight)) {
+            const unlockString = exportUnlockString();
+            navigator.clipboard.writeText(unlockString);
+            this.copiedOpacity = 1;
+            this.copiedOpacityTxt = 'Copied Save Code to Clipboard';
+            this.loadTxt = false;
+            return true;
+        } else if (this.isOver(this.loadBtnX, this.btnY, this.btnWidth, this.btnHeight)) {
+            this.loadTxt = true;
+            this.loadString = '';
             return true;
         }
         for (const tree of treeEntries) {
             const pressed = tree.mousePressed();
-            if (pressed)
+            if (pressed) {                
+                if (this.loadTxt)
+                    this.loadTxt = false;
                 return true;
+            }
         }
         return true;
+    }
+
+    keyPressed() {
+        if (this.loadTxt) {
+            if (key === 'Escape') {
+                this.loadTxt = false;
+                this.loadString = '';
+            }
+            else if (/^[0-9a-fA-F]$/.test(key)) {
+                this.loadString += key.toUpperCase();
+            }
+            else if (key === BACKSPACE) {
+                this.loadString = this.loadString.slice(0, -1);
+            }
+            else if (key === DELETE) {
+                this.loadString = '';
+            }
+            else if (keyIsDown(CONTROL) && key === 'v') {
+                navigator.clipboard.readText().then(text => {
+                    this.loadString += text.toUpperCase();
+                });
+            }
+        }
     }
 
     mouseWheel(event) {
@@ -133,6 +317,31 @@ class ProgressionScreen {
     }
 }
 
+function drawPixelBox(cx, cy, w, h) {
+    beginShape();
+    vertex(cx - w / 2 + 5, cy - h / 2);
+    vertex(cx - w / 2 + 10, cy - h / 2);
+    vertex(cx - w / 2 + 10, cy - h / 2 - 5);
+    vertex(cx + w / 2 - 10, cy - h / 2 - 5);
+    vertex(cx + w / 2 - 10, cy - h / 2);
+    vertex(cx + w / 2 - 5, cy - h / 2);
+    vertex(cx + w / 2 - 5, cy - h / 2 + 5);
+    vertex(cx + w / 2, cy - h / 2 + 5);
+    vertex(cx + w / 2, cy + h / 2 - 5);
+    vertex(cx + w / 2 - 5, cy + h / 2 - 5);
+    vertex(cx + w / 2 - 5, cy + h / 2);
+    vertex(cx + w / 2 - 10, cy + h / 2);
+    vertex(cx + w / 2 - 10, cy + h / 2 + 5);
+    vertex(cx - w / 2 + 10, cy + h / 2 + 5);
+    vertex(cx - w / 2 + 10, cy + h / 2);
+    vertex(cx - w / 2 + 5, cy + h / 2);
+    vertex(cx - w / 2 + 5, cy + h / 2 - 5);
+    vertex(cx - w / 2, cy + h / 2 - 5);
+    vertex(cx - w / 2, cy - h / 2 + 5);
+    vertex(cx - w / 2 + 5, cy - h / 2 + 5);
+    endShape(CLOSE);
+}
+
 class ProgressTree {
     constructor(root, x, y, maxWidth, minHeight) {
         this.root = root;
@@ -167,6 +376,8 @@ class ProgressTree {
 
         this.btnWidth = BUTTON_OBJECTS.blueButton.w;
         this.btnHeight = BUTTON_OBJECTS.blueButton.h;
+        this.treeBottom = this.y + this.minHeight - this.footerHeight;
+        this.treeBottomBtn = this.y + this.minHeight - this.footerHeight + (this.footerHeight - this.btnHeight) / 2;
 
         this.layout();
     }
@@ -177,10 +388,6 @@ class ProgressTree {
 
     get treeTop() {
         return this.y + this.headerHeight;
-    }
-
-    get treeBottom() {
-        return this.y + this.height - this.footerHeight;
     }
 
     get treeHeight() {
@@ -344,7 +551,7 @@ class ProgressTree {
 
         this.backX = this.x - this.btnWidth - 5;
         this.confirmX = this.x + 5;
-        this.btnY = this.treeBottom + (this.footerHeight - this.btnHeight) / 2;
+        this.btnY = 610;
         this.nodeBottom = Math.max(
             ...this.nodes.map(n => n.y + this.nodeSize / 2)
         );
@@ -461,7 +668,7 @@ class ProgressTree {
                 if (typeof buttonSprites !== 'undefined' && buttonSprites) {
                     let b;
                     if (this.selectedNode.unlockable) {
-                        if (this.isOver(this.confirmX, this.btnY, this.btnWidth, this.btnHeight)) {
+                        if (this.isOver(this.confirmX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
                             b = BUTTON_OBJECTS.blueHover;
                             this.anyHovered = true;
                         }
@@ -470,12 +677,12 @@ class ProgressTree {
                         b = BUTTON_OBJECTS.greyButton;
                     }
                     image(buttonSprites,
-                        this.confirmX, this.btnY, this.btnWidth, this.btnHeight,
+                        this.confirmX, this.treeBottomBtn, this.btnWidth, this.btnHeight,
                         b.x, b.y, b.w, b.h);
                 } else {
                     // Fallback rectangle if sprites are not loaded
                     if (this.selectedNode.unlockable) {
-                        if (this.isOver(this.confirmX, this.btnY, this.btnWidth, this.btnHeight)) {
+                        if (this.isOver(this.confirmX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
                             fill(100, 160, 210);
                             this.anyHovered = true;
                         }
@@ -484,7 +691,7 @@ class ProgressTree {
                         fill(90);
                     }
                     stroke(255);
-                    rect(this.confirmX, this.btnY, this.btnWidth, this.btnHeight, 10);
+                    rect(this.confirmX, this.treeBottomBtn, this.btnWidth, this.btnHeight, 10);
                     noStroke();
                 }
                 textAlign(CENTER, CENTER);
@@ -493,23 +700,23 @@ class ProgressTree {
                     textFont(pixelFont);
                 }
                 textSize(16);
-                text("Unlock", this.confirmX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
+                text("Unlock", this.confirmX + this.btnWidth / 2, this.treeBottomBtn + this.btnHeight / 2);
             }
 
             if (typeof buttonSprites !== 'undefined' && buttonSprites) {
                 let b = BUTTON_OBJECTS.redButton;
-                if (this.isOver(this.backX, this.btnY, this.btnWidth, this.btnHeight)) {
+                if (this.isOver(this.backX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
                     b = BUTTON_OBJECTS.redHover;
                     this.anyHovered = true;
                 }
                 image(buttonSprites,
-                    this.backX, this.btnY, this.btnWidth, this.btnHeight,
+                    this.backX, this.treeBottomBtn, this.btnWidth, this.btnHeight,
                     b.x, b.y, b.w, b.h);
             } else {
                 // Fallback rectangle if sprites are not loaded
                 fill(180, 130, 70);
                 stroke(255);
-                rect(this.backX, this.btnY, this.btnWidth, this.btnHeight, 10);
+                rect(this.backX, this.treeBottomBtn, this.btnWidth, this.btnHeight, 10);
                 noStroke();
             }
             textAlign(CENTER, CENTER);
@@ -518,7 +725,7 @@ class ProgressTree {
                 textFont(pixelFont);
             }
             textSize(16);
-            text("Back", this.backX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
+            text("Back", this.backX + this.btnWidth / 2, this.treeBottomBtn + this.btnHeight / 2);
         } else {
             // Clip to tree viewport only
             // drawingContext.save();
@@ -584,8 +791,8 @@ class ProgressTree {
             );
             this.drawScrollBar();
         }
-        pop();
         this.drawHeader();
+        pop();
         textFont(defaultFont);
     }
 
@@ -716,6 +923,7 @@ class ProgressTree {
             else fill(75, 80, 110);
             stroke(255);
         } else if (
+            !mode.loadTxt &&
             this.flip >= 1 &&
             this.isOver(
                 this.x - this.maxWidth / 2,
@@ -824,7 +1032,7 @@ class ProgressTree {
             const node = this.selectedNode;
 
             if (!node.unlocked &&
-                this.isOver(this.confirmX, this.btnY, this.btnWidth, this.btnHeight)) {
+                this.isOver(this.confirmX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
                 if (node.unlockable) {
                     node.unlock();
                     this.backToTree();
@@ -832,7 +1040,7 @@ class ProgressTree {
                 return true;
             }
 
-            if (this.isOver(this.backX, this.btnY, this.btnWidth, this.btnHeight)) {
+            if (this.isOver(this.backX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
                 this.backToTree();
                 return true;
             }
