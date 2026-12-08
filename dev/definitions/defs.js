@@ -1088,7 +1088,7 @@ const TROOP_DEFS = {
 	//	,
 	// RIFLEMAN TROOP (STEAMPUNK) -------------------
 	rifleman: {
-		name: 'Rifleman',
+		name: 'Musketman',
 		health: 7,
 		armor: 1,
 		speed: 50,

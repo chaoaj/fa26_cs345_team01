@@ -1068,7 +1068,7 @@ class BattleInterfaceUI {
 
         // Effects list
         for (const effect of effects) {
-            const description = getAbilityEffectText(effect);
+            const description = getAbilityEffectText(ability, effect);
 
             fill(220);
             textSize(13);

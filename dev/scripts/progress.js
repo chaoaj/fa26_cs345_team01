@@ -92,6 +92,8 @@ this.icon = typeof data.icon === 'string'
     get effectStrings() {
         let result = [];
         for (const effect of this.effects) {
+            if (effect.hidden)
+                continue;
             switch (effect.type) {
                 case 'unlockAbility':
                     result.push(['Unlock Ability', abilities[effect.value].name]);
@@ -154,7 +156,11 @@ this.icon = typeof data.icon === 'string'
                     break;
                 case 'abilityCooldown':
                     const percentCd = effect.percent ?? false;
-                    result.push([`${abilities[effect.ability].name} Cooldown`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percentCd ? 100 : 1))}${percentCd ? '%' : ''}`]);
+                    result.push([`${abilities[effect.ability].name} Cooldown`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * (percentCd ? 100 : 1))}${percentCd ? '%' : 's'}`]);
+                    break;
+                case 'abilityIntensity':
+                    const ab = abilities[effect.ability];
+                    result.push([`${ab.name} Effectiveness`, `${effect.value > 0 ? '+' : ''}${Math.round(effect.value * 100)}%`]);
                     break;
                 case 'weapon':
                     let wepString = '\n';
@@ -172,6 +178,26 @@ this.icon = typeof data.icon === 'string'
                     break;
                 case 'block':
                     result.push(['Block Unlock', progressNodes[effect.value].name]);
+                    break;
+                case 'rename':
+                    let db = null;
+                    switch (effect.renameType) {
+                        case 'troop':
+                            db = troopBases;
+                            break;
+                        case 'squad':
+                            db = squadBases;
+                            break;
+                        case 'ability':
+                            db = abilities;
+                            break;
+                        case 'upgrade':
+                            // db = troopBases;
+                            break;
+                    }
+                    if (db) {
+                        result.push([`Rename ${db[effect.id].name} to`, effect.value]);
+                    }
                     break;
                 default:
                     break;
@@ -232,19 +258,43 @@ this.icon = typeof data.icon === 'string'
                     const squadBase = squadBases[effect.squad];
                     const percent = effect.percent ?? false;
                     const val = percent ? effect.value * squadBase.cost : effect.value;
-                    squadBase.cost += val;
+                    squadBase.cost += Math.round(val);
                     break;
                 case 'abilityCost':
                     const ability = abilities[effect.ability];
                     const percentReduction = effect.percent ?? false;
                     const costVal = percentReduction ? effect.value * ability.cost : effect.value;
-                    ability.cost += costVal;
+                    ability.cost += Math.round(costVal);
                     break;
                 case 'abilityCooldown':
                     const abilityS = abilities[effect.ability];
                     const percentCooldownReduction = effect.percent ?? false;
                     const cooldownVal = percentCooldownReduction ? effect.value * abilityS.cooldown : effect.value;
-                    abilityS.cooldown += cooldownVal;
+                    abilityS.cooldown += Math.round(cooldownVal * 10) / 10;
+                    break;
+                case 'abilityIntensity':
+                    const aI = abilities[effect.ability];
+                    aI.intensity *= (1 + effect.value);
+                    break;
+                case 'rename':
+                    let db = null;
+                    switch (effect.renameType) {
+                        case 'troop':
+                            db = troopBases;
+                            break;
+                        case 'squad':
+                            db = squadBases;
+                            break;
+                        case 'ability':
+                            db = abilities;
+                            break;
+                        case 'upgrade':
+                            // db = troopBases;
+                            break;
+                    }
+                    if (db) {
+                        db[effect.id].name = effect.value;
+                    }
                     break;
                 case 'weapon':
                     const troopBase = troopBases[effect.troop];
@@ -1046,6 +1096,11 @@ const PROGRESS_DEFS = {
         }),
         effects: [
             {
+                type: 'abilityIntensity',
+                ability: 'volley',
+                value: 0.25
+            },
+            {
                 type: 'buff',
                 buffType: 'attackSpeed',
                 troop: 'crossbowman',
@@ -1098,6 +1153,11 @@ const PROGRESS_DEFS = {
             }
         }),
         effects: [
+            {
+                type: 'abilityIntensity',
+                ability: 'heal_area',
+                value: 0.428
+            },
             {
                 type: 'abilityCost',
                 ability: 'heal_area',
@@ -1947,6 +2007,20 @@ const PROGRESS_DEFS = {
         }),
         effects: [
             {
+                type: 'rename',
+                renameType: 'troop',
+                id: 'wizard',
+                value: 'Archwizard',
+                hidden: true
+            },
+            {
+                type: 'rename',
+                renameType: 'squad',
+                id: 'wizard_squad',
+                value: 'Archwizards',
+                hidden: true
+            },
+            {
                 type: 'squadCost',
                 squad: 'wizard_squad',
                 value: 0.2,
@@ -1995,6 +2069,20 @@ const PROGRESS_DEFS = {
             }
         }),
         effects: [
+            {
+                type: 'rename',
+                renameType: 'troop',
+                id: 'dragon',
+                value: 'Ancient Dragon',
+                hidden: true
+            },
+            {
+                type: 'rename',
+                renameType: 'squad',
+                id: 'dragon_squad',
+                value: 'Ancient Dragon',
+                hidden: true
+            },
             {
                 type: 'squadCost',
                 squad: 'dragon_squad',
@@ -2442,6 +2530,20 @@ const PROGRESS_DEFS = {
             }
         }),
         effects: [
+            {
+                type: 'rename',
+                renameType: 'troop',
+                id: 'rifleman',
+                value: 'Rifleman',
+                hidden: true
+            },
+            {
+                type: 'rename',
+                renameType: 'squad',
+                id: 'steamPunk_ranged',
+                value: 'Brass Riflemen',
+                hidden: true
+            },
             {
                 type: 'weapon',
                 index: 0,
