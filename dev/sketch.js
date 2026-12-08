@@ -112,6 +112,7 @@ function draw() {
     if (virtualCursor.active) {
         scaledMouse = { x: virtualCursor.x, y: virtualCursor.y };
     }
+    updateVirtualInput(dt);
 
     textStyle(NORMAL);
     mode.tickBefore();
@@ -132,6 +133,7 @@ function mouseMoved() {
 
 // Run mode functions
 function mousePressed() {
+    cancelVirtualClick(); // a real click always wins over a stuck keyboard click
     return mode.mousePressed();
 }
 
@@ -148,15 +150,25 @@ function mouseReleased() {
 }
 
 function keyPressed() {
+    // C / V act as left / right mouse clicks
+    if (virtualClickPressed(key)) {
+        return false;
+    }
     let result;
     if (mode && typeof mode.keyPressed === 'function') {
         result = mode.keyPressed();
     }
     // Stop arrow keys from scrolling the page
-    if (isArrowKey(keyCode)) {
+    if (isArrowKey(key)) {
         return false;
     }
     return result;
+}
+
+function keyReleased() {
+    if (virtualClickReleased(key)) {
+        return false;
+    }
 }
 
 function mouseDragged() {

@@ -11,6 +11,7 @@ const virtualCursor = {
     active: false,
     speed: 500,          // base-resolution pixels per second
     fastMultiplier: 2.5, // applied while Shift is held
+    dragFrom: null,      // last position while a click key is held, for dragging
 
     /**
      * Move the cursor from arrow key input. Call once per frame, after the real
@@ -75,7 +76,128 @@ const virtualCursor = {
     }
 };
 
-/** @returns {boolean} true if the key code is one of the arrow keys */
-function isArrowKey(code) {
-    return code === LEFT_ARROW || code === RIGHT_ARROW || code === UP_ARROW || code === DOWN_ARROW;
+/**
+ * @param {string} k   p5's `key` (in p5 2.x the arrow constants are strings like 'ArrowLeft')
+ * @returns {boolean} true if the key is one of the arrow keys
+ */
+function isArrowKey(k) {
+    return k === LEFT_ARROW || k === RIGHT_ARROW || k === UP_ARROW || k === DOWN_ARROW;
+}
+
+/* ------------------------------------------------------------------ *
+ * Keyboard clicks and zoom (issue #31)
+ *   C = left click, V = right click (hold + move cursor to drag)
+ *   Z = zoom in, X = zoom out (hold)
+ * ------------------------------------------------------------------ */
+
+const KEY_LEFT_CLICK = 'c';
+const KEY_RIGHT_CLICK = 'v';
+// p5 2.x keyIsDown takes key names/codes, not numbers (keyIsDown(90) is always false).
+// Physical key codes keep working with Shift or Caps Lock held.
+const KEY_ZOOM_IN = 'KeyZ';
+const KEY_ZOOM_OUT = 'KeyX';
+const KEY_ZOOM_SPEED = 800; // fake scroll-wheel delta per second
+
+/** 'left' or 'right' while a keyboard click is in progress, otherwise null */
+let virtualButton = null;
+
+/** Drop a held keyboard click without releasing it (e.g. focus lost mid-click) */
+function cancelVirtualClick() {
+    virtualButton = null;
+    virtualCursor.dragFrom = null;
+}
+window.addEventListener('blur', cancelVirtualClick);
+
+/** @returns {boolean} true if the current click (mouse or keyboard) is a left click */
+function isLeftButton() {
+    if (virtualButton) {
+        return virtualButton === 'left';
+    }
+    return mouseButton === LEFT ||
+        mouseButton === 'left' ||
+        Boolean(mouseButton && mouseButton.left) ||
+        mouseButton == null;
+}
+
+/** @returns {boolean} true if the current click (mouse or keyboard) is a right click */
+function isRightButton() {
+    if (virtualButton) {
+        return virtualButton === 'right';
+    }
+    return mouseButton === RIGHT ||
+        mouseButton === 'right' ||
+        Boolean(mouseButton && mouseButton.right);
+}
+
+/** @returns {'left'|'right'|null} which button a key stands in for */
+function clickButtonForKey(k) {
+    const lower = typeof k === 'string' ? k.toLowerCase() : k;
+    if (lower === KEY_LEFT_CLICK) return 'left';
+    if (lower === KEY_RIGHT_CLICK) return 'right';
+    return null;
+}
+
+/**
+ * Start a keyboard click. Call from keyPressed.
+ * @returns {boolean} true if the key was a click key (and was handled)
+ */
+function virtualClickPressed(k) {
+    const button = clickButtonForKey(k);
+    if (!button) {
+        return false;
+    }
+    if (virtualButton) {
+        return true; // already holding a click key (or key auto-repeat)
+    }
+    virtualButton = button;
+    virtualCursor.dragFrom = { x: virtualCursor.x, y: virtualCursor.y };
+    if (mode && typeof mode.mousePressed === 'function') {
+        mode.mousePressed();
+    }
+    return true;
+}
+
+/**
+ * Finish a keyboard click. Call from keyReleased.
+ * @returns {boolean} true if the key was the held click key
+ */
+function virtualClickReleased(k) {
+    const button = clickButtonForKey(k);
+    if (!button || button !== virtualButton) {
+        return false;
+    }
+    if (mode && typeof mode.mouseReleased === 'function') {
+        mode.mouseReleased();
+    }
+    if (mode && typeof mode.mouseClicked === 'function') {
+        mode.mouseClicked();
+    }
+    virtualButton = null;
+    virtualCursor.dragFrom = null;
+    return true;
+}
+
+/**
+ * Per-frame keyboard input that isn't a single key press: dragging while a
+ * click key is held, and zooming while Z/X is held.
+ * @param {number} dt   seconds since last frame
+ */
+function updateVirtualInput(dt) {
+    // Drag: click key held and cursor moved since last frame
+    const from = virtualCursor.dragFrom;
+    if (virtualButton && from && (from.x !== virtualCursor.x || from.y !== virtualCursor.y)) {
+        from.x = virtualCursor.x;
+        from.y = virtualCursor.y;
+        if (mode && typeof mode.mouseDragged === 'function') {
+            mode.mouseDragged();
+        }
+    }
+
+    // Zoom: pretend the scroll wheel is turning (negative delta = zoom in)
+    let zoomDir = 0;
+    if (keyIsDown(KEY_ZOOM_IN)) zoomDir -= 1;
+    if (keyIsDown(KEY_ZOOM_OUT)) zoomDir += 1;
+    if (zoomDir !== 0 && mode) {
+        mouseWheel({ delta: zoomDir * KEY_ZOOM_SPEED * dt });
+    }
 }

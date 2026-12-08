@@ -762,14 +762,12 @@ class GameScreen {
 
 		const mPos = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 
-		const isRightClick =
-			mouseButton === RIGHT ||
-			mouseButton === 'right' ||
-			Boolean(mouseButton && mouseButton.right);
+		// isRightButton/isLeftButton cover both the mouse and keyboard clicks (virtualCursor.js)
+		const isRightClick = isRightButton();
 
 		// Right-click moves the currently selected squad to mPos
 		if (isRightClick) {
-			if (mouseY >= 60 && mouseY < this.ui.barY && this.selectedSquad && this.selectedSquad.playerOwned) {
+			if (scaledMouse.y >= 60 && scaledMouse.y < this.ui.barY && this.selectedSquad && this.selectedSquad.playerOwned) {
 				let selected = null;
 				let maxDst = Infinity;
 				const trps = this.dynamicGrid.query(
@@ -807,17 +805,13 @@ class GameScreen {
 			return;
 		}
 
-		const isLeftClick =
-			mouseButton === LEFT ||
-			mouseButton === 'left' ||
-			Boolean(mouseButton && mouseButton.left) ||
-			mouseButton == null;
+		const isLeftClick = isLeftButton();
 
 		if (!isLeftClick) {
 			return;
 		}
 
-		if (mouseY < 60) {
+		if (scaledMouse.y < 60) {
 			return;
 		}
 
