@@ -220,7 +220,7 @@ class ProgressionScreen {
             const alpha = 127.5 + 127.5 * sin(this.time * TWO_PI);
             fill(255, 255, 255, alpha);
             rectMode(CENTER);
-            rect(lineX, centerY, 4, 16);
+            rect(lineX, centerY, 2.5, 16);
             // DRAW ENTER BTN
             pop();
         }
