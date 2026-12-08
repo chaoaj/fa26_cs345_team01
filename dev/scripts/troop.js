@@ -624,51 +624,69 @@ function damageTroop(dealer, target, dmg, ap) {
 }
 
 function defineItems() {
-	for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-		new WeaponBase(id, data);
-	}
-	for (const [id, data] of Object.entries(TROOP_DEFS)) {
-		const troop = new TroopBase(id, data);
-		troop.weapons = troop.weapons.map(w => ({
-			weapon: weaponBases[w.weapon],
-			offset: w.offset,
-			startingAngle: w.startingAngle,
-			turnRange: w.turnRange
-		}));
-	}
-	// SQUADS
-	for (const [id, config] of Object.entries(SQUAD_DEFS)) {
-		const squad = new SquadBase(
-			id,
-			config.name,
-			config
-		);
-		squad.startingTroops = config.startingTroops.map(
-			troopId => {
-				const trp = troopId;
-				trp.troop = troopBases[trp.troop]
-				return trp;
-			}
-		);
-		let totalCount = 0;
-		let count = -1;
-		let highest = null;
-		for (const troop of squad.startingTroops) {
-			if (troop.count > count) {
-				highest = troop;
-				count = troop.count;
-			}
-			totalCount += troop.count;
-		}
-		squad.curPer = squad.cost / totalCount;
-		squad.iconicTroop = squad.iconicTroop ? troopBases[squad.iconicTroop] : highest.troop;
-	}
-	// SQUADS
+    // Clear runtime registries.
+    for (const db of [weaponBases, troopBases, squadBases, abilities]) {
+        for (const key of Object.keys(db)) {
+            delete db[key];
+        }
+    }
+
+    // WEAPONS
+    for (const [id, data] of Object.entries(WEAPON_DEFS)) {
+        new WeaponBase(id, { ...data });
+    }
+
+    // TROOPS
+    for (const [id, data] of Object.entries(TROOP_DEFS)) {
+        const troop = new TroopBase(id, {
+            ...data,
+            weapons: data.weapons.map(w => ({ ...w }))
+        });
+
+        troop.weapons = troop.weapons.map(w => ({
+            ...w,
+            weapon: weaponBases[w.weapon]
+        }));
+    }
+
+    // SQUADS
+    for (const [id, config] of Object.entries(SQUAD_DEFS)) {
+        const squad = new SquadBase(id, config.name, {
+            ...config,
+            startingTroops: config.startingTroops.map(t => ({ ...t }))
+        });
+
+        squad.startingTroops = config.startingTroops.map(t => ({
+            ...t,
+            troop: troopBases[t.troop]
+        }));
+
+        let totalCount = 0;
+        let count = -1;
+        let highest = null;
+
+        for (const troop of squad.startingTroops) {
+            if (troop.count > count) {
+                highest = troop;
+                count = troop.count;
+            }
+            totalCount += troop.count;
+        }
+
+        squad.curPer = squad.cost / totalCount;
+        squad.iconicTroop = squad.iconicTroop
+            ? troopBases[squad.iconicTroop]
+            : highest?.troop ?? null;
+    }
+
+	// FACTIONS
 	for (const faction of Object.values(factions)) {
 		faction.base = squadBases[faction.base];
-		faction.squads = faction.squads.map(s => squadBases[s]);
+		faction.squads = faction.squads.map(id => squadBases[id]);
 	}
-	for (const [id, config] of Object.entries(ABILITY_DEFS)) {
-		new Ability(id, config);
-	}
+
+    // ABILITIES
+    for (const [id, config] of Object.entries(ABILITY_DEFS)) {
+        new Ability(id, { ...config });
+    }
 }
