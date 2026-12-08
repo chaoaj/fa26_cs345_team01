@@ -256,7 +256,7 @@ class ProgressTree {
             let sy = y;
             const el = []
             const w = mw - textWidth(effect[1]);
-            for (const line of wrap(effect[0], defaultFont, 20, w)) {
+            for (const line of wrap(effect[0] + ':', defaultFont, 20, w)) {
                 el.push({
                     y,
                     txt: line
@@ -449,10 +449,7 @@ class ProgressTree {
                 textAlign(LEFT, TOP);
                 textStyle(NORMAL);
                 for (const line of entry[0]) {
-                    let txt = line.txt
-                    if (entry[0].at(-1) === line) {
-                        txt += ':';
-                    }
+                    let txt = line.txt;
                     text(txt, this.x - this.maxWidth / 2 + 72, line.y);
                 }
                 textStyle(ITALIC);
