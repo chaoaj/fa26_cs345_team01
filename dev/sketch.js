@@ -105,9 +105,16 @@ function draw() {
             y: mouseY * BASE_RES_Y / RES_Y,
         }
     }
+    const dt = deltaTime * 0.001;
+
+    // Keyboard cursor: when active, it stands in for the mouse everywhere
+    virtualCursor.update(dt, scaledMouse);
+    if (virtualCursor.active) {
+        scaledMouse = { x: virtualCursor.x, y: virtualCursor.y };
+    }
+
     textStyle(NORMAL);
     mode.tickBefore();
-    const dt = deltaTime * 0.001;
     camera.update(dt);
     camera.begin();
     mode.tick(dt);
@@ -115,6 +122,12 @@ function draw() {
     push();
     mode.drawAfter();
     pop();
+    virtualCursor.draw();
+}
+
+// Moving the real mouse hands control back from the keyboard cursor
+function mouseMoved() {
+    virtualCursor.deactivate();
 }
 
 // Run mode functions
@@ -135,9 +148,15 @@ function mouseReleased() {
 }
 
 function keyPressed() {
+    let result;
     if (mode && typeof mode.keyPressed === 'function') {
-        return mode.keyPressed();
+        result = mode.keyPressed();
     }
+    // Stop arrow keys from scrolling the page
+    if (isArrowKey(keyCode)) {
+        return false;
+    }
+    return result;
 }
 
 function mouseDragged() {
