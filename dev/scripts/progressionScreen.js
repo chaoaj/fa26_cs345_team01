@@ -197,6 +197,11 @@ class ProgressionScreen {
             strokeWeight(2);
             drawPixelBox(mainX, centerY, mainW, h);
 
+            if (this.isOver(this.loadSubmitX - this.loadSubmitW / 2, (BASE_RES_Y - this.loadH) / 2, this.loadSubmitW, this.loadH)) {
+                anyHovered = true;
+                fill(75, 80, 110);
+                cursor(HAND);
+            }
             // Load button
             drawPixelBox(btnX, centerY, btnW, h);
 
@@ -263,6 +268,15 @@ class ProgressionScreen {
     keyPressed() {
         if (this.loadTxt) {
             if (key === 'Escape') {
+                this.loadTxt = false;
+                this.loadString = '';
+            }
+            else if (key === 'Enter') {
+                const imp = importUnlockString(this.loadString);
+                if (imp !== false && imp !== true) {
+                    this.copiedOpacity = 1;
+                    this.copiedOpacityTxt = imp;
+                }
                 this.loadTxt = false;
                 this.loadString = '';
             }

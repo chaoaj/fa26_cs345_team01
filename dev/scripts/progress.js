@@ -592,5 +592,7 @@ function importUnlockString(hex) {
         }
     }
 
-    return loadProgressSave({ version, victoryPoints: currencies, unlocked: unlocks });
+    const success = loadProgressSave({ version, victoryPoints: currencies, unlocked: unlocks });
+    saveProgressLocal();
+    return success;
 }
