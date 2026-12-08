@@ -7,6 +7,7 @@
 //     mode = new VictoryScreen();
 class GameOverScreen {
     constructor() {
+        saveProgressLocal();
         this.speed = 1;
 
         this.btnWidth = 200;

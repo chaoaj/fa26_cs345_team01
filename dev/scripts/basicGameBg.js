@@ -766,10 +766,10 @@ class GameScreen {
 			} else if (this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h)) {
 				this.showContinuePopup = false;
 				cursor(ARROW);
-				mode = new VictoryScreen();
 				if (this.removeVP) {
 					gameState.faction.rootNode.victoryPoints -= this.awardedVP;
 				}
+				mode = new VictoryScreen();
 			}
 			return;
 		}

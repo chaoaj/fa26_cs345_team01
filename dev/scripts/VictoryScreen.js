@@ -4,6 +4,7 @@
 
 class VictoryScreen {
     constructor() {
+        saveProgressLocal();
         this.speed = 1;
 
         this.btnWidth = 200;
