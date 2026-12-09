@@ -449,9 +449,6 @@ class GameScreen {
 		if (this.selectedSquad && this.selectedSquad.dead) {
 			this.selectedSquad = null;
 		}
-		for (const ability of Object.values(abilities)) {
-			ability.tick(gameDt);
-		}
 		// battle interface make timer tick down
 		this.ui.waveTime = Math.max(0, this.ui.waveTime - gameDt);
 		if (this.ui.waveTime <= 0) {
@@ -623,6 +620,9 @@ class GameScreen {
 				rect(0, 0, drawable.baseSize.baseW, drawable.baseSize.baseH);
 				pop();
 			}
+		}
+		for (const ability of Object.values(abilities)) {
+			ability.tick(gameDt);
 		}
 		if (this.ui.selectedSquadBase && scaledMouse.x > 60 && scaledMouse.y < BASE_RES_Y - 60) {
 			this.ui.selectedSquadBase.drawPhantom(center);

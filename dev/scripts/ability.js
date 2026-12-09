@@ -207,6 +207,8 @@ class Ability {
                 new Squad(center.x, center.y, center.angle, spawn.value, true, mode);
             }
         }
+        this.visual.targets = targets;
+        this.visual.showCenter = center;
         this.activeCooldown = this.cooldown;
         this.show = this.visualTime;
         this.showCenter = center;

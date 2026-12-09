@@ -1084,7 +1084,7 @@ const TROOP_DEFS = {
 			}
 		]
 	},
- 
+
 	//	,
 	// RIFLEMAN TROOP (STEAMPUNK) -------------------
 	rifleman: {
@@ -1724,7 +1724,7 @@ const ABILITY_DEFS = {
 			drawingContext.shadowBlur = 4;
 			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
 			imageMode(CENTER);
-            rotate(3 * Math.PI / 4);
+			rotate(3 * Math.PI / 4);
 			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 				image(attackSprites, -6.4, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				image(attackSprites, 3.2, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1809,15 +1809,60 @@ const ABILITY_DEFS = {
 		faction: 'spiritbound',
 		cooldown: 5,
 		cost: 1500,
+		visualTime: 3,
 		icon: new Visual(function (cols) {
-			fill(0, 255, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+			const cut = MAP_OBJECTS.fern;
+			let scaleFactor = 30 / cut.h;
+			let destW = 0.5 * cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			image(mapSprites, -7, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			image(mapSprites, 6, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			image(mapSprites, 0, 7, destW, destH, cut.x, cut.y, cut.w, cut.h);
 		}),
 		visual: new Visual(function (cols, maxtime) {
-			fill(0, 255, 0, cols / maxtime * 100);
-			strokeWeight(0);
-			ellipse(0, 0, 200);
+			const cut = MAP_OBJECTS.fern;
+
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.rootPositions) {
+				this.rootPositions = this.targets.map(() => ({
+					delay: gameState.random.next(maxtime * 0.2)
+				}));
+
+				const min = Math.min(...this.rootPositions.map(p => p.delay));
+				this.rootPositions.forEach(p => p.delay -= min);
+			}
+
+			const rootPause = maxtime * 0.6;
+			const rootDuration = maxtime * 0.2;
+			const elapsed = maxtime - cols;
+
+			imageMode(CENTER);
+			noStroke();
+
+			this.targets.forEach((troop, i) => {
+				const pos = this.rootPositions[i];
+				if (!pos) return;
+
+				const age = elapsed - pos.delay;
+
+				if (age < 0 || age > rootPause + rootDuration)
+					return;
+
+				const progress = Math.max(0, (age - rootPause) / rootDuration);
+				const alpha = 255 * (1 - progress);
+
+				tint(255, alpha);
+				const sf = troop.baseSize.imageW / cut.w * 0.75;
+
+				image(mapSprites,
+					troop.position.x - this.showCenter.x,
+					troop.position.y - this.showCenter.y + (troop.baseSize.baseH / 2) - (sf * 16),
+					sf * cut.w, sf * 2 * cut.h,
+					cut.x, cut.y, cut.w, cut.h
+				);
+			});
+
+			noTint();
 		})
 	},
 	buff_squad: {
@@ -2007,18 +2052,18 @@ const ABILITY_DEFS = {
 		radiusY: 28,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['bullet'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
-            imageMode(CENTER);
-            // rotate(3 * Math.PI / 4);
-            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
+			let scaleFactor = 21 / cut.w;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			// rotate(3 * Math.PI / 4);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
 		}),
 		visual: new Visual(function (cols, maxtime) {
 			fill(255, 0, 0, cols / maxtime * 100);

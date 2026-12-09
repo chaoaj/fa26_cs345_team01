@@ -1303,19 +1303,12 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 5; i++) {
-                fill(117, 159, 43, 35 - i * 4);
-                circle(0, -9, 5 * i);
-            }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
+            const cut = MAP_OBJECTS.treeGreen;
+            let scaleFactor = 42 / cut.h;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
+            image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
         }),
         effects: [
             {
@@ -1461,19 +1454,12 @@ const PROGRESS_DEFS = {
         cost: 4,
         parentNode: 'supportMagic',
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 5; i++) {
-                fill(117, 159, 43, 35 - i * 4);
-                circle(0, -9, 5 * i);
-            }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
+            const cut = MAP_OBJECTS.willowTree;
+            let scaleFactor = 42 / cut.h;
             let destW = cut.w * scaleFactor;
             let destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
-            }
+            image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
         }),
         effects: [
             {
