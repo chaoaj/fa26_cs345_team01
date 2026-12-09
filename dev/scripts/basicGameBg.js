@@ -746,7 +746,7 @@ class GameScreen {
 	const strokeG = Math.min(255, Math.round(rawFactionColor[1] * 1.45 + 50));
 	const strokeB = Math.min(255, Math.round(rawFactionColor[2] * 1.45 + 50));
 
-	const boxW = 520;
+	const boxW = 550;
 	const boxH = 225;
 	const boxX = BASE_RES_X / 2 - boxW / 2;
 	const boxY = BASE_RES_Y / 2 - boxH / 2;
@@ -768,7 +768,7 @@ class GameScreen {
 	fill(255);
 	textSize(19);
 	textAlign(CENTER, TOP);
-	text("Would u like to continue?", BASE_RES_X / 2, boxY + 18);
+	text("Would you like to continue?", BASE_RES_X / 2, boxY + 18);
 	pop();
 
 	// Finer print even lower under the title
