@@ -41,6 +41,16 @@ const BASES = {
 		hitH: 32,
 		hitOffset: new Position(-3, -2)
 	},
+	HOBGOBLIN: {
+		imageW: 96,
+		imageH: 57,
+		baseW: 36,
+		baseH: 12,
+		baseOffset: new Position(-6, 22.5),
+		hitW: 36,
+		hitH: 48,
+		hitOffset: new Position(-4.5, -3)
+	},
 	TOWER: {
 		baseW: 126,
 		baseH: 96,
@@ -402,10 +412,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 64,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['sword'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['sword'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -420,10 +430,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 72,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['sword'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['sword'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -437,10 +447,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 2.5,
 		range: 96,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['spear'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['spear'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			rotate(7 * Math.PI / 16);
 			scale(-1, 1);
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
@@ -458,10 +468,10 @@ const WEAPON_DEFS = {
 		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['arrow'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['arrow'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -471,10 +481,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.bow.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['bow'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['bow'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -489,10 +499,10 @@ const WEAPON_DEFS = {
 		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['arrow'];
-				let scaleFactor = 1.25;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['arrow'];
+				const scaleFactor = 1.25;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -502,10 +512,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.bow.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['bow'];
-			let scaleFactor = 1.5;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['bow'];
+			const scaleFactor = 1.5;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -522,10 +532,10 @@ const WEAPON_DEFS = {
 		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['fireball'];
-				let scaleFactor = 2;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['fireball'];
+				const scaleFactor = 2;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -535,10 +545,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.wand.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['wand'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['wand'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -555,10 +565,10 @@ const WEAPON_DEFS = {
 		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['fireball'];
-				let scaleFactor = 3;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['fireball'];
+				const scaleFactor = 3;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -581,10 +591,10 @@ const WEAPON_DEFS = {
 		range: 400,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS.blue_flame;
-				let scaleFactor = 2;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS.blue_flame;
+				const scaleFactor = 2;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -606,10 +616,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 2,
 		range: 32,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['dagger'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['dagger'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -626,10 +636,10 @@ const WEAPON_DEFS = {
 		range: 1000,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bolt'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bolt'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -639,10 +649,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.crossbow.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['crossbow'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['crossbow'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -659,10 +669,10 @@ const WEAPON_DEFS = {
 		range: 1400,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -672,10 +682,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['steam_rifle'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['steam_rifle'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -691,10 +701,10 @@ const WEAPON_DEFS = {
 		range: 1200,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -705,10 +715,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['steam_rifle'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['steam_rifle'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -724,10 +734,10 @@ const WEAPON_DEFS = {
 		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -738,10 +748,10 @@ const WEAPON_DEFS = {
 			offset: new Position(12, -TROOP_OBJECTS.steam_rifle.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['steam_rifle'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['steam_rifle'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -758,10 +768,10 @@ const WEAPON_DEFS = {
 		range: 700,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -772,10 +782,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['pistol'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['pistol'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -791,10 +801,10 @@ const WEAPON_DEFS = {
 		range: 900,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -805,10 +815,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['pistol'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['pistol'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -824,10 +834,10 @@ const WEAPON_DEFS = {
 		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -838,10 +848,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['pistol'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['pistol'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -856,10 +866,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['steam_wrench'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['steam_wrench'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -875,10 +885,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 3.5,
 		range: 48,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['axe'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['axe'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -894,10 +904,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 4,
 		range: 56,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['axe'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['axe'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -913,10 +923,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 4,
 		range: 48,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['scythe'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['scythe'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -932,10 +942,10 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['club'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['club'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -950,10 +960,28 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 64,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['enemySword'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['enemySword'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+	
+	bigEnemySword: {
+		name: 'Hobgoblin\'s Sword',
+		type: 'melee',
+		damage: 4,
+		ap: 2,
+		attackSpeed: 2.5,
+		range: 96,
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['enemySword'];
+			const scaleFactor = 3;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -972,11 +1000,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['knightWalk']; // use 'wizardWalk' for wizard
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['knightWalk']; // use 'wizardWalk' for wizard
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -999,11 +1027,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['crossbowmanWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['crossbowmanWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1025,11 +1053,11 @@ const TROOP_DEFS = {
 		speed: 45,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['crossbowmanWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['crossbowmanWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1053,11 +1081,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['wizardWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['wizardWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1081,11 +1109,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['elfWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['elfWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1107,11 +1135,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['elfWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['elfWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1135,11 +1163,11 @@ const TROOP_DEFS = {
 		speed: 50,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['riflemanWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['riflemanWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1162,10 +1190,10 @@ const TROOP_DEFS = {
 		canTurn: true,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let cut = TROOP_OBJECTS['rifleman'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['rifleman'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1188,11 +1216,11 @@ const TROOP_DEFS = {
 		speed: 35,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['brawlerWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['brawlerWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1215,11 +1243,11 @@ const TROOP_DEFS = {
 		speed: 40,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['axeSoldierWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['axeSoldierWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1242,11 +1270,11 @@ const TROOP_DEFS = {
 		speed: 45,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['inventorWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['inventorWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1270,11 +1298,11 @@ const TROOP_DEFS = {
 		base: BASES.DRAGON,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['dragonWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['dragonWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1299,12 +1327,12 @@ const TROOP_DEFS = {
 		base: BASES.DEFAULT_NO_COLLISION,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['reaperWalk'];
+			const frames = TROOP_OBJECTS['reaperWalk'];
 			let frameIndex = Math.min(frame, 2);
-			let cut = frames[frameIndex];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = frames[frameIndex];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1328,11 +1356,11 @@ const TROOP_DEFS = {
 		base: BASES.GOBLIN,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['goblinWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['goblinWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1346,6 +1374,34 @@ const TROOP_DEFS = {
 			}
 		]
 	},
+
+	hobgoblin: {
+		name: 'Hobgoblin',
+		health: 20,
+		armor: 2,
+		speed: 60,
+		base: BASES.HOBGOBLIN,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['goblinWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 3;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'bigEnemySword',
+				offset: new Position(40, -12),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
 	goblin_archer: {
 		name: 'Goblin',
 		health: 8,
@@ -1354,11 +1410,11 @@ const TROOP_DEFS = {
 		base: BASES.GOBLIN,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['goblinWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['goblinWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1383,11 +1439,11 @@ const TROOP_DEFS = {
 		speed: 25,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['skeletonWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['skeletonWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1413,10 +1469,10 @@ const TROOP_DEFS = {
 		base: BASES.TOWER,
 		static: true,
 		visual: new Visual(function (cols) {
-			let cut = MAP_OBJECTS['tower'];
-			let scaleFactor = 3;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = MAP_OBJECTS['tower'];
+			const scaleFactor = 3;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
 				image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1683,6 +1739,21 @@ const SQUAD_DEFS = {
 			new Position(-45, -45)
 		]
 	},
+	hobgoblin_squad: {
+		name: 'Hobgoblins',
+		faction: 'enemy_faction',
+		cost: 800,
+		pros: ['Fast movement', 'Low cost'],
+		cons: ['Low health', 'Low damage'],
+		startingTroops: [
+			{ troop: 'hobgoblin', count: 3 }
+		],
+		formation: [
+			new Position(30, 0),
+			new Position(-30, 33.75),
+			new Position(-30, -33.75)
+		]
+	},
 	goblin_archer_squad: {
 		name: 'Goblin Archers',
 		faction: 'enemy_faction',
@@ -1735,9 +1806,9 @@ const ABILITY_DEFS = {
 		cost: 800,
 		icon: new Visual(function (cols) {
             const cut = UNLOCK_OBJECTS.heart;
-            let scaleFactor = 24 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const scaleFactor = 24 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
                 image(unlockSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1760,9 +1831,9 @@ const ABILITY_DEFS = {
 		cost: 1500,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['knight'];
-			let scaleFactor = (32 / cut.w) * 0.8;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const scaleFactor = (32 / cut.w) * 0.8;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 
 			imageMode(CENTER);
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
@@ -1810,9 +1881,9 @@ const ABILITY_DEFS = {
 		visualTime: 2,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['arrow'];
-			let scaleFactor = (21 / cut.w) * 0.8;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const scaleFactor = (21 / cut.w) * 0.8;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			drawingContext.shadowOffsetX = 0;
 			drawingContext.shadowOffsetY = 0;
 			drawingContext.shadowBlur = 4;
@@ -1906,9 +1977,9 @@ const ABILITY_DEFS = {
 		visualTime: 3,
 		icon: new Visual(function (cols) {
 			const cut = MAP_OBJECTS.fern;
-			let scaleFactor = 30 / cut.h;
-			let destW = 0.5 * cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const scaleFactor = 30 / cut.h;
+			const destW = 0.5 * cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			imageMode(CENTER);
 			image(mapSprites, -7, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			image(mapSprites, 6, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1998,9 +2069,9 @@ const ABILITY_DEFS = {
 		radiusY: 28,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['dragon'];
-			let scaleFactor = 36 / cut.w;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const scaleFactor = 36 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			imageMode(CENTER);
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 1, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2069,9 +2140,9 @@ const ABILITY_DEFS = {
 		visualTime: 2,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['fireball'];
-			let scaleFactor = (21 / cut.w) * 0.8;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const scaleFactor = (21 / cut.w) * 0.8;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			drawingContext.shadowOffsetX = 0;
 			drawingContext.shadowOffsetY = 0;
 			drawingContext.shadowBlur = 4;
@@ -2087,7 +2158,7 @@ const ABILITY_DEFS = {
 			drawingContext.shadowColor = 'transparent';
 		}),
 		visual: new Visual(function (cols, maxtime) {
-			let cut = TROOP_OBJECTS['fireball'];
+			const cut = TROOP_OBJECTS['fireball'];
 
 			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
 				return;
@@ -2151,9 +2222,9 @@ const ABILITY_DEFS = {
 		radiusY: 28,
 		icon: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['bullet'];
-			let scaleFactor = 21 / cut.w;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const scaleFactor = 21 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			imageMode(CENTER);
 			// rotate(3 * Math.PI / 4);
 			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {

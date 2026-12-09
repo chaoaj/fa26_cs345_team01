@@ -424,7 +424,13 @@ class GameScreen {
 			let side = gameState.random.nextInt(4);
 			let x = side === 0 || side === 2 ? gameState.random.range(200, MAP_W - 200) : (side === 1 ? 200 : MAP_W - 200);
 			let y = side === 1 || side === 3 ? gameState.random.range(200, MAP_H - 200) : (side === 0 ? 200 : MAP_H - 200);
-			const choices = [{value: squadBases.goblin_squad, weight: 6}, {value: squadBases.goblin_archer_squad, weight: 5}, {value: squadBases.skeleton_squad, weight: 4}, {value: squadBases.reaper_squad, weight: 3}];
+			const choices = [
+				{ value: squadBases.goblin_squad, weight: 6 },
+				{ value: squadBases.goblin_archer_squad, weight: 5 },
+				{ value: squadBases.skeleton_squad, weight: 4 },
+				{ value: squadBases.hobgoblin_squad, weight: 4 },
+				{ value: squadBases.reaper_squad, weight: 3 }
+			];
 			const squad = new Squad(x, y, 0, gameState.random.weighted(choices), false, this);
 			// squad.orderAttack(this.tower);
 			this.ui.waveGrouping[index].push(squad);
@@ -644,7 +650,7 @@ class GameScreen {
 				this.showContinuePopup = true;
 				this.removeVP = false;
 				this.awardedVP += gameState.pointMultiplier;
-    			gameState.faction.rootNode.victoryPoints += gameState.pointMultiplier;
+				gameState.faction.rootNode.victoryPoints += gameState.pointMultiplier;
 			}
 		}
 	}
@@ -711,142 +717,142 @@ class GameScreen {
 
 	// end conditon pop up box
 	drawContinuePopup() {
-	push();
-	rectMode(CORNER);
-	textAlign(CENTER, CENTER);
-	if (typeof pixelFont !== 'undefined' && pixelFont) {
-		textFont(pixelFont);
-	}
-	noStroke();
-	fill(0, 0, 0, 105);
-	rect(0, 60, BASE_RES_X, this.ui.barY - 60);
-
-	const factionKey = (
-		(typeof gameState !== 'undefined' && gameState?.faction?.id
-			? gameState.faction.id
-			: (typeof this.faction === 'string' ? this.faction : this.faction?.id || 'imperial'))
-	).toLowerCase();
-
-	const fallbackColors = {
-		imperial: [75, 35, 35],
-		spiritbound: [35, 70, 48],
-		steampunk: [35, 52, 78]
-	};
-
-	const rawFactionColor = (typeof FACTION_BAR_COLORS !== 'undefined' && FACTION_BAR_COLORS[factionKey])
-		? FACTION_BAR_COLORS[factionKey]
-		: (fallbackColors[factionKey] || [50, 70, 50]);
-
-	// Darkened card fill + brighter accent stroke derived from the faction color
-	const bgR = Math.round(rawFactionColor[0] * 0.65);
-	const bgG = Math.round(rawFactionColor[1] * 0.65);
-	const bgB = Math.round(rawFactionColor[2] * 0.65);
-
-	const strokeR = Math.min(255, Math.round(rawFactionColor[0] * 1.45 + 50));
-	const strokeG = Math.min(255, Math.round(rawFactionColor[1] * 1.45 + 50));
-	const strokeB = Math.min(255, Math.round(rawFactionColor[2] * 1.45 + 50));
-
-	const boxW = 550;
-	const boxH = 225;
-	const boxX = BASE_RES_X / 2 - boxW / 2;
-	const boxY = BASE_RES_Y / 2 - boxH / 2;
-
-	// Less transparent faction-themed popup card
-	fill(bgR, bgG, bgB, 215);
-	stroke(strokeR, strokeG, strokeB, 240);
-	strokeWeight(2.5);
-	rect(boxX, boxY, boxW, boxH, 10);
-
-	// Smaller title at top with faction-tinted stroke and drop shadow
-	push();
-	drawingContext.shadowOffsetX = 0;
-	drawingContext.shadowOffsetY = 3;
-	drawingContext.shadowBlur = 6;
-	drawingContext.shadowColor = color(0, 0, 0, 140);
-	stroke(bgR, bgG, bgB);
-	strokeWeight(4);
-	fill(255);
-	textSize(19);
-	textAlign(CENTER, TOP);
-	text("Would you like to continue?", BASE_RES_X / 2, boxY + 18);
-	pop();
-
-	// Finer print even lower under the title
-	if (this.removeVP) {
 		push();
-		drawingContext.shadowBlur = 0;
+		rectMode(CORNER);
+		textAlign(CENTER, CENTER);
+		if (typeof pixelFont !== 'undefined' && pixelFont) {
+			textFont(pixelFont);
+		}
 		noStroke();
-		fill(240, 244, 250);
-		textSize(13);
-		textLeading(18);
-		textWrap(WORD);
+		fill(0, 0, 0, 105);
+		rect(0, 60, BASE_RES_X, this.ui.barY - 60);
+
+		const factionKey = (
+			(typeof gameState !== 'undefined' && gameState?.faction?.id
+				? gameState.faction.id
+				: (typeof this.faction === 'string' ? this.faction : this.faction?.id || 'imperial'))
+		).toLowerCase();
+
+		const fallbackColors = {
+			imperial: [75, 35, 35],
+			spiritbound: [35, 70, 48],
+			steampunk: [35, 52, 78]
+		};
+
+		const rawFactionColor = (typeof FACTION_BAR_COLORS !== 'undefined' && FACTION_BAR_COLORS[factionKey])
+			? FACTION_BAR_COLORS[factionKey]
+			: (fallbackColors[factionKey] || [50, 70, 50]);
+
+		// Darkened card fill + brighter accent stroke derived from the faction color
+		const bgR = Math.round(rawFactionColor[0] * 0.65);
+		const bgG = Math.round(rawFactionColor[1] * 0.65);
+		const bgB = Math.round(rawFactionColor[2] * 0.65);
+
+		const strokeR = Math.min(255, Math.round(rawFactionColor[0] * 1.45 + 50));
+		const strokeG = Math.min(255, Math.round(rawFactionColor[1] * 1.45 + 50));
+		const strokeB = Math.min(255, Math.round(rawFactionColor[2] * 1.45 + 50));
+
+		const boxW = 550;
+		const boxH = 225;
+		const boxX = BASE_RES_X / 2 - boxW / 2;
+		const boxY = BASE_RES_Y / 2 - boxH / 2;
+
+		// Less transparent faction-themed popup card
+		fill(bgR, bgG, bgB, 215);
+		stroke(strokeR, strokeG, strokeB, 240);
+		strokeWeight(2.5);
+		rect(boxX, boxY, boxW, boxH, 10);
+
+		// Smaller title at top with faction-tinted stroke and drop shadow
+		push();
+		drawingContext.shadowOffsetX = 0;
+		drawingContext.shadowOffsetY = 3;
+		drawingContext.shadowBlur = 6;
+		drawingContext.shadowColor = color(0, 0, 0, 140);
+		stroke(bgR, bgG, bgB);
+		strokeWeight(4);
+		fill(255);
+		textSize(19);
 		textAlign(CENTER, TOP);
-		text("Leaving now would forfeit any Victory Points you've earned.", boxX + 32, boxY + 64, boxW - 64);
+		text("Would you like to continue?", BASE_RES_X / 2, boxY + 18);
+		pop();
+
+		// Finer print even lower under the title
+		if (this.removeVP) {
+			push();
+			drawingContext.shadowBlur = 0;
+			noStroke();
+			fill(240, 244, 250);
+			textSize(13);
+			textLeading(18);
+			textWrap(WORD);
+			textAlign(CENTER, TOP);
+			text("Leaving now would forfeit any Victory Points you've earned.", boxX + 32, boxY + 64, boxW - 64);
+			pop();
+		}
+
+		// Buttons slightly higher inside the popup card
+		const btnW = 142;
+		const btnH = 46;
+		const gap = 28;
+		const totalRowW = btnW * 2 + gap;
+		const rowStartX = BASE_RES_X / 2 - totalRowW / 2;
+		const btnY = boxY + boxH - btnH - 36;
+
+		this.continueBtnYes = { x: rowStartX, y: btnY, w: btnW, h: btnH };
+		this.continueBtnNo = { x: rowStartX + btnW + gap, y: btnY, w: btnW, h: btnH };
+
+		const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
+		const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
+
+		const greenButton = {
+			primary: { x: 960, y: 240, w: 146, h: 56 },
+			hover: { x: 1120, y: 240, w: 146, h: 56 }
+		};
+		const redButton = {
+			primary: { x: 640, y: 240, w: 146, h: 56 },
+			hover: { x: 800, y: 240, w: 146, h: 56 }
+		};
+
+		const yesSprite = yesHover ? greenButton.hover : greenButton.primary;
+		if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+			image(
+				buttonSprites,
+				this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h,
+				yesSprite.x, yesSprite.y, yesSprite.w, yesSprite.h
+			);
+		} else {
+			stroke(255);
+			strokeWeight(1.5);
+			fill(yesHover ? color(80, 190, 110) : color(55, 150, 85));
+			rect(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h, 6);
+		}
+
+		const noSprite = noHover ? redButton.hover : redButton.primary;
+		if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+			image(
+				buttonSprites,
+				this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h,
+				noSprite.x, noSprite.y, noSprite.w, noSprite.h
+			);
+		} else {
+			stroke(255);
+			strokeWeight(1.5);
+			fill(noHover ? color(215, 85, 85) : color(175, 60, 60));
+			rect(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h, 6);
+		}
+
+		drawingContext.shadowBlur = 0;
+		textAlign(CENTER, CENTER);
+		noStroke();
+		fill(255);
+		textSize(14);
+		text("Yes", this.continueBtnYes.x + this.continueBtnYes.w / 2, this.continueBtnYes.y + this.continueBtnYes.h / 2);
+		text("No", this.continueBtnNo.x + this.continueBtnNo.w / 2, this.continueBtnNo.y + this.continueBtnNo.h / 2);
+
+		cursor((yesHover || noHover) ? HAND : ARROW);
 		pop();
 	}
-
-	// Buttons slightly higher inside the popup card
-	const btnW = 142;
-	const btnH = 46;
-	const gap = 28;
-	const totalRowW = btnW * 2 + gap;
-	const rowStartX = BASE_RES_X / 2 - totalRowW / 2;
-	const btnY = boxY + boxH - btnH - 36;
-
-	this.continueBtnYes = { x: rowStartX, y: btnY, w: btnW, h: btnH };
-	this.continueBtnNo  = { x: rowStartX + btnW + gap, y: btnY, w: btnW, h: btnH };
-
-	const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
-	const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
-
-	const greenButton = {
-		primary: { x: 960, y: 240, w: 146, h: 56 },
-		hover:   { x: 1120, y: 240, w: 146, h: 56 }
-	};
-	const redButton = {
-		primary: { x: 640, y: 240, w: 146, h: 56 },
-		hover:   { x: 800, y: 240, w: 146, h: 56 }
-	};
-
-	const yesSprite = yesHover ? greenButton.hover : greenButton.primary;
-	if (typeof buttonSprites !== 'undefined' && buttonSprites) {
-		image(
-			buttonSprites,
-			this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h,
-			yesSprite.x, yesSprite.y, yesSprite.w, yesSprite.h
-		);
-	} else {
-		stroke(255);
-		strokeWeight(1.5);
-		fill(yesHover ? color(80, 190, 110) : color(55, 150, 85));
-		rect(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h, 6);
-	}
-
-	const noSprite = noHover ? redButton.hover : redButton.primary;
-	if (typeof buttonSprites !== 'undefined' && buttonSprites) {
-		image(
-			buttonSprites,
-			this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h,
-			noSprite.x, noSprite.y, noSprite.w, noSprite.h
-		);
-	} else {
-		stroke(255);
-		strokeWeight(1.5);
-		fill(noHover ? color(215, 85, 85) : color(175, 60, 60));
-		rect(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h, 6);
-	}
-
-	drawingContext.shadowBlur = 0;
-	textAlign(CENTER, CENTER);
-	noStroke();
-	fill(255);
-	textSize(14);
-	text("Yes", this.continueBtnYes.x + this.continueBtnYes.w / 2, this.continueBtnYes.y + this.continueBtnYes.h / 2);
-	text("No", this.continueBtnNo.x + this.continueBtnNo.w / 2, this.continueBtnNo.y + this.continueBtnNo.h / 2);
-
-	cursor((yesHover || noHover) ? HAND : ARROW);
-	pop();
-}
 
 
 	mousePressed() {
@@ -938,7 +944,7 @@ class GameScreen {
 		}
 		let selected = null;
 		let maxDst = Infinity;
-        const trps = this.dynamicGrid.query(
+		const trps = this.dynamicGrid.query(
 			mPos,
 			64,
 			true
