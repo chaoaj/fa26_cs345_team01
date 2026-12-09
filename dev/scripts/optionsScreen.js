@@ -98,17 +98,15 @@ class OptionScreen {
                 icon: new Visual(function (cols) {
                     fill(255)
                     noStroke();
-                    rectMode(CENTER);
+                    ellipse(0, -22, 20);
+                    ellipse(0, 0, 32, 40);
+                    stroke(255);
+                    strokeWeight(3);
+                    line(20, 0, 32, 0);
+                    line(-20, 0, -32, 0);
                     for (let x = -1; x <= 1; x += 2) {
                         for (let y = -1; y <= 1; y += 2) {
-                            beginShape();
-                            vertex(30 * x, 30 * y);
-                            vertex(7.5 * x, 30 * y);
-                            vertex(7.5 * x, 18.75 * y);
-                            vertex(18.75 * x, 18.75 * y);
-                            vertex(18.75 * x, 7.5 * y);
-                            vertex(30 * x, 7.5 * y);
-                            endShape(CLOSE);
+                            line(17 * x, 12.75 * y, 27.5 * x, 20.5 * y);
                         }
                     }
                 }),
