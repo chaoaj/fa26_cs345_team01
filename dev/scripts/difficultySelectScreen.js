@@ -7,9 +7,9 @@ class DifficultySelectScreen {
         this.diffX = BASE_RES_X / 2 - this.diffWidth / 2;
 
         this.difficulties = [
-            { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 2.5, pMult: 1 },
-            { id: "1", name: "Medium", desc: "Normal economy.", col: [185, 140, 50], mult: 1.25, pMult: 2 },
-            { id: "2", name: "Hard", desc: "Tight economy.", col: [185, 75, 80], mult: 0.75, pMult: 3 }
+            { id: "0", name: "Easy", desc: "Ample economy.", col: [55, 155, 105], mult: 2.5, eMult: 1, pMult: 1 },
+            { id: "1", name: "Medium", desc: "Normal economy.", col: [185, 140, 50], mult: 1.25, eMult: 0.5, pMult: 2 },
+            { id: "2", name: "Hard", desc: "Tight economy.", col: [185, 75, 80], mult: 0.75, eMult: 0.25, pMult: 3 }
         ];
 
         // Stack the buttons vertically, one below the other
@@ -188,6 +188,7 @@ class DifficultySelectScreen {
             // Transition to the faction selection screen
             // gameState.difficulty = this.selected;
             gameState.economyMultiplier = this.selected.mult;
+            gameState.earningMultiplier = this.selected.eMult;
             gameState.pointMultiplier = this.selected.pMult;
             mode = new FactionSelectScreen();
             console.log("Difficulty selected: " + this.selected.name);
