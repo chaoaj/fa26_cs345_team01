@@ -30,8 +30,8 @@ const RESOLUTIONS = [
 ];
 
 function resizeScreen(resIndex = RESOLUTIONS.indexOf([1280, 720])) {
-    if (resIndex === gameState.resolution)
-        return;
+    // if (resIndex === gameState.resolution)
+    //     return;
     if (resIndex < 0 || resIndex >= RESOLUTIONS.length) {
         resIndex = RESOLUTIONS.indexOf([1280, 720])
     }

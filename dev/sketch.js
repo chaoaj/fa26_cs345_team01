@@ -56,6 +56,11 @@ async function setup() {
     }
     defineItems();
     defineProgress();
+    if (gameState.resolution === 4 && (gameState.scaleFactor.w !== 1 || gameState.scaleFactor.h !== 1)) {
+        fitToScreen();
+    } else if (gameState.resolution !== 4) {
+        resizeScreen(gameState.resolution);
+    }
     gameState.random = new M32Random('cs345_game');
     camera = new Camera(MAP_W / 2, MAP_H / 2);
     document.oncontextmenu = () => false; // Right click

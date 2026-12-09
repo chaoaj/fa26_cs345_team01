@@ -376,6 +376,7 @@ const PROGRESS_SAVE_VERSION = 1;
  * @property {number} version                   version to ensure up to date only
  * @property {string[]} unlocked                unlocked node ids
  * @property {[string, number][]} victoryPoints points, where string is tree id and number is VP
+ * @property {Object} settings                  game state settings
  */
 
 /**
@@ -393,7 +394,13 @@ function getProgressSaveData() {
                 tree.id,
                 tree.victoryPoints
             ])
-        )
+        ),
+        settings: {
+            ...gameState,
+            scaleFactor: {
+                ...gameState.scaleFactor
+            }
+        }
     };
 }
 
@@ -420,6 +427,12 @@ function loadProgressSave(data) {
     for (const tree of Object.values(trees)) {
         if (data.victoryPoints?.[tree.id] !== undefined) {
             tree.victoryPoints = data.victoryPoints[tree.id];
+        }
+    }
+
+    if ('settings' in data) {
+        for (const [key, value] of Object.entries(data.settings)) {
+            gameState[key] = value;
         }
     }
 
