@@ -918,8 +918,8 @@ const WEAPON_DEFS = {
 	scythe: {
 		name: 'Scythe',
 		type: 'melee',
-		damage: 5,
-		ap: 2,
+		damage: 6,
+		ap: 3,
 		attackSpeed: 4,
 		range: 48,
 		visual: new Visual(function (cols) {
@@ -1320,10 +1320,10 @@ const TROOP_DEFS = {
 	// ENEMY TROOPS --------------------------------
 	// REAPER ENEMY --------------------
 	reaper: {
-		name: 'Reaper',
-		health: 16,
-		armor: 1,
-		speed: 30,
+		name: 'Wraith',
+		health: 20,
+		armor: 4,
+		speed: 40,
 		base: BASES.DEFAULT_NO_COLLISION,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1434,8 +1434,8 @@ const TROOP_DEFS = {
 	// SKELETON ENEMY --------------------
 	skeleton: {
 		name: 'Skeleton',
-		health: 12,
-		armor: 1,
+		health: 15,
+		armor: 2,
 		speed: 25,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
@@ -1452,6 +1452,32 @@ const TROOP_DEFS = {
 			{
 				weapon: 'enemySword',
 				offset: new Position(28, -5),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	skeleton_archer: {
+		name: 'Skeleton Archer',
+		health: 15,
+		armor: 1,
+		speed: 30,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['skeletonWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'bow',
+				offset: new Position(22, 10),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
@@ -1706,7 +1732,7 @@ const SQUAD_DEFS = {
 
 	// enemy reaper squad
 	reaper_squad: {
-		name: 'Reapers',
+		name: 'Wraiths',
 		faction: 'enemy_faction',
 		cost: 1400,
 		pros: ['High damage', 'Fast movement'],
@@ -1777,7 +1803,7 @@ const SQUAD_DEFS = {
 		name: 'Skeletons',
 		faction: 'enemy_faction',
 		cost: 1000,
-		pros: ['High damage', 'Good armor'],
+		pros: ['High damage', 'Armor'],
 		cons: ['Slow movement'],
 		startingTroops: [
 			{ troop: 'skeleton', count: 4 }
@@ -1788,7 +1814,25 @@ const SQUAD_DEFS = {
 			new Position(0, -35),
 			new Position(0, 35)
 		]
-	}
+	},
+	skeleton_archer_squad: {
+		name: 'Skeleton Archers',
+		faction: 'enemy_faction',
+		cost: 1000,
+		pros: ['High damage'],
+		cons: ['Slow movement'],
+		startingTroops: [
+			{ troop: 'skeleton_archer', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	// 
 
 };
 

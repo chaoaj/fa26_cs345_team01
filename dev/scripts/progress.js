@@ -1,6 +1,8 @@
 const progressNodes = {};
 const trees = {};
 const treeEntries = [];
+let enemyTree = null;
+let numNodes = 0;
 
 // CODE FOR ALL UNLOCKS
 // 03FFFFFFFFFFFFFFFFFFFFFF
@@ -19,18 +21,23 @@ class ProgressNode {
         this.id = id;
         this.name = data.name;
         progressNodes[id] = this;
+        this.enemy = data.enemy ?? false;
+        if (!this.enemy)
+            numNodes++;
         if (!data.parentNode) {
             trees[id] = this;
             this.treeName = data.treeName;
             this.treeIcon = data.treeIcon;
             this.treeColor = data.treeColor;
             this.parentNode = null;
+            if (this.enemy)
+                enemyTree = this;
         } else {
             this.parentNode = data.parentNode;
         }
-this.icon = typeof data.icon === 'string'
-    ? PROGRESS_DEFS[data.icon]?.icon
-    : data.icon;
+        this.icon = typeof data.icon === 'string'
+            ? PROGRESS_DEFS[data.icon]?.icon
+            : data.icon;
         this.bgColor = data.bgColor ?? null;
         this.hvrColor = data.hvrColor ?? this.bgColor;
         this.effects = data.effects;
@@ -53,6 +60,12 @@ this.icon = typeof data.icon === 'string'
                 || this.parentNode.unlocked)
             && this.root.victoryPoints >= this.cost
             && !saveData.blockedNodes.has(this.id);
+    }
+
+    get enemyUnlockable() {
+        return !this.unlocked
+            && (!this.parentNode
+                || this.parentNode.unlocked);
     }
 
     get blocked() {
@@ -344,7 +357,8 @@ function defineProgress() {
             value.parentNode.children.push(value);
         }
     }
-    const le = Object.values(trees).length;
+    const filtered = Object.values(trees).filter(s => !s.enemy);
+    const le = filtered.length;
     const gap = 10;
     const padding = 50;
     const we = (BASE_RES_X - padding * 2 - gap * 2) / 3;
@@ -352,19 +366,29 @@ function defineProgress() {
 
     const totalWidth = le * we + (le - 1) * gap;
     let x = (BASE_RES_X - totalWidth) / 2 + we / 2;
-    for (const value of Object.values(trees)) {
+    for (const value of filtered) {
         value.effectUnlock();
-        value.victoryPoints = value.maxTreeCost;
+        value.victoryPoints = 0;
         const tree = new ProgressTree(value, x, 120, we, BASE_RES_Y - 250);
         treeEntries.push(tree)
         x += spacing;
     }
-    if (!loadProgressLocal()) {
-        const data = getProgressSaveData();
-        data.unlocked.push('ancientDragon');
-        console.log(data);
-        loadProgressSave(data);
-    }
+    if (enemyTree)
+        enemyTree.effectUnlock();
+}
+
+function unlockRandomEnemyNode() {
+    const available = Object.values(progressNodes)
+        .filter(node => node.enemy && node.enemyUnlockable);
+
+    if (available.length === 0)
+        return false;
+
+    const node = gameState.random.pick(available);
+    node.effectUnlock();
+
+    console.log(`Enemy unlocked: ${node.name}`);
+    return true;
 }
 
 // Save/Load Data
@@ -387,19 +411,18 @@ function getProgressSaveData() {
     return {
         version: PROGRESS_SAVE_VERSION,
         unlocked: Object.values(progressNodes)
-            .filter(node => node.unlocked)
+            .filter(node => node.unlocked && !node.enemy)
             .map(node => node.id),
         victoryPoints: Object.fromEntries(
-            Object.values(trees).map(tree => [
+            treeEntries.map(tree => [
                 tree.id,
                 tree.victoryPoints
             ])
         ),
         settings: {
-            ...gameState,
-            scaleFactor: {
-                ...gameState.scaleFactor
-            }
+            resolution: gameState.resolution,
+            scaleFactor: { ...gameState.scaleFactor },
+            debugMode: gameState.debugMode
         }
     };
 }
@@ -460,9 +483,11 @@ function resetProgression() {
         spiritbound: 0,
         steampunk: 0
     };
-
     // Reset troop stats, squad costs, ability costs, etc.
     defineItems();
+    if (enemyTree) {
+        enemyTree.effectUnlock();
+    }
 }
 
 /**
@@ -498,14 +523,6 @@ function loadProgressLocal() {
     }
 }
 
-function getUnlockStringMaxLength() {
-    const nodeCount = Object.values(progressNodes).length;
-    const treeCount = Object.values(trees).length;
-
-    const totalBits = 4 + (treeCount * 8) + nodeCount;
-    return Math.ceil(totalBits / 4);
-}
-
 function exportUnlockString() {
     const bits = [];
     function writeBits(value, count, description) {
@@ -520,13 +537,15 @@ function exportUnlockString() {
         }
     };
     writeBits(PROGRESS_SAVE_VERSION, 7, "Version");
-    const sortedTrees = Object.values(trees)
+    const sortedTrees = Object.values(trees).filter(t => !t.enemy)
         .sort((a, b) => a.id.localeCompare(b.id));
     for (const tree of sortedTrees) {
         writeBits(tree.victoryPoints, 8, `${tree.id} currency`);
     }
 
     function traverse(node) {
+        if (node.enemy)
+            return;
         writeBits(node.unlocked ? 1 : 0, 1, `${node.id} unlocked`);
 
         for (const child of node.children) {
@@ -544,12 +563,12 @@ function exportUnlockString() {
 }
 
 function importUnlockString(hex) {
-    let idealLength = treeEntries.length * 8 + 7 + Object.values(progressNodes).length;
+    let idealLength = treeEntries.length * 8 + 7 + numNodes;
     const expectedLength = Math.ceil(idealLength / 4);
     if (hex.length !== expectedLength) {
         return 'Save code is too ' + (hex.length < expectedLength ? 'short' : 'long');
     }
-    const sortedTrees = Object.values(trees)
+    const sortedTrees = Object.values(trees).filter(t => !t.enemy)
         .sort((a, b) => a.id.localeCompare(b.id));
 
     // Convert hex to binary, preserving leading zeroes
@@ -582,6 +601,7 @@ function importUnlockString(hex) {
 
     const unlocks = [];
     function traverse(node, parentUnlocked = true) {
+        if (node.enemy) return true;
         const unlocked = readBits(1) === 1;
         if (unlocked) {
             unlocks.push(node.id);

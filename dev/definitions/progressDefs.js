@@ -2509,4 +2509,549 @@ const PROGRESS_DEFS = {
             }
         ]
     },
+
+    // ENEMY
+    // lvl 0
+    goblinTribes: {
+        name: 'Goblin Tribes',
+        cost: 1,
+        enemy: true,
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        treeIcon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 48);
+        }),
+        treeColor: [155, 45, 45],
+        treeName: 'Enemy',
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'goblin_squad'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'hobgoblin_squad'
+            }
+        ]
+    },
+    // lvl 1
+    crudeWeapons: {
+        name: 'Crude Weapons',
+        cost: 1,
+        enemy: true,
+        parentNode: 'goblinTribes',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'goblin_archer_squad'
+            }
+        ]
+    },
+    tribalEndurance: {
+        name: 'Tribal Endurance',
+        cost: 1,
+        enemy: true,
+        parentNode: 'goblinTribes',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'goblin',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'goblin_archer',
+                value: 2
+            },
+        ]
+    },
+    brutishLeaders: {
+        name: 'Brutish Leaders',
+        cost: 1,
+        enemy: true,
+        parentNode: 'goblinTribes',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'hobgoblin',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'hobgoblin',
+                value: 1
+            },
+        ]
+    },
+    warbands: {
+        name: 'Warbands',
+        cost: 1,
+        enemy: true,
+        parentNode: 'goblinTribes',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'squadCost',
+                squad: 'goblin_squad',
+                value: -0.1,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'goblin_archer_squad',
+                value: -0.1,
+                percent: true
+            },
+        ]
+    },
+    // lvl 2
+    scavengedWeapons: {
+        name: 'Scavenged Weapons',
+        cost: 1,
+        enemy: true,
+        parentNode: 'crudeWeapons',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'hobgoblin',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'goblin',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'goblin_archer',
+                value: 1
+            }
+        ]
+    },
+    peltArmor: {
+        name: 'Pelt Armor',
+        cost: 1,
+        enemy: true,
+        parentNode: 'tribalEndurance',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'goblin',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'goblin_archer',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'hobgoblin',
+                value: 1
+            },
+        ]
+    },
+    packTactics: {
+        name: 'Pack Tactics',
+        cost: 1,
+        enemy: true,
+        parentNode: 'tribalEndurance',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'hobgoblin',
+                value: 0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'goblin',
+                value: 0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'goblin_archer',
+                value: 0.1
+            }
+        ]
+    },
+    wraiths: {
+        name: 'Wraiths',
+        cost: 1,
+        enemy: true,
+        parentNode: 'brutishLeaders',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'reaper_squad'
+            }
+        ]
+    },
+    raiseDead: {
+        name: 'Raise Dead',
+        cost: 1,
+        enemy: true,
+        parentNode: 'warbands',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'unlockSquad',
+                value: 'skeleton_squad'
+            },
+            {
+                type: 'unlockSquad',
+                value: 'skeleton_archer_squad'
+            }
+        ]
+    },
+    // lvl 3
+    roughForging: {
+        name: 'Rough Forging',
+        cost: 1,
+        enemy: true,
+        parentNode: 'scavengedWeapons',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'goblin',
+                value: {
+                    weapon: 'enemySword',
+                    offset: new Position(26.6, -8),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            }
+        ]
+    },
+    carapaceArmor: {
+        name: 'Carapace Armor',
+        cost: 1,
+        enemy: true,
+        parentNode: 'peltArmor',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'skeleton',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'skeleton_archer',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'goblin',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'goblin_archer',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'hobgoblin',
+                value: 1
+            },
+        ]
+    },
+    bloodthirst: {
+        name: 'Bloodthirst',
+        cost: 1,
+        enemy: true,
+        parentNode: 'wraiths',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'reaper',
+                value: 0.2
+            },
+        ]
+    },
+    harvestingBlades: {
+        name: 'Harvesting Blades',
+        cost: 1,
+        enemy: true,
+        parentNode: 'wraiths',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'reaper',
+                value: 2
+            },
+        ]
+    },
+    reinforcedBones: {
+        name: 'Reinforced Bones',
+        cost: 1,
+        enemy: true,
+        parentNode: 'raiseDead',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'skeleton',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'skeleton_archer',
+                value: 2
+            },
+        ]
+    },
+    deathlessMarch: {
+        name: 'Deathless March',
+        cost: 1,
+        enemy: true,
+        parentNode: 'raiseDead',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'skeleton',
+                value: 0.2
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'skeleton_archer',
+                value: 0.2
+            },
+        ]
+    },
+    // lvl 4
+    goblinLords: {
+        name: 'Goblin Lords',
+        cost: 1,
+        enemy: true,
+        parentNode: 'roughForging',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'hobgoblin',
+                value: 20
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'hobgoblin',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'hobgoblin',
+                value: 1
+            }
+        ]
+    },
+    embodimentDeath: {
+        name: 'Embodiment of Death',
+        cost: 1,
+        enemy: true,
+        parentNode: 'bloodthirst',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'rename',
+                renameType: 'troop',
+                id: 'reaper',
+                value: 'Reaper',
+                hidden: true
+            },
+            {
+                type: 'rename',
+                renameType: 'squad',
+                id: 'reaper_squad',
+                value: 'Reapers',
+                hidden: true
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'reaper',
+                value: 0.5
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'reaper',
+                value: 0.5
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'reaper',
+                value: 2
+            }
+        ]
+    },
+    boneKnights: {
+        name: 'Bone Knights',
+        cost: 1,
+        enemy: true,
+        parentNode: 'reinforcedBones',
+        icon: new Visual(function (cols) {
+			fill(255, 0, 0);
+            noStroke();
+            ellipse(0, 0, 42);
+        }),
+        effects: [
+            {
+                type: 'rename',
+                renameType: 'troop',
+                id: 'skeleton',
+                value: 'Bone Knight',
+                hidden: true
+            },
+            {
+                type: 'rename',
+                renameType: 'squad',
+                id: 'skeleton_squad',
+                value: 'Bone Knights',
+                hidden: true
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'skeleton',
+                value: 0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'skeleton',
+                value: 5
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'skeleton',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'skeleton',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'skeleton_archer',
+                value: 4
+            },
+        ]
+    }
 };

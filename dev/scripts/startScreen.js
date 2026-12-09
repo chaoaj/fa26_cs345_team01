@@ -20,7 +20,7 @@ const BUTTON_OBJECTS = {
 
 class StartScreen {
     constructor() {
-
+        loadProgressLocal();
         // Calculate button sizes automatically based on your dictionary
         this.startBtnW = BUTTON_OBJECTS.startButton.w;
         this.startBtnH = BUTTON_OBJECTS.startButton.h;
