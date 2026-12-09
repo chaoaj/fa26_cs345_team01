@@ -1238,8 +1238,9 @@ class BattleInterfaceUI {
         }
         if (this.isOver(this.statsCloseX(), this.statsCloseY(), this.statsCloseSize, this.statsCloseSize)) {
             this.closeSquadStats();
+            return true;
         }
-        return true;
+        return !this.selectedAbility && !this.selectedSquadBase;
     }
 
     isOver(x, y, w, h) {
