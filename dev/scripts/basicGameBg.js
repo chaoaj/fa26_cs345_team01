@@ -424,7 +424,7 @@ class GameScreen {
 			let side = gameState.random.nextInt(4);
 			let x = side === 0 || side === 2 ? gameState.random.range(200, MAP_W - 200) : (side === 1 ? 200 : MAP_W - 200);
 			let y = side === 1 || side === 3 ? gameState.random.range(200, MAP_H - 200) : (side === 0 ? 200 : MAP_H - 200);
-			const choices = [{value: squadBases.goblin_squad, weight: 6}, {value: squadBases.skeleton_squad, weight: 5}, {value: squadBases.reaper_squad, weight: 5}];
+			const choices = [{value: squadBases.goblin_squad, weight: 6}, {value: squadBases.goblin_archer_squad, weight: 5}, {value: squadBases.skeleton_squad, weight: 4}, {value: squadBases.reaper_squad, weight: 3}];
 			const squad = new Squad(x, y, 0, gameState.random.weighted(choices), false, this);
 			// squad.orderAttack(this.tower);
 			this.ui.waveGrouping[index].push(squad);

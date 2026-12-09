@@ -77,6 +77,16 @@ const BASES = {
 		hitH: 6,
 		hitOffset: new Position(0, -1)
 	},
+	SMALL_ARROW: {
+		baseW: 22.5,
+		baseH: 4.1667,
+		imageW: 22.5,
+		imageH: 22.5,
+		baseOffset: new Position(0, 0),
+		hitW: 22.5,
+		hitH: 5,
+		hitOffset: new Position(0, -0.8333)
+	},
 	BOLT: {
 		baseW: 19.5,
 		baseH: 6,
@@ -463,6 +473,37 @@ const WEAPON_DEFS = {
 		visual: new Visual(function (cols) {
 			let cut = TROOP_OBJECTS['bow'];
 			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	shortbow: {
+		name: 'Goblin Bow',
+		type: 'projectile',
+		damage: 2.5,
+		attackSpeed: 4,
+		range: 800,
+		projectile: {
+			visual: new Visual(function (cols) {
+				let cut = TROOP_OBJECTS['arrow'];
+				let scaleFactor = 1.25;
+				let destW = cut.w * scaleFactor;
+				let destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 240,
+			base: BASES.SMALL_ARROW,
+			offset: new Position(0, -TROOP_OBJECTS.bow.h)
+		},
+		visual: new Visual(function (cols) {
+			let cut = TROOP_OBJECTS['bow'];
+			let scaleFactor = 1.5;
 			let destW = cut.w * scaleFactor;
 			let destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
@@ -1305,6 +1346,34 @@ const TROOP_DEFS = {
 			}
 		]
 	},
+	goblin_archer: {
+		name: 'Goblin',
+		health: 8,
+		armor: 0,
+		speed: 40,
+		base: BASES.GOBLIN,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			let frames = TROOP_OBJECTS['goblinWalk'];
+			let cut = frames[frame % frames.length];
+			let scaleFactor = 2;
+			let destW = cut.w * scaleFactor;
+			let destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'shortbow',
+				offset: new Position(14, 3),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	// 
 
 	// SKELETON ENEMY --------------------
 	skeleton: {
@@ -1603,13 +1672,33 @@ const SQUAD_DEFS = {
 		pros: ['Fast movement', 'Low cost'],
 		cons: ['Low health', 'Low damage'],
 		startingTroops: [
-			{ troop: 'goblin', count: 4 }
+			{ troop: 'goblin', count: 5 }
 		],
 		formation: [
-			new Position(35, 0),
-			new Position(-35, 0),
-			new Position(0, -35),
-			new Position(0, 35)
+			new Position(45, 0),
+			new Position(0, -22.5),
+			new Position(0, 22.5),
+			new Position(-45, 0),
+			new Position(-45, 45),
+			new Position(-45, -45)
+		]
+	},
+	goblin_archer_squad: {
+		name: 'Goblin Archers',
+		faction: 'enemy_faction',
+		cost: 1000,
+		pros: ['Fast movement', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'goblin_archer', count: 5 }
+		],
+		formation: [
+			new Position(45, 0),
+			new Position(0, -22.5),
+			new Position(0, 22.5),
+			new Position(-45, 0),
+			new Position(-45, 45),
+			new Position(-45, -45)
 		]
 	},
 	// enemy skeleton squad

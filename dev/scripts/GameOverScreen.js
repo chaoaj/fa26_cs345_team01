@@ -94,7 +94,7 @@ class GameOverScreen {
 	pickRandomEnemy() {
 		const picked = (typeof gameState !== "undefined" && gameState?.random?.pick)
 			? gameState.random.pick(GAMEOVER_ENEMY_DEFS)
-			: GAMEOVER_ENEMY_DEFS[Math.floor(Math.random() * GAMEOVER_ENEMY_DEFS.length)];
+			: GAMEOVER_ENEMY_DEFS[gameState.random.nextInt(GAMEOVER_ENEMY_DEFS.length)];
 
 		const defsSource = (typeof TROOP_OBJECTS !== "undefined" && TROOP_OBJECTS)
 			? TROOP_OBJECTS
