@@ -1,3 +1,12 @@
+const UNLOCK_OBJECTS = {
+    heart: { x: 0, y: 0, w: 16, h: 16 },
+    bread: { x: 16, y: 0, w: 16, h: 16 },
+    welding: { x: 16, y: 16, w: 16, h: 16 },
+    scroll: { x: 32, y: 0, w: 32, h: 32 },
+    glove: { x: 0, y: 32, w: 32, h: 32 },
+    spyglass: { x: 32, y: 32, w: 32, h: 32 },
+}
+
 const PROGRESS_DEFS = {
     // IMPERIAL
     // lvl 0
@@ -55,10 +64,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['knight'];
-            let scaleFactor = 32 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.knight;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, -3.75, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -81,13 +90,13 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = UNLOCK_OBJECTS.heart;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -104,10 +113,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['knight'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.knight;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -129,10 +138,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['axeSoldier'];
-            let scaleFactor = 38 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.axeSoldier;
+            const scaleFactor = 38 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -150,10 +159,10 @@ const PROGRESS_DEFS = {
         cost: 3,
         parentNode: 'unlockImperial',
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['crossbowman'];
-            let scaleFactor = 52 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.crossbowman;
+            const scaleFactor = 52 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -213,13 +222,13 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['crossbowman'];
-            let scaleFactor = 52 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = UNLOCK_OBJECTS.bread;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -257,9 +266,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             const cut = BUTTON_OBJECTS.shieldEmblem;
-            let scaleFactor = 24 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const scaleFactor = 24 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof buttonSprites !== 'undefined' && buttonSprites && buttonSprites.width > 0) {
                 image(buttonSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -287,10 +296,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['axeSoldier'];
-            let scaleFactor = 38 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.axeSoldier;
+            const scaleFactor = 38 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -318,10 +327,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['bolt'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.bolt;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
                 image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -389,10 +398,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['crossbowman'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.crossbowman;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 2.5, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -462,10 +471,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['axeSoldier'];
-            let scaleFactor = 38 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.axeSoldier;
+            const scaleFactor = 38 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -497,10 +506,10 @@ const PROGRESS_DEFS = {
         cost: 4,
         parentNode: 'bolts',
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['arrow'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.arrow;
+            const scaleFactor = 21 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             rotate(3 * Math.PI / 4);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
@@ -591,10 +600,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['crossbowman'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.crossbowman;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, -5.5, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -655,11 +664,11 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['knight'];
+            const cut = TROOP_OBJECTS.knight;
 			const cut2 = TROOP_OBJECTS.sword;
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -700,7 +709,7 @@ const PROGRESS_DEFS = {
                 fill(255, 215, 0, 25 - i * 4);
                 circle(0, 0, 9 * i);
             }
-            const cut = TROOP_OBJECTS['axe'];
+            const cut = TROOP_OBJECTS.axe;
 			const cut2 = TROOP_OBJECTS.sword;
             const scaleFactor = 28 / cut.w;
             const scaleFactor2 = 28 / cut.w;
@@ -746,10 +755,10 @@ const PROGRESS_DEFS = {
         cost: 4,
         parentNode: 'volley',
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['bolt'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.bolt;
+            const scaleFactor = 21 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             // rotate(3 * Math.PI / 4);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
@@ -913,10 +922,10 @@ const PROGRESS_DEFS = {
     //     // bgColor: [80, 120, 70],
     //     // hvrColor: [120, 170, 100],
     //     icon: new Visual(function (cols) {
-    //         const cut = TROOP_OBJECTS['elf'];
-    //         let scaleFactor = 42 / cut.w;
-    //         let destW = cut.w * scaleFactor;
-    //         let destH = cut.h * scaleFactor;
+    //         const cut = TROOP_OBJECTS.elf;
+    //         const scaleFactor = 42 / cut.w;
+    //         const destW = cut.w * scaleFactor;
+    //         const destH = cut.h * scaleFactor;
     //         imageMode(CENTER);
     //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
     //             image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -944,10 +953,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['bow'];
-            let scaleFactor = 52 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.bow;
+            const scaleFactor = 52 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -975,10 +984,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['elf'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.elf;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1006,10 +1015,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['wizard'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.wizard;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1030,10 +1039,10 @@ const PROGRESS_DEFS = {
     //     // bgColor: [80, 120, 70],
     //     // hvrColor: [120, 170, 100],
     //     icon: new Visual(function (cols) {
-    //         const cut = TROOP_OBJECTS['elf'];
-    //         let scaleFactor = 42 / cut.w;
-    //         let destW = cut.w * scaleFactor;
-    //         let destH = cut.h * scaleFactor;
+    //         const cut = TROOP_OBJECTS.elf;
+    //         const scaleFactor = 42 / cut.w;
+    //         const destW = cut.w * scaleFactor;
+    //         const destH = cut.h * scaleFactor;
     //         imageMode(CENTER);
     //         if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
     //             image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1103,10 +1112,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['elf'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.elf;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             tint(255, 196);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
@@ -1135,13 +1144,13 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = UNLOCK_OBJECTS.scroll;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -1164,10 +1173,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['dragon'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.dragon;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1194,9 +1203,9 @@ const PROGRESS_DEFS = {
                 circle(8.5, 1, 5 * i);
             }
 			const cut = TROOP_OBJECTS.arrow;
-            let scaleFactor = 36 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const scaleFactor = 36 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
                 image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1236,10 +1245,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['elf'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.elf;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1272,10 +1281,10 @@ const PROGRESS_DEFS = {
                 fill(62, 139, 170, 35 - i * 4);
                 circle(0, -9, 5 * i);
             }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.wand;
+            const scaleFactor = 60 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1304,9 +1313,9 @@ const PROGRESS_DEFS = {
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
             const cut = MAP_OBJECTS.treeGreen;
-            let scaleFactor = 42 / cut.h;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const scaleFactor = 42 / cut.h;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
         }),
@@ -1325,10 +1334,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['dragon'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.dragon;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1351,10 +1360,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['bow'];
-            let scaleFactor = 52 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.bow;
+            const scaleFactor = 52 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1420,18 +1429,13 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 5; i++) {
-                fill(62, 139, 170, 35 - i * 4);
-                circle(0, -9, 5 * i);
-            }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = UNLOCK_OBJECTS.scroll;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -1455,9 +1459,9 @@ const PROGRESS_DEFS = {
         parentNode: 'supportMagic',
         icon: new Visual(function (cols) {
             const cut = MAP_OBJECTS.willowTree;
-            let scaleFactor = 42 / cut.h;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const scaleFactor = 42 / cut.h;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
         }),
@@ -1481,10 +1485,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['dragon'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.dragon;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1643,16 +1647,19 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            noStroke();
-            for (let i = 0; i < 5; i++) {
-                fill(255, 255, 255, 35 - i * 4);
-                circle(0, -9, 5 * i);
-            }
-            const cut = TROOP_OBJECTS['wand'];
-            let scaleFactor = 60 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
             imageMode(CENTER);
+            const cut2 = UNLOCK_OBJECTS.scroll;
+            const scaleFactor2 = 32 / cut2.w;
+            const dest2W = cut2.w * scaleFactor2;
+            const dest2H = cut2.h * scaleFactor2;
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, dest2W, dest2H, cut2.x, cut2.y, cut2.w, cut2.h);
+            }
+            const cut = TROOP_OBJECTS.wand;
+            const scaleFactor = 60 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            rotate(Math.PI / 4);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
@@ -1711,10 +1718,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['dragon'];
-            let scaleFactor = 42 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.dragon;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1832,10 +1839,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['brawler'];
-            let scaleFactor = 48 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.brawler;
+            const scaleFactor = 48 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1857,13 +1864,13 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['brawler'];
-            let scaleFactor = 48 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = UNLOCK_OBJECTS.glove;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -1882,10 +1889,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['brawler'];
-            let scaleFactor = 48 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.brawler;
+            const scaleFactor = 48 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1913,10 +1920,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['rifleman'];
-            let scaleFactor = 50 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.rifleman;
+            const scaleFactor = 50 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -4, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1937,11 +1944,11 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['sword'];
-            const cut2 = TROOP_OBJECTS['pistol'];
-            let scaleFactor = 56 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.sword;
+            const cut2 = TROOP_OBJECTS.pistol;
+            const scaleFactor = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 4, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -1980,13 +1987,13 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['brawler'];
-            let scaleFactor = 48 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.steam_wrench;
+            const scaleFactor = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-                image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 1, 4, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -2035,10 +2042,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['bullet'];
-            let scaleFactor = 36 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.bullet;
+            const scaleFactor = 36 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
                 image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2066,10 +2073,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['inventor'];
-            let scaleFactor = 46 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.inventor;
+            const scaleFactor = 46 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -3, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2090,11 +2097,11 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['sword'];
-            const cut2 = TROOP_OBJECTS['pistol'];
-            let scaleFactor = 56 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.sword;
+            const cut2 = TROOP_OBJECTS.pistol;
+            const scaleFactor = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 4, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2123,10 +2130,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['steam_wrench'];
-            let scaleFactor = 56 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.steam_wrench;
+            const scaleFactor = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
                 image(attackSprites, 1, 4, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2145,10 +2152,10 @@ const PROGRESS_DEFS = {
         cost: 4,
         parentNode: 'steamEngine',
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['fireball'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.fireball;
+            const scaleFactor = 21 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
                 image(attackSprites, 8, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2172,10 +2179,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['steam_rifle'];
-            let scaleFactor = 48 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.steam_rifle;
+            const scaleFactor = 48 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2227,10 +2234,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['inventor'];
-            let scaleFactor = 46 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.inventor;
+            const scaleFactor = 46 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -3, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2265,10 +2272,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['brawler'];
-            let scaleFactor = 48 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.brawler;
+            const scaleFactor = 48 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2332,10 +2339,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['steam_wrench'];
-            let scaleFactor = 56 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.steam_wrench;
+            const scaleFactor = 56 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
                 image(attackSprites, 1, 4, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2366,17 +2373,13 @@ const PROGRESS_DEFS = {
         cost: 4,
         parentNode: 'artilleryBarrage',
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['fireball'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = UNLOCK_OBJECTS.spyglass;
+            const scaleFactor = 32 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
-            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-                image(attackSprites, 8, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, -4, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, -7, -9, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, 5, 8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, 0, -1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [
@@ -2407,10 +2410,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['bullet'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.bullet;
+            const scaleFactor = 21 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             // rotate(3 * Math.PI / 4);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
@@ -2435,10 +2438,10 @@ const PROGRESS_DEFS = {
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-            const cut = TROOP_OBJECTS['inventor'];
-            let scaleFactor = 46 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+            const cut = TROOP_OBJECTS.inventor;
+            const scaleFactor = 46 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
                 image(troopSprites, 0, -3, destW, destH, cut.x, cut.y, cut.w, cut.h);
@@ -2465,10 +2468,10 @@ const PROGRESS_DEFS = {
         cost: 5,
         parentNode: 'spotting',
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['bullet'];
-            let scaleFactor = 21 / cut.w;
-            let destW = cut.w * scaleFactor;
-            let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS.bullet;
+            const scaleFactor = 21 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             // rotate(3 * Math.PI / 4);
             if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {

@@ -5,6 +5,9 @@ let backgroundImage;
 let buttonSprites;
 let attackSprites;
 let pixelFont;
+// SPRITES FOR UNLOCKS BESIDES THE SCROLL GOTTEN FROM opengameart.org, ideally replace
+// Scroll was made by self
+let unlockSprites;
 let assetsLoaded = false;
 let defaultFont;
 
@@ -44,6 +47,7 @@ async function setup() {
         enemySprites = await loadImageAsync('../assets/enemyObjects.png');
         backgroundImage = await loadImageAsync('../assets/woodBackground.png');
         buttonSprites = await loadImageAsync('../assets/buttons.png');
+        unlockSprites = await loadImageAsync('../assets/unlockSprites.png');
         pixelFont = await loadFontAsync('../assets/pixelFont/PublicPixel.ttf');
         assetsLoaded = true;
         console.log("All sprite sheets loaded successfully!");

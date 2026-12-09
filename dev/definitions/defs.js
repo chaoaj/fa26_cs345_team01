@@ -1645,9 +1645,14 @@ const ABILITY_DEFS = {
 		cooldown: 8,
 		cost: 800,
 		icon: new Visual(function (cols) {
-			fill(0, 255, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+            const cut = UNLOCK_OBJECTS.heart;
+            let scaleFactor = 30 / cut.w;
+            let destW = cut.w * scaleFactor;
+            let destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
 		}),
 		visual: new Visual(function (cols, maxtime) {
 			fill(0, 255, 0, cols / maxtime * 100);
