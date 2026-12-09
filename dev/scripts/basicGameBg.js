@@ -63,6 +63,8 @@ class GameScreen {
 		this.playerTeam = { colors: TEAMS.PLAYER };
 		this.awardedVP = 0;
 		this.timer = 0;
+		this.troopsPlaced = 0;
+		this.enemiesKilled = 0;
 
 		// Game speed. Game logic uses dt * timeScale, so pausing freezes the battle and
 		// wave timer while the camera and UI keep working with the real dt
@@ -441,7 +443,7 @@ class GameScreen {
 		}
 		if (this.baseHealth <= 0) {
 			gameState.faction.rootNode.victoryPoints -= this.awardedVP;
-			mode = new GameOverScreen();
+			mode = new GameOverScreen(this);
 			return;
 		}
 		if (this.selectedSquad && this.selectedSquad.dead) {
@@ -860,7 +862,7 @@ class GameScreen {
 				if (this.removeVP) {
 					gameState.faction.rootNode.victoryPoints -= this.awardedVP;
 				}
-				mode = new VictoryScreen();
+				mode = new VictoryScreen(this);
 			}
 			return;
 		}
@@ -991,7 +993,9 @@ class GameScreen {
 		const isPlayerOwned = !gameState.spawnEnemy;
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, !gameState.spawnEnemy, this);
 		this.ui.selectedSquadBase = null;
-
+		if (isPlayerOwned) {
+			this.troopsPlaced += squad.troops ? squad.troops.length : 1;
+		}
 		// if an enemy is spawn make them auto agro the tower
 		// if (!isPlayerOwned && this.tower) {
 		// 	squad.orderAttack(this.tower);

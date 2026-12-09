@@ -16,19 +16,24 @@ let VICTORY_OPTIONS = {
 
 }
 class VictoryScreen {
-    constructor() {
+    constructor(previousGame = null, faction = null) {
         saveProgressLocal();
         this.speed = 1;
 
+        this.previousGame = previousGame;
+        this.faction = faction
+            || (previousGame && (previousGame.faction || previousGame.selectedFaction))
+            || null;
+
         this.btnWidth = 219;
-        this.btnHeight = 84;
-        this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
+		this.btnHeight = 84;
+		this.btnX = BASE_RES_X / 2 - this.btnWidth / 2;
 
         // Restart button
-        this.restartBtnY = BASE_RES_Y / 2 + 100;
+        this.restartBtnY = BASE_RES_Y / 2 + 150;
 
         // Exit button
-        this.exitBtnY = BASE_RES_Y / 2 + 200;
+        this.exitBtnY = BASE_RES_Y / 2 + 250;
     }
     getFactionGem() {
     const id = (typeof gameState !== "undefined" && gameState?.faction?.id
@@ -83,6 +88,34 @@ drawFactionEmblem() {
         return;
     }
 }
+drawStatsSummary() {
+	const src = this.previousGame || (typeof gameState !== "undefined" ? gameState : null);
+	if (!src) return;
+
+	const troopsPlaced = src.troopsPlaced ?? 0;
+	const kills = src.enemiesKilled ?? 0;
+	const elapsed = Math.max(0, Math.floor(src.timer ?? 0));
+	const mins = Math.floor(elapsed / 60);
+	const secs = String(elapsed % 60).padStart(2, "0");
+	const timeStr = `${mins}:${secs}`;
+
+	push();
+	rectMode(CORNER);
+	textAlign(CENTER, CENTER);
+	if (typeof pixelFont !== "undefined" && pixelFont) {
+		textFont(pixelFont);
+	}
+	drawingContext.shadowBlur = 0;
+	noStroke();
+	fill(235, 240, 248);
+	textSize(13);
+	text(
+		`Troops Placed: ${troopsPlaced}   •   Kills: ${kills}   •   Time: ${timeStr}`,
+		BASE_RES_X / 2,
+		BASE_RES_Y / 2 + 85
+	);
+	pop();
+}
 
     tickBefore() {
         background(30, 30, 50);
@@ -123,6 +156,7 @@ drawFactionEmblem() {
         textSize(48);
         text("Victory!", BASE_RES_X / 2, BASE_RES_Y / 2 - 250);
         this.drawFactionEmblem();
+        this.drawStatsSummary();
         // Restart button
         let restartHovered = this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight);
         this.drawButtons(VICTORY_OPTIONS.greenButton,

@@ -113,7 +113,7 @@ class Troop {
 		this.calcReload = base.reloadSpeed;
 		this.stunned = false;
 
-		// attack status 
+		// attack status
 		this.attacking = false;
 	}
 
@@ -511,7 +511,7 @@ class Troop {
 
 	/**
 	 * Get nearest enemy in direction. True for to left, false for to right
-	 * @param {Object} weapon 
+	 * @param {Object} weapon
 	 * @param {Troop[]} troops 	troops
 	 * @param {boolean} dir 	true for closest on left, false for closest on right
 	 * @returns {Troop}			target
@@ -554,6 +554,11 @@ class Troop {
 	}
 
 	die() {
+	const isEnemy = !this.playerOwned && !this.squad?.playerOwned;
+	if (isEnemy && !this._countedKill && typeof mode !== "undefined" && typeof mode.enemiesKilled === "number") {
+		this._countedKill = true;
+		mode.enemiesKilled += 1;
+	}
 		this.dead = true;
 		mode.removeTroop(this);
 		this.squad.troops.splice(this.squad.troops.indexOf(this), 1);
