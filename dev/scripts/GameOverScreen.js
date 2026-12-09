@@ -193,31 +193,34 @@ class GameOverScreen {
 	}
 
 	drawStatsSummary() {
-		const src = this.previousGame || (typeof gameState !== "undefined" ? gameState : null);
-		if (!src) return;
+	const src = this.previousGame || (typeof gameState !== "undefined" ? gameState : null);
+	if (!src) return;
 
-		const troopsPlaced = src.troopsPlaced ?? 0;
-		const kills = src.enemiesKilled ?? 0;
-		const elapsed = Math.max(0, Math.floor(src.timer ?? 0));
-		const mins = Math.floor(elapsed / 60);
-		const secs = String(elapsed % 60).padStart(2, "0");
-		const timeStr = `${mins}:${secs}`;
+	const troopsPlaced = src.troopsPlaced ?? 0;
+	const kills = src.enemiesKilled ?? 0;
+	const waves = src.ui?.wave ?? 0;
+	const elapsed = Math.max(0, Math.floor(src.timer ?? 0));
+	const mins = Math.floor(elapsed / 60);
+	const secs = String(elapsed % 60).padStart(2, "0");
+	const timeStr = `${mins}:${secs}`;
 
-		push();
-		rectMode(CORNER);
-		textAlign(CENTER, CENTER);
-		this.applyFont();
-		drawingContext.shadowBlur = 0;
-		noStroke();
-		fill(235, 240, 248);
-		textSize(13);
-		text(
-			`Troops Placed: ${troopsPlaced}   •   Kills: ${kills}   •   Time: ${timeStr}`,
-			BASE_RES_X / 2,
-			BASE_RES_Y / 2 + 88
-		);
-		pop();
+	push();
+	rectMode(CORNER);
+	textAlign(CENTER, CENTER);
+	if (typeof pixelFont !== "undefined" && pixelFont) {
+		textFont(pixelFont);
 	}
+	drawingContext.shadowBlur = 0;
+	noStroke();
+	fill(235, 240, 248);
+	textSize(13);
+	text(
+		`Troops Placed: ${troopsPlaced}   •   Kills: ${kills}   •   Waves: ${waves}   •   Time: ${timeStr}`,
+		BASE_RES_X / 2,
+		BASE_RES_Y / 2 + 88
+	);
+	pop();
+}
 
 	drawButtons(optionSet, isHovered, x, y, w, h) {
 		const frame = isHovered ? optionSet.hover : optionSet.primary;
