@@ -310,7 +310,7 @@ class Troop {
 		} else if (currentTarget && currentTarget.health <= 0 && this.moveToTarget) {
 			this.moveTo = null;
 			this.moveBack = this.squad.getFormationPosition(this.squad.troops.indexOf(this));
-			this.moveBackTime = 0.5;
+			this.moveBackTime = 0.25;
 		}
 
 		if (!target) {
@@ -633,7 +633,7 @@ function damageTroop(dealer, target, dmg, ap) {
 		if (dealer.target === target && dealer.moveToTarget) {
 			dealer.moveTo = null;
 			dealer.moveBack = dealer.squad.getFormationPosition(dealer.squad.troops.indexOf(dealer));
-			dealer.moveBackTime = 0.5;
+			dealer.moveBackTime = 0.25;
 		}
 	}
 }
