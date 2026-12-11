@@ -536,7 +536,7 @@ function exportUnlockString() {
             bits.push(Math.floor(value / (2 ** i)) % 2);
         }
     };
-    writeBits(PROGRESS_SAVE_VERSION, 7, "Version");
+    writeBits(PROGRESS_SAVE_VERSION, 6, "Version");
     const sortedTrees = Object.values(trees).filter(t => !t.enemy)
         .sort((a, b) => a.id.localeCompare(b.id));
     for (const tree of sortedTrees) {
@@ -563,7 +563,7 @@ function exportUnlockString() {
 }
 
 function importUnlockString(hex) {
-    let idealLength = treeEntries.length * 8 + 7 + numNodes;
+    let idealLength = treeEntries.length * 8 + 6 + numNodes;
     const expectedLength = Math.ceil(idealLength / 4);
     if (hex.length !== expectedLength) {
         return 'Save code is too ' + (hex.length < expectedLength ? 'short' : 'long');
@@ -590,7 +590,7 @@ function importUnlockString(hex) {
         return value;
     };
 
-    const version = readBits(7);
+    const version = readBits(6);
     if (version !== PROGRESS_SAVE_VERSION)
         return 'Save code is from old version';
 

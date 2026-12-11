@@ -212,6 +212,12 @@ const PROGRESS_DEFS = {
                 buffType: 'health',
                 troop: 'crossbowman',
                 value: 3
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                squad: 'archerWoman',
+                value: 2
             }
         ]
     },
@@ -253,6 +259,12 @@ const PROGRESS_DEFS = {
             {
                 type: 'squadCost',
                 squad: 'imperial_axe',
+                value: -0.05,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'archer_woman_squad',
                 value: -0.05,
                 percent: true
             }
@@ -531,6 +543,10 @@ const PROGRESS_DEFS = {
                 troop: 'crossbowman',
                 value: 0.1
             },
+            {
+                type: 'unlockSquad',
+                value: 'archer_woman_squad'
+            }
         ]
     },
     // lvl 4
@@ -590,6 +606,18 @@ const PROGRESS_DEFS = {
                 buffType: 'health',
                 troop: 'crossbowman',
                 value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'archerWoman',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'archerWoman',
+                value: 3
             }
         ]
     },
@@ -635,6 +663,12 @@ const PROGRESS_DEFS = {
                 type: 'squadCost',
                 squad: 'imperial_axe',
                 value: -0.05,
+                percent: true
+            },
+            {
+                type: 'squadCost',
+                squad: 'archer_woman_squad',
+                value: -0.1,
                 percent: true
             },
             {
@@ -862,6 +896,51 @@ const PROGRESS_DEFS = {
                 ability: 'volley',
                 value: -0.2,
                 percent: true
+            }
+        ]
+    },
+    longbows: {
+        name: 'Longbows',
+        cost: 5,
+        parentNode: 'repeatingCrossbows',
+        icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS.arrow;
+            const scaleFactor = 21 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            // rotate(3 * Math.PI / 4);
+            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
+        }),
+        effects: [
+            {
+                type: 'weapon',
+                index: 0,
+                troop: 'archerWoman',
+                value: {
+                    weapon: 'longbow',
+                    offset: new Position(12, 10),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'archerWoman',
+                value: 0.2
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'archerWoman',
+                value: 1
             }
         ]
     },
@@ -1155,6 +1234,10 @@ const PROGRESS_DEFS = {
         }),
         effects: [
             {
+                type: 'unlockSquad',
+                value: 'bard_squad'
+            },
+            {
                 type: 'unlockAbility',
                 value: 'buff_squad'
             },
@@ -1302,6 +1385,12 @@ const PROGRESS_DEFS = {
                 buffType: 'attackSpeed',
                 troop: 'wizard',
                 value: 0.05
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'bard',
+                value: 0.05
             }
         ]
     },
@@ -1324,6 +1413,12 @@ const PROGRESS_DEFS = {
                 type: 'currency',
                 faction: 'spiritbound',
                 value: 500
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'bard',
+                value: 2
             }
         ]
     },
@@ -1450,6 +1545,12 @@ const PROGRESS_DEFS = {
                 buffType: 'attackSpeed',
                 troop: 'wizard',
                 value: 0.1
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'bard',
+                value: 2
             }
         ]
     },
@@ -1569,6 +1670,24 @@ const PROGRESS_DEFS = {
                 troop: 'elf_swordsman',
                 value: 0.2
             },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'bard',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'bard',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'regen',
+                troop: 'bard',
+                value: 0.2
+            },
         ]
     },
     spiritualWarriors: {
@@ -1636,6 +1755,24 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'ap',
                 troop: 'elf_swordsman',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'attackSpeed',
+                troop: 'bard',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'bard',
+                value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'ap',
+                troop: 'bard',
                 value: 2
             },
         ]
@@ -2217,6 +2354,17 @@ const PROGRESS_DEFS = {
             {
                 type: 'weapon',
                 index: 0,
+                troop: 'jetpackGuy',
+                value: {
+                    weapon: 'rifle',
+                    offset: new Position(22, 30),
+                    startingAngle: 0,
+                    turnRange: [-Math.PI, Math.PI]
+                }
+            },
+            {
+                type: 'weapon',
+                index: 0,
                 troop: 'inventor',
                 value: {
                     weapon: 'rifled_pistol',
@@ -2260,6 +2408,12 @@ const PROGRESS_DEFS = {
                 type: 'buff',
                 buffType: 'speed',
                 troop: 'inventor',
+                value: 0.2
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'jetpackGuy',
                 value: 0.2
             }
         ]
@@ -2329,6 +2483,24 @@ const PROGRESS_DEFS = {
                 buffType: 'range',
                 troop: 'inventor',
                 value: 0.25
+            },
+            {
+                type: 'buff',
+                buffType: 'armor',
+                troop: 'jetpackGuy',
+                value: 2
+            },
+            {
+                type: 'buff',
+                buffType: 'speed',
+                troop: 'jetpackGuy',
+                value: 1
+            },
+            {
+                type: 'buff',
+                buffType: 'health',
+                troop: 'jetpackGuy',
+                value: 4
             },
         ]
     },
@@ -2400,6 +2572,10 @@ const PROGRESS_DEFS = {
                 buffType: 'range',
                 troop: 'brawler',
                 value: 0.1
+            },
+            {
+                type: 'unlockSquad',
+                value: 'jetpack_guy_squad'
             }
         ]
     },

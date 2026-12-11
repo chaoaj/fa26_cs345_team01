@@ -532,6 +532,38 @@ const WEAPON_DEFS = {
 		})
 	},
 
+	longbow: {
+		name: 'Longbow',
+		type: 'projectile',
+		damage: 5,
+		ap: 1,
+		attackSpeed: 4.5,
+		range: 1200,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['arrow'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 400,
+			base: BASES.ARROW,
+			offset: new Position(0, -TROOP_OBJECTS.bow.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bow'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * 3;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
 	shortbow: {
 		name: 'Goblin Bow',
 		type: 'projectile',
@@ -1032,18 +1064,17 @@ const WEAPON_DEFS = {
 	mandolin: {
 		name: 'Mandolin',
 		type: 'projectile',
-		damage: 5,
+		damage: 0.75,
 		ap: 2,
-		attackSpeed: 3,
-		range: 1200,
+		attackSpeed: 0.75,
+		range: 900,
 		projectile: (() => {
 			const noteKeys = ['musicNote1', 'musicNote2', 'musicNote3'];
-			let noteIndex = 0;
 
 			return {
-				visual: new Visual(function (cols) {
-					const cut = TROOP_OBJECTS[noteKeys[noteIndex]];
-					noteIndex = (noteIndex + 1) % noteKeys.length;
+				visual: new Visual(function (cols, ml) {
+					const index = Math.floor(cols * ml / 0.5) % noteKeys.length;
+					const cut = TROOP_OBJECTS[noteKeys[index]];
 
 					const scaleFactor = 1.5;
 					const destW = cut.w * scaleFactor;
@@ -1053,7 +1084,8 @@ const WEAPON_DEFS = {
 						image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 					}
 				}),
-				speed: 240,
+				speed: 200,
+				accuracy: 75,
 				base: BASES.MUSIC_NOTE,
 				offset: new Position(16, 0)
 			};
@@ -1086,7 +1118,39 @@ const WEAPON_DEFS = {
 				}
 			}),
 			speed: 350,
-			accuracy: 75,
+			accuracy: 70,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.musket.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['musket'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+	rifle: {
+		name: 'Rifle',
+		type: 'projectile',
+		damage: 6,
+		ap: 3,
+		attackSpeed: 6,
+		range: 1400,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 400,
+			accuracy: 100,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.musket.h)
 		},
@@ -2052,7 +2116,7 @@ const SQUAD_DEFS = {
 	archer_woman_squad: {
 		name: 'Archer Women',
 		faction: 'imperial',
-		cost: 1000,
+		cost: 1200,
 		pros: ['High damage', 'Ranged'],
 		cons: ['Low health'],
 		startingTroops: [
@@ -2088,7 +2152,7 @@ const SQUAD_DEFS = {
 	jetpack_guy_squad: {
 		name: 'Jetpack Guys',
 		faction: 'steampunk',
-		cost: 1000,
+		cost: 1500,
 		pros: ['High damage', 'Ranged'],
 		cons: ['Low health'],
 		startingTroops: [

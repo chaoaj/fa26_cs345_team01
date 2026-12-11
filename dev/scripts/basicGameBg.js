@@ -428,12 +428,12 @@ class GameScreen {
 			let x = side === 0 || side === 2 ? gameState.random.range(200, MAP_W - 200) : (side === 1 ? 200 : MAP_W - 200);
 			let y = side === 1 || side === 3 ? gameState.random.range(200, MAP_H - 200) : (side === 0 ? 200 : MAP_H - 200);
 			const choices = [
-				{ value: squadBases.goblin_squad, weight: 6 },
-				{ value: squadBases.goblin_archer_squad, weight: 5 },
-				{ value: squadBases.skeleton_squad, weight: 4 },
+				{ value: squadBases.goblin_squad, weight: 8 },
+				{ value: squadBases.goblin_archer_squad, weight: 6 },
+				{ value: squadBases.skeleton_squad, weight: 6 },
 				{ value: squadBases.skeleton_archer_squad, weight: 4 },
-				{ value: squadBases.hobgoblin_squad, weight: 4 },
-				{ value: squadBases.reaper_squad, weight: 3 }
+				{ value: squadBases.hobgoblin_squad, weight: 3 },
+				{ value: squadBases.reaper_squad, weight: 2 }
 			];
 			const availableChoices = choices.filter(
 				choice => saveData.squadUnlocks.has(choice.value.id)
