@@ -250,7 +250,13 @@ const BASES = {
 		baseOffset: new Position(0, 8),
 		collides: false,
 		hittable: false
-	}
+	},
+	MUSIC_NOTE: {
+		baseW: 16,
+		baseH: 16,
+		imageW: 16,
+		imageH: 16
+	},
 };
 
 function calculateOffsets() {
@@ -381,6 +387,36 @@ const TROOP_OBJECTS = {
 		{ x: 96, y: 75, w: 29, h: 32 }
 	],
 
+	// Archer Woman sprite & walking frames (IMPERIAL)
+	archerWoman: { x: 0, y: 321, w: 32, h: 31 },
+	archerWomanWalk: [
+		{ x: 0, y: 321, w: 32, h: 31 },
+		{ x: 32, y: 321, w: 32, h: 31 },
+		{ x: 64, y: 321, w: 32, h: 31 },
+		{ x: 96, y: 321, w: 32, h: 31 }
+	],
+
+	// Bard sprite & walking frames (SPIRIT BOUND)
+	bard: { x: 0, y: 352, w: 32, h: 32 },
+	bardWalk: [
+		{ x: 0, y: 352, w: 32, h: 32 },
+		{ x: 32, y: 352, w: 32, h: 32 },
+		{ x: 64, y: 352, w: 32, h: 32 },
+		{ x: 96, y: 352, w: 32, h: 32 }
+	],
+
+	// Jetpack Guy sprite & walking frames (STEAMPUNK)
+	jetpackGuy: { x: 0, y: 400, w: 32, h: 32 },
+	jetpackGuyWalk: [
+		{ x: 0, y: 400, w: 32, h: 32 },
+		{ x: 128, y: 400, w: 32, h: 32 },
+		{ x: 32, y: 389, w: 32, h: 50 },
+		{ x: 64, y: 385, w: 32, h: 50 },
+		{ x: 128, y: 400, w: 32, h: 32 }
+
+
+	],
+
 	// troop weapons sprite
 	sword: { x: 128, y: 0, w: 32, h: 32 },
 	bow: { x: 160, y: 0, w: 32, h: 32 },
@@ -399,7 +435,12 @@ const TROOP_OBJECTS = {
 	bolt: { x: 169, y: 107, w: 13, h: 12 },
 	bullet: { x: 170, y: 138, w: 11, h: 11 },
 	spear: { x: 128, y: 193, w: 4, h: 30 },
-	enemySword: { x: 120, y: 70, w: 32, h: 32 }
+	enemySword: { x: 120, y: 70, w: 32, h: 32 },
+	mandolin: {x: 400, y: 352, w: 32, h: 32},
+	musicNote1: { x: 128, y: 352, w: 16, h: 16},
+	musicNote2: { x: 128, y: 368, w: 16, h: 16},
+	musicNote3: { x: 144, y: 352, w: 16, h: 16},
+	musket: { x: 160, y: 400, w: 24, h: 32 },
 };
 
 // defintions for weapon objects
@@ -969,7 +1010,7 @@ const WEAPON_DEFS = {
 			}
 		})
 	},
-	
+
 	bigEnemySword: {
 		name: 'Hobgoblin\'s Sword',
 		type: 'melee',
@@ -987,7 +1028,79 @@ const WEAPON_DEFS = {
 			}
 		})
 	},
-}
+
+	mandolin: {
+		name: 'Mandolin',
+		type: 'projectile',
+		damage: 5,
+		ap: 2,
+		attackSpeed: 3,
+		range: 1200,
+		projectile: (() => {
+			const noteKeys = ['musicNote1', 'musicNote2', 'musicNote3'];
+			let noteIndex = 0;
+
+			return {
+				visual: new Visual(function (cols) {
+					const cut = TROOP_OBJECTS[noteKeys[noteIndex]];
+					noteIndex = (noteIndex + 1) % noteKeys.length;
+
+					const scaleFactor = 1.5;
+					const destW = cut.w * scaleFactor;
+					const destH = cut.h * scaleFactor;
+					// Check whichever sheet actually holds musicNote1..3 (troopSprites / enemySprites / attackSprites)
+					if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+						image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+					}
+				}),
+				speed: 240,
+				base: BASES.MUSIC_NOTE,
+				offset: new Position(16, 0)
+			};
+		})(),
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['mandolin'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+	musket: {
+		name: 'Musket',
+		type: 'projectile',
+		damage: 5,
+		ap: 3,
+		attackSpeed: 6,
+		range: 1200,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 350,
+			accuracy: 75,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.musket.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['musket'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+};
 
 // defintions for troop objects
 const TROOP_DEFS = {
@@ -1429,7 +1542,7 @@ const TROOP_DEFS = {
 		]
 	},
 
-	// 
+	//
 
 	// SKELETON ENEMY --------------------
 	skeleton: {
@@ -1478,6 +1591,109 @@ const TROOP_DEFS = {
 			{
 				weapon: 'bow',
 				offset: new Position(22, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	archerWoman: {
+		name: 'Archer Woman',
+		health: 10,
+		armor: 0,
+		speed: 35,
+		base: BASES.DEFAULT,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['archerWomanWalk'];
+			const hasExplicitStop = Boolean(
+				cols && (cols.isWalking === false || cols.walking === false || cols.moving === false || cols.state === 'idle' || cols.stopped)
+			);
+			const hasExplicitWalk = Boolean(
+				cols && (cols.isWalking || cols.walking || cols.moving || cols.state === 'walk' || cols.state === 'walking')
+			);
+
+			// Cycle 1 -> 2 -> 3 when explicitly walking or when frame advances without an explicit stop flag
+			const isWalking = !hasExplicitStop && (hasExplicitWalk || frame > 0);
+
+			let frameIndex;
+			if (!isWalking) {
+				frameIndex = 0;
+			} else {
+				const walkCycle = [1, 2, 3];
+				const idx = Math.abs(Math.floor(frame)) % walkCycle.length;
+				frameIndex = walkCycle[idx];
+			}
+
+			const cut = frames[frameIndex];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'bow',
+				offset: new Position(12, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	bard: {
+		name: 'Bard',
+		health: 8,
+		armor: 0,
+		speed: 30,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['bardWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'mandolin',
+				offset: new Position(22, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	jetpackGuy: {
+		name: 'Jetpack Guy',
+		health: 8,
+		armor: 1,
+		speed: 55,
+		base: BASES.DEFAULT,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['jetpackGuyWalk'];
+			let frameIndex;
+
+			if (cols && cols.landing) {
+				frameIndex = Math.min(2 + frame, frames.length - 1);
+			} else {
+				frameIndex = Math.min(frame, 2);
+			}
+
+			const cut = frames[frameIndex];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'musket',
+				offset: new Position(22, 30),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
@@ -1832,7 +2048,61 @@ const SQUAD_DEFS = {
 		]
 	},
 
-	// 
+	// archer woman squad
+	archer_woman_squad: {
+		name: 'Archer Women',
+		faction: 'imperial',
+		cost: 1000,
+		pros: ['High damage', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'archerWoman', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	// bard squad
+	bard_squad: {
+		name: 'Bards',
+		faction: 'spiritbound',
+		cost: 1000,
+		pros: ['High damage', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'bard', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	// jetpack guy squad
+	jetpack_guy_squad: {
+		name: 'Jetpack Guys',
+		faction: 'steampunk',
+		cost: 1000,
+		pros: ['High damage', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'jetpackGuy', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	//
 
 };
 
