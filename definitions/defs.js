@@ -265,6 +265,8 @@ function calculateOffsets() {
 			value.collides = true;
 		if (!('hittable' in value))
 			value.hittable = true;
+		if (value.hittable && !('hitValue' in value))
+			value.hitValue = 1;
 		if (!('baseOffset' in value)) {
 			value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);
 		}

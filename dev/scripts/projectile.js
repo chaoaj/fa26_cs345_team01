@@ -11,6 +11,7 @@ class ProjectileInstance {
         this.continueOn = 2;
         this.lifespan = weapon.range / this.baseProj.speed;
         this.maxLifespan = this.lifespan;
+        this.hits = new Set();
         mode.registerProjectile(this);
     }
 
@@ -57,7 +58,16 @@ class ProjectileInstance {
             for (const trp of candidates) {
                 if ((trp instanceof Troop && (trp.team === this.team || trp.health <= 0)) || (trp instanceof ProjectileInstance))
                     continue;
+                if (this.hits.has(trp))
+                    continue;
                 if (getProjContact(trp, this)) {
+                    if (trp.baseSize.hitValue < 1) {
+                        const hit = gameState.random.next();
+                        if (hit > trp.baseSize.hitValue) {
+                            this.hits.add(trp);
+                            continue;
+                        }
+                    }
                     if (trp instanceof Troop)
                         damageTroop(this.shooter, trp, this.weapon.damage, this.weapon.ap);
                     this.toRemove = true;

@@ -630,7 +630,7 @@ class GameScreen {
 					scale(-1, 1);
 				rect(-drawable.baseSize.baseOffset.x, -drawable.baseSize.baseOffset.y, drawable.baseSize.imageW, drawable.baseSize.imageH);
 				if (drawable.baseSize.hittable) {
-					stroke(0, 0, 255);
+					stroke(0, 0, 255 * (drawable.baseSize.hitValue ?? 1));
 					rect(drawable.baseSize.hitOffset.x - drawable.baseSize.baseOffset.x, drawable.baseSize.hitOffset.y - drawable.baseSize.baseOffset.y, drawable.baseSize.hitW, drawable.baseSize.hitH)
 				}
 				if (drawable.baseSize.collides)

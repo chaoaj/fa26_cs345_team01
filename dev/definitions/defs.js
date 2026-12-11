@@ -142,14 +142,16 @@ const BASES = {
 		imageW: 64, imageH: 128,
 		baseOffset: new Position(7, 44),
 		hitW: 14, hitH: 82,
-		hitOffset: new Position(6, 15)
+		hitOffset: new Position(6, 15),
+		hitValue: 0.5
 	},
 	treePine: {
 		baseW: 40, baseH: 32,
 		imageW: 64, imageH: 128,
 		baseOffset: new Position(5, 40),
 		hitW: 14, hitH: 82,
-		hitOffset: new Position(4, 15)
+		hitOffset: new Position(4, 15),
+		hitValue: 0.5
 	},
 	logHorizontal: {
 		baseW: 100, baseH: 32,
@@ -169,7 +171,8 @@ const BASES = {
 		imageW: 64, imageH: 128,
 		baseOffset: new Position(3, 36),
 		hitW: 12, hitH: 82,
-		hitOffset: new Position(1, 15)
+		hitOffset: new Position(1, 15),
+		hitValue: 0.4
 	},
 	mushroomCluster: {
 		baseW: 32, baseH: 10,
@@ -183,7 +186,8 @@ const BASES = {
 		imageW: 64, imageH: 64,
 		baseOffset: new Position(0, 6),
 		hitW: 36, hitH: 48,
-		hitOffset: new Position(0, -4)
+		hitOffset: new Position(0, -4),
+		hitValue: 0.4
 	},
 	stump: {
 		baseW: 48, baseH: 32,
@@ -215,21 +219,24 @@ const BASES = {
 		imageW: 128, imageH: 64,
 		baseOffset: new Position(2, 6),
 		hitW: 48, hitH: 44,
-		hitOffset: new Position(2, -2)
+		hitOffset: new Position(2, -2),
+		hitValue: 0.25
 	},
 	willowTree: {
 		baseW: 56, baseH: 32,
 		imageW: 128, imageH: 128,
 		baseOffset: new Position(0, 44),
 		hitW: 18, hitH: 82,
-		hitOffset: new Position(3, 19)
+		hitOffset: new Position(3, 19),
+		hitValue: 0.75
 	},
 	fence: {
 		baseW: 108, baseH: 32,
 		imageW: 128, imageH: 64,
 		baseOffset: new Position(-1, 12),
 		hitW: 108, hitH: 28,
-		hitOffset: new Position(-1, -2)
+		hitOffset: new Position(-1, -2),
+		hitValue: 0.5
 	},
 	scarecrow: {
 		baseW: 22, baseH: 36,
@@ -242,7 +249,8 @@ const BASES = {
 		imageW: 64, imageH: 64,
 		baseOffset: new Position(0, 10),
 		hitW: 44, hitH: 32,
-		hitOffset: new Position(0, 5)
+		hitOffset: new Position(0, 5),
+		hitValue: 0.4
 	},
 	fern: {
 		baseW: 32, baseH: 10,
@@ -285,6 +293,8 @@ function calculateOffsets() {
 			value.collides = true;
 		if (!('hittable' in value))
 			value.hittable = true;
+		if (value.hittable && !('hitValue' in value))
+			value.hitValue = 1;
 		if (!('baseOffset' in value)) {
 			value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);
 		}
