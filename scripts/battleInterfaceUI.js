@@ -98,8 +98,9 @@ class BattleInterfaceUI {
         this.statsIconBox = 36;
         this.statsIconScale = 0.45;
         this.statsCloseSize = 20;
-        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base).sort((a, b) => a.cost - b.cost)
-        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).sort((a, b) => a.cost - b.cost)
+        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base).sort((a, b) => a.cost - b.cost);
+        this.upgrades = (typeof upgrades !== 'undefined' ? Object.values(upgrades) : []).sort((a, b) => a.cost - b.cost);
+        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).sort((a, b) => a.cost - b.cost);
         if (!gameState.debugMode) {
             this.cards = this.cards.filter(s => s.faction === gameState.faction.id && saveData.squadUnlocks.has(s.id));
             this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id && saveData.abilityUnlocks.has(s.id));
@@ -325,8 +326,8 @@ class BattleInterfaceUI {
                 }
                 break;
             case 1: // Upgrades
-                for (let i = 0; i < this.cards.length; i++) {
-                    if (this.drawCard(this.cards[i], this.cardX(i))) {
+                for (let i = 0; i < this.upgrades.length; i++) {
+                    if (this.drawUpgradeCard(this.upgrades[i], this.cardX(i))) {
                         anyHovered = true;
                     }
                 }
@@ -498,6 +499,34 @@ class BattleInterfaceUI {
     }
 
     /**
+     * Draw one Upgrade card
+     * @param {Upgrade} upgrade    upgrade this card is for
+     * @param {number} x            left edge of the card
+     * @returns {boolean}           true if the mouse is over the card
+     */
+    drawUpgradeCard(upgrade, x) {
+        const hovered = this.isOver(x, this.cardY, this.cardSize, this.cardSize);
+        const selected = this.selectedUpgrade === upgrade;
+
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
+        stroke(selected ? 255 : 150);
+        strokeWeight(1);
+        rect(x, this.cardY, this.cardSize, this.cardSize, 5);
+
+        this.drawUpgradeIcon(upgrade, x + this.cardSize / 2, this.cardY + this.cardSize / 2 - 4);
+
+        return hovered;
+    }
+
+    /**
      * Draw one ability card
      * @param {Ability} ability     ability this card is for
      * @param {number} x            left edge of the card
@@ -608,6 +637,20 @@ class BattleInterfaceUI {
             textSize(11);
             text((squadBase.name ?? "?")[0], cx, cy);
         }
+        pop()
+    }
+
+    /**
+     * Draw a squad's icon from its iconic troop, or else the first troop it starts with.
+     * Falls back to a letter placeholder if there is no troop to draw.
+     * @param {Upgrades} upgrade upgrade
+     * @param {number} cx           center x
+     * @param {number} cy           center y
+     */
+    drawUpgradeIcon(upgrade, cx, cy) {
+        push();
+        translate(cx, cy);
+        upgrade.icon.draw([255, 0, 0]);
         pop()
     }
 
@@ -766,6 +809,7 @@ class BattleInterfaceUI {
             if (this.isOver(15 + i * (this.btnWidth + this.cardGap), this.cardY - this.barY, this.btnWidth, this.cardSize)) {
                 this.bottomBar = i;
                 this.selectedSquadBase = null;
+                this.selectedUpgrade = null;
                 this.selectedAbility = null;
                 return true;
             }
