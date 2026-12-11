@@ -574,7 +574,7 @@ class Troop {
 			}
 		}
 		if (!this.playerOwned) {
-			mode.ui.currency += this.squad.base.curPer / (gameState.earningMultiplier);
+			mode.ui.currency += this.squad.base.curPer * gameState.earningMultiplier;
 		}
 	}
 
