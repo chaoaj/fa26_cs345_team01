@@ -28,6 +28,16 @@ const FACTION_BAR_COLORS = {
     steampunk: [25, 40, 70]      // Dark Blue & Gold theme (using a deep dark blue base)
 };
 
+// controls for the game 
+const CONTROLS = [
+    { keys: "[W A S D]", action: "Move the camera (Up, Left, Down, Right" },
+    { keys: "[Space]", action: "Pause / resume game" },
+    { keys: "[Esc]", action: "Clear selection, or open/close the continue popup" },
+    { keys: "[Tab]", action: "Switch tab: Troops, Upgrades, Abilities, Settings" },
+    { keys: "[+] / [-]", action: "Speed the game up / slow it down" },
+    { keys: "[1 - 0]", action: "Pick card 1-10 in the current tab (in Settings, toggles that option)" },
+    { keys: "[E]", action: "Open/close the continue popup" }
+];
 
 /**
  * Utility bar across the bottom of the battle screen: currency, squad cards, wave time
@@ -94,11 +104,15 @@ class BattleInterfaceUI {
             this.cards = this.cards.filter(s => s.faction === gameState.faction.id && saveData.squadUnlocks.has(s.id));
             this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id && saveData.abilityUnlocks.has(s.id));
         }
+
+        // Controles panel in the setting tab
+        this.showControls = false;
+        
         this.options = [
-            {
-                name: "Hide Grass",
-                icon: new Visual(function (cols) {
-				    const base = BASES.grassTuft2;
+        {
+              name: "Hide Grass",
+              icon: new Visual(function (cols) {
+				            const base = BASES.grassTuft2;
                     let cut = MAP_OBJECTS.grassTuft2;
                     let scaleFactor = 36 / (base.baseW / 1.2);
                     push();
@@ -146,7 +160,27 @@ class BattleInterfaceUI {
                     gameState.ruler = !gameState.ruler;
                 },
                 selected: () => gameState.ruler
-            }
+            },
+            {
+              name: "Controls",
+              icon: new Visual(function (cols) {
+                stroke(255);
+                noFill();
+                strokeWeight(1);
+                rectMode(CENTER);
+                rect(0, -8, 24, 16, 3);
+                noStroke();
+                fill(255);
+                textAlign(CENTER, CENTER);
+                textSize(10);
+                text("W", 0, -8);
+            }),
+            onClick: () => {
+            this.showControls = !this.showControls;
+            console.log("showControls:", this.showControls);
+          },
+          selected: () => this.showControls
+        },
         ]
         if (gameState.debugMode) {
             this.options.push(...[
@@ -331,6 +365,12 @@ class BattleInterfaceUI {
             this.drawAbilityStats();
         else
             this.drawSquadStats();
+
+
+        // Controls panel (Settings tab > Controls)
+        if (this.showControls) {
+            this.drawControlsPanel();
+        }
 
         // Only set the hand here, so the rest of the screen keeps its own cursor
         if (anyHovered) {
@@ -1248,5 +1288,81 @@ class BattleInterfaceUI {
             scaledMouse.x <= x + w &&
             scaledMouse.y >= y &&
             scaledMouse.y <= y + h;
+    }
+
+     /**
+     * Centered popup listing every keyboard control (see CONTROLS)
+     */
+    drawControlsPanel() {
+        push();
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
+        rectMode(CORNER);
+
+        const pad = 20;
+        const rowH = 34;
+        const titleH = 44;
+        const w = 700;
+        const keyW = 140;
+        const h = pad * 2 + titleH + CONTROLS.length * rowH;
+        const x = BASE_RES_X / 2 - w / 2;
+        // centered between the top bar and the bottom bar
+        const y = this.barHeight + (this.barY - this.barHeight) / 2 - h / 2;
+
+        // dim the map between the bars
+        noStroke();
+        fill(0, 0, 0, 120);
+        rect(0, this.barHeight, BASE_RES_X, this.barY - this.barHeight);
+
+        // panel, same darkened faction look as the continue popup
+        const factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        const barColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+        const bgR = Math.round(barColor[0] * 0.65);
+        const bgG = Math.round(barColor[1] * 0.65);
+        const bgB = Math.round(barColor[2] * 0.65);
+        stroke(
+            Math.min(255, Math.round(barColor[0] * 1.45 + 50)),
+            Math.min(255, Math.round(barColor[1] * 1.45 + 50)),
+            Math.min(255, Math.round(barColor[2] * 1.45 + 50)),
+            240
+        );
+        strokeWeight(2.5);
+        fill(bgR, bgG, bgB, 230);
+        rect(x, y, w, h, 10);
+
+        // title with the drop shadow and outline from the continue popup
+        push();
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 3;
+        drawingContext.shadowBlur = 6;
+        drawingContext.shadowColor = "rgba(0, 0, 0, 0.55)";
+        stroke(bgR, bgG, bgB);
+        strokeWeight(4);
+        fill(255);
+        textAlign(CENTER, TOP);
+        textSize(19);
+        text("Keyboard Controls", BASE_RES_X / 2, y + pad);
+        pop();
+
+        // one row per control: keys on the left, what they do on the right
+        push();
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 0;
+        drawingContext.shadowBlur = 8;
+        drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+        noStroke();
+        textAlign(LEFT, TOP);
+        textSize(12);
+        let ry = y + pad + titleH;
+        for (const row of CONTROLS) {
+            fill(255, 215, 0);
+            text(row.keys, x + pad, ry, keyW);
+            fill(235);
+            text(row.action, x + pad + keyW, ry, w - pad * 2 - keyW);
+            ry += rowH;
+        }
+        pop();
+        pop();
     }
 }
