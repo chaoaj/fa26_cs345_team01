@@ -844,7 +844,7 @@ const WEAPON_DEFS = {
 				}
 			}),
 			speed: 800,
-			accuracy: 70,
+			accuracy: 80,
 			base: BASES.BULLET_SMALL,
 			offset: new Position(32, -32)
 		},
