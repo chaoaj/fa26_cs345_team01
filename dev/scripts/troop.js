@@ -630,11 +630,6 @@ function damageTroop(dealer, target, dmg, ap) {
 			const sPos = dealer.squad.currentPos;
 			dealer.squad.move(sPos.x, sPos.y);
 		}
-		if (dealer.target === target && dealer.moveToTarget) {
-			dealer.moveTo = null;
-			dealer.moveBack = dealer.squad.getFormationPosition(dealer.squad.troops.indexOf(dealer));
-			dealer.moveBackTime = 0.25;
-		}
 	}
 }
 
