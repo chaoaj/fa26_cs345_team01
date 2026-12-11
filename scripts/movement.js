@@ -25,7 +25,24 @@ function generateContacts(troops) {
             continue;
         if (!troop.baseSize.collides)
             continue;
-        for (const collider of mode.colliders) {
+        const radius = getSpatialRadius(troop, false);
+        const position = troop.position.add(troop.velocity);
+
+        // Query moving troops.
+        const dynamicCandidates = mode.dynamicGrid.query(
+            position,
+            radius,
+            false
+        );
+
+        // Query static map objects.
+        const staticCandidates = mode.spatialTree.query(
+            position,
+            radius,
+            false
+        );
+
+        for (const collider of [...dynamicCandidates, ...staticCandidates]) {
             if (collider === troop)
                 continue;
             if (!collider.baseSize.collides)
@@ -200,4 +217,247 @@ function solveCollisions(contacts, iterations = 6) {
     // Correct positions once, after velocities are finalized
     for (const contact of contacts)
         correctContact(contact);
+}
+
+/**
+ * Static 2D k-d tree for objects that do not move.
+ * Build once after map generation, then query repeatedly.
+ */
+class StaticKDTree {
+    constructor(items = []) {
+        this.root = null;
+        this.maxRadius = 0;
+        this.rebuild(items);
+    }
+
+    rebuild(items) {
+        this.maxRadius = 0;
+
+        items = items.filter(item =>
+            item.baseSize &&
+            (item.baseSize.collides || item.baseSize.hittable)
+        );
+
+        for (const item of items) {
+            const base = item.baseSize;
+
+            this.maxRadius = Math.max(
+                this.maxRadius,
+                Math.hypot(base.baseW, base.baseH) / 2,
+                Math.hypot(base.hitW, base.hitH) / 2 +
+                Math.hypot(
+                    base.hitOffset.x - base.baseOffset.x,
+                    base.hitOffset.y - base.baseOffset.y
+                )
+            );
+        }
+
+        this.root = this.#build(items.slice(), 0);
+    }
+
+    #build(items, depth) {
+        if (!items.length) return null;
+
+        const axis = depth % 2 === 0 ? "x" : "y";
+
+        items.sort((a, b) =>
+            a.position[axis] - b.position[axis]
+        );
+
+        const mid = Math.floor(items.length / 2);
+
+        return {
+            item: items[mid],
+            axis,
+            left: this.#build(items.slice(0, mid), depth + 1),
+            right: this.#build(items.slice(mid + 1), depth + 1)
+        };
+    }
+
+    query(position, radius, hittable = false) {
+        const range = radius + this.maxRadius;
+        const result = [];
+
+        this.#query(
+            this.root,
+            position.x - range,
+            position.y - range,
+            position.x + range,
+            position.y + range,
+            hittable,
+            result
+        );
+
+        return result;
+    }
+
+    #query(node, minX, minY, maxX, maxY, hittable, result) {
+        if (!node) return;
+
+        const { item, axis, left, right } = node;
+        const bounds = getSpatialBounds(item, hittable);
+
+        if (
+            item.baseSize[hittable ? "hittable" : "collides"] &&
+            bounds.maxX >= minX && bounds.minX <= maxX &&
+            bounds.maxY >= minY && bounds.minY <= maxY
+        ) {
+            result.push(item);
+        }
+
+        const split = item.position[axis];
+        const min = axis === "x" ? minX : minY;
+        const max = axis === "x" ? maxX : maxY;
+
+        if (min <= split)
+            this.#query(left, minX, minY, maxX, maxY, hittable, result);
+
+        if (max >= split)
+            this.#query(right, minX, minY, maxX, maxY, hittable, result);
+    }
+}
+
+class SpatialHashGrid {
+    constructor(cellSize = 128) {
+        this.cellSize = cellSize;
+        this.cells = new Map();
+        this.maxRadius = 0;
+    }
+
+    getKey(x, y) {
+        return `${x},${y}`;
+    }
+
+    rebuild(items) {
+        this.cells.clear();
+        this.maxRadius = 0;
+
+        for (const item of items) {
+            if (!item.baseSize || item.dead)
+                continue;
+
+            const base = item.baseSize;
+
+            if (!base.collides && !base.hittable)
+                continue;
+
+            this.maxRadius = Math.max(
+                this.maxRadius,
+                Math.hypot(base.baseW, base.baseH) / 2,
+                Math.hypot(base.hitW, base.hitH) / 2 +
+                Math.hypot(
+                    base.hitOffset.x - base.baseOffset.x,
+                    base.hitOffset.y - base.baseOffset.y
+                )
+            );
+
+            // Insert into every cell occupied by the maximum bounds.
+            const range = this.maxRadius;
+            const minX = Math.floor((item.position.x - range) / this.cellSize);
+            const maxX = Math.floor((item.position.x + range) / this.cellSize);
+            const minY = Math.floor((item.position.y - range) / this.cellSize);
+            const maxY = Math.floor((item.position.y + range) / this.cellSize);
+
+            for (let x = minX; x <= maxX; x++) {
+                for (let y = minY; y <= maxY; y++) {
+                    const key = this.getKey(x, y);
+
+                    if (!this.cells.has(key))
+                        this.cells.set(key, []);
+
+                    this.cells.get(key).push(item);
+                }
+            }
+        }
+    }
+
+    insert(item, bounds) {
+        const minX = Math.floor(bounds.left / this.cellSize);
+        const maxX = Math.floor(bounds.right / this.cellSize);
+        const minY = Math.floor(bounds.top / this.cellSize);
+        const maxY = Math.floor(bounds.bottom / this.cellSize);
+
+        for (let x = minX; x <= maxX; x++) {
+            for (let y = minY; y <= maxY; y++) {
+                const key = `${x},${y}`;
+
+                if (!this.cells.has(key)) {
+                    this.cells.set(key, []);
+                }
+
+                this.cells.get(key).push(item);
+            }
+        }
+    }
+
+    query(position, radius, hittable = false) {
+        const minX = Math.floor((position.x - radius) / this.cellSize);
+        const maxX = Math.floor((position.x + radius) / this.cellSize);
+        const minY = Math.floor((position.y - radius) / this.cellSize);
+        const maxY = Math.floor((position.y + radius) / this.cellSize);
+
+        const result = new Set();
+        const flag = hittable ? "hittable" : "collides";
+
+        for (let x = minX; x <= maxX; x++) {
+            for (let y = minY; y <= maxY; y++) {
+                const cell = this.cells.get(this.getKey(x, y));
+
+                if (!cell) continue;
+
+                for (const item of cell) {
+                    if (item.baseSize[flag] && !item.dead) {
+                        result.add(item);
+                    }
+                }
+            }
+        }
+
+        return [...result];
+    }
+}
+
+function getSpatialBounds(item, hittable = false) {
+    const base = item.baseSize;
+    const left = item instanceof Troop && item.facingLeft;
+
+    const w = (hittable ? base.hitW : base.baseW) / 2;
+    const h = (hittable ? base.hitH : base.baseH) / 2;
+
+    const ox = hittable
+        ? base.hitOffset.x - base.baseOffset.x
+        : 0;
+
+    const oy = hittable
+        ? base.hitOffset.y - base.baseOffset.y
+        : 0;
+
+    const offsetX = ox * (left ? -1 : 1);
+
+    const cos = Math.cos(item.position.angle);
+    const sin = Math.sin(item.position.angle);
+
+    const cx = item.position.x + offsetX * cos - oy * sin;
+    const cy = item.position.y + offsetX * sin + oy * cos;
+
+    const extentX = Math.abs(w * cos) + Math.abs(h * sin);
+    const extentY = Math.abs(w * sin) + Math.abs(h * cos);
+
+    return {
+        minX: cx - extentX,
+        maxX: cx + extentX,
+        minY: cy - extentY,
+        maxY: cy + extentY
+    };
+}
+
+function getSpatialRadius(item, hittable = false) {
+    const bounds = getSpatialBounds(item, hittable);
+
+    return Math.max(
+        Math.abs(bounds.minX - item.position.x),
+        Math.abs(bounds.maxX - item.position.x),
+        Math.abs(bounds.minY - item.position.y),
+        Math.abs(bounds.maxY - item.position.y)
+    );
 }

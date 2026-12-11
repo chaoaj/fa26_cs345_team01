@@ -30,8 +30,8 @@ const RESOLUTIONS = [
 ];
 
 function resizeScreen(resIndex = RESOLUTIONS.indexOf([1280, 720])) {
-    if (resIndex === gameState.resolution)
-        return;
+    // if (resIndex === gameState.resolution)
+    //     return;
     if (resIndex < 0 || resIndex >= RESOLUTIONS.length) {
         resIndex = RESOLUTIONS.indexOf([1280, 720])
     }
@@ -223,6 +223,9 @@ class Camera {
  * @returns {boolean}   always false 
  */
 function mouseWheel(event) {
+    if (mode instanceof ProgressionScreen) {
+        return mode.mouseWheel(event);
+    }
     if (mode.finished) return;
     // World position underneath the mouse before zooming
     const before = camera.screenToWorld(scaledMouse.x, scaledMouse.y);

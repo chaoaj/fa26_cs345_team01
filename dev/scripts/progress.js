@@ -5,7 +5,7 @@ let enemyTree = null;
 let numNodes = 0;
 
 // CODE FOR ALL UNLOCKS
-// 03FFFFFFFFFFFFFFFFFFFFFF
+// 07FFFFFFFFFFFFFFFFFFFFFF
 
 const saveData = {
     abilityUnlocks: new Set(),
@@ -414,10 +414,9 @@ function getProgressSaveData() {
             .filter(node => node.unlocked && !node.enemy)
             .map(node => node.id),
         victoryPoints: Object.fromEntries(
-            treeEntries.map(tree => [
-                tree.id,
-                tree.victoryPoints
-            ])
+            Object.entries(trees)
+                .filter(([id, tree]) => !tree.enemy)
+                .map(([id, tree]) => [id, tree.victoryPoints ?? 0])
         ),
         settings: {
             resolution: gameState.resolution,
@@ -447,9 +446,9 @@ function loadProgressSave(data) {
     }
 
     // Restore remaining victory points.
-    for (const tree of Object.values(trees)) {
-        if (data.victoryPoints?.[tree.id] !== undefined) {
-            tree.victoryPoints = data.victoryPoints[tree.id];
+    for (const [id, points] of Object.entries(data.victoryPoints ?? {})) {
+        if (trees[id]) {
+            trees[id].victoryPoints = points;
         }
     }
 

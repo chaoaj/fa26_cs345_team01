@@ -10,6 +10,7 @@ class ProjectileInstance {
         this.toRemove = false;
         this.continueOn = 2;
         this.lifespan = weapon.range / this.baseProj.speed;
+        this.maxLifespan = this.lifespan;
         mode.registerProjectile(this);
     }
 
@@ -26,7 +27,7 @@ class ProjectileInstance {
         translate(this.position.x, this.position.y);
         rotate(this.position.angle);
         imageMode(CENTER);
-        this.baseProj.visual.draw([255, 0, 0]);
+        this.baseProj.visual.draw(1 - this.lifespan / this.maxLifespan, this.maxLifespan);
         pop();
     }
 
@@ -47,9 +48,13 @@ class ProjectileInstance {
         if (this.toRemove) {
             this.continueOn--;
         } else {
-            for (const trp of mode.drawables) {
-                if (!trp.baseSize.hittable)
-                    continue;
+            const radius = getSpatialRadius(this, true);
+
+            const candidates = [
+                ...mode.dynamicGrid.query(this.position, radius, true),
+                ...mode.spatialTree.query(this.position, radius, true)
+            ];
+            for (const trp of candidates) {
                 if ((trp instanceof Troop && (trp.team === this.team || trp.health <= 0)) || (trp instanceof ProjectileInstance))
                     continue;
                 if (getProjContact(trp, this)) {

@@ -16,23 +16,23 @@ class OptionScreen {
                     }
                     const newRes = RESOLUTIONS[index];
                     return `Increase resolution to ${newRes[0]} x ${newRes[1]}`;
-                }, 
+                },
                 icon: new Visual(function (cols) {
                     fill(255)
                     noStroke();
                     beginShape();
-                    vertex(-10, 40);
-                    vertex(10, 40);
-                    vertex(10, 10);
-                    vertex(40, 10);
-                    vertex(40, -10);
-                    vertex(10, -10);
-                    vertex(10, -40);
-                    vertex(-10, -40);
-                    vertex(-10, -10);
-                    vertex(-40, -10);
-                    vertex(-40, 10);
-                    vertex(-10, 10);
+                    vertex(-7.5, 30);
+                    vertex(7.5, 30);
+                    vertex(7.5, 7.5);
+                    vertex(30, 7.5);
+                    vertex(30, -7.5);
+                    vertex(7.5, -7.5);
+                    vertex(7.5, -30);
+                    vertex(-7.5, -30);
+                    vertex(-7.5, -7.5);
+                    vertex(-30, -7.5);
+                    vertex(-30, 7.5);
+                    vertex(-7.5, 7.5);
                     endShape(CLOSE);
                 }),
                 onclick: () => resizeScreen(Math.min(gameState.resolution + 1, RESOLUTIONS.length - 1)),
@@ -47,12 +47,12 @@ class OptionScreen {
                     }
                     const newRes = RESOLUTIONS[index];
                     return `Decrease resolution to ${newRes[0]} x ${newRes[1]}`;
-                }, 
+                },
                 icon: new Visual(function (cols) {
                     fill(255)
                     noStroke();
                     rectMode(CENTER);
-                    rect(0, 0, 80, 20);
+                    rect(0, 0, 60, 15);
                 }),
                 onclick: () => resizeScreen(Math.max(gameState.resolution - 1, 0)),
                 enabled: () => gameState.resolution > 0
@@ -66,7 +66,7 @@ class OptionScreen {
                     }
                     const newRes = RESOLUTIONS[index];
                     return `Scale resolution to fit the window`;
-                }, 
+                },
                 icon: new Visual(function (cols) {
                     fill(255)
                     noStroke();
@@ -74,25 +74,53 @@ class OptionScreen {
                     for (let x = -1; x <= 1; x += 2) {
                         for (let y = -1; y <= 1; y += 2) {
                             beginShape();
-                            vertex(40 * x, 40 * y);
-                            vertex(10 * x, 40 * y);
-                            vertex(10 * x, 25 * y);
-                            vertex(25 * x, 25 * y);
-                            vertex(25 * x, 10 * y);
-                            vertex(40 * x, 10 * y);
+                            vertex(30 * x, 30 * y);
+                            vertex(7.5 * x, 30 * y);
+                            vertex(7.5 * x, 18.75 * y);
+                            vertex(18.75 * x, 18.75 * y);
+                            vertex(18.75 * x, 7.5 * y);
+                            vertex(30 * x, 7.5 * y);
                             endShape(CLOSE);
                         }
                     }
                 }),
                 onclick: () => fitToScreen(),
                 enabled: () => RES_Y !== windowHeight || RES_X !== windowWidth
+            },
+            {
+                name: "Debug Mode",
+                desc: () => {
+                    if (gameState.debugMode) {
+                        return 'Disable debug mode';
+                    }
+                    return `Enable debug mode`;
+                },
+                icon: new Visual(function (cols) {
+                    fill(255)
+                    noStroke();
+                    ellipse(0, -22, 20);
+                    ellipse(0, 0, 32, 40);
+                    stroke(255);
+                    strokeWeight(3);
+                    line(20, 0, 32, 0);
+                    line(-20, 0, -32, 0);
+                    for (let x = -1; x <= 1; x += 2) {
+                        for (let y = -1; y <= 1; y += 2) {
+                            line(17 * x, 12.75 * y, 27.5 * x, 20.5 * y);
+                        }
+                    }
+                }),
+                onclick: () => gameState.debugMode = !gameState.debugMode,
+                enabled: () => true,
+                highlight: () => gameState.debugMode
             }
         ];
+        this.options.forEach(opt => opt.descText = opt.desc());
 
         // Stack the buttons vertically, one below the other
         let startY = 120;
         this.cardWidth = 700;
-        this.cardHeight = 130;
+        this.cardHeight = 90;
         this.cardGap = 30;
         this.cardX = BASE_RES_X / 2 - this.cardWidth / 2;
 
@@ -139,6 +167,7 @@ class OptionScreen {
             if (isHovered) {
                 anyHovered = true;
             }
+            const highlight = option.highlight !== undefined && option.highlight();
 
             drawingContext.shadowOffsetX = 0;
             drawingContext.shadowOffsetY = 4;
@@ -147,7 +176,13 @@ class OptionScreen {
 
             if (isHovered) {
                 fill(60, 60, 85);
-                stroke(30, 30, 50);
+                if (highlight)
+                    stroke(255);
+                else stroke(30, 30, 50);
+                strokeWeight(2);
+            } else if (highlight) {
+                fill(75, 80, 110);
+                stroke(255);
                 strokeWeight(2);
             } else {
                 fill(45, 45, 70);
@@ -184,7 +219,7 @@ class OptionScreen {
             // Color swatch on the left
             noStroke();
             push();
-            translate(this.cardX + 60, option.y + this.cardHeight / 2);
+            translate(this.cardX + 50, option.y + this.cardHeight / 2);
             option.icon.draw([255]);
             pop();
 
@@ -194,10 +229,10 @@ class OptionScreen {
             stroke(0);
             textAlign(LEFT, TOP);
             textSize(28);
-            text(option.name, this.cardX + 120, option.y + 25);
+            text(option.name, this.cardX + 120, option.y + 17.5);
             noStroke();
             textSize(16);
-            text(option.desc(), this.cardX + 120, option.y + 65, this.cardWidth - 150);
+            text(option.descText, this.cardX + 120, option.y + 57.5, this.cardWidth - 150);
             textAlign(CENTER, CENTER);
         }
 
@@ -247,6 +282,8 @@ class OptionScreen {
         for (const option of this.options) {
             if (this.isOver(this.cardX - 5, option.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
                 option.onclick();
+                this.options.forEach(opt => opt.descText = opt.desc());
+                saveProgressLocal();
                 return;
             }
         }

@@ -5,8 +5,8 @@ const BUTTON_OBJECTS = {
     greyHover:    { x: 160,   y: 176, w: 146, h: 56 },
     blueButton:   { x: 320,   y: 176, w: 146, h: 56 },
     blueHover:    { x: 480,   y: 176, w: 146, h: 56 },
-    redButton:    { x: 640,   y: 176, w: 146, h: 56 },
-    redHover:     { x: 800,   y: 176, w: 146, h: 56 },
+    redButton:    { x: 640,   y: 240, w: 146, h: 56 },
+    redHover:     { x: 800,   y: 240, w: 146, h: 56 },
 
     imperialGem:  { x: 0,   y: 272, w: 160, h: 184 },
     spiritGem:    { x: 176,  y: 272, w: 144, h: 193 },
@@ -20,7 +20,7 @@ const BUTTON_OBJECTS = {
 
 class StartScreen {
     constructor() {
-
+        loadProgressLocal();
         // Calculate button sizes automatically based on your dictionary
         this.startBtnW = BUTTON_OBJECTS.startButton.w;
         this.startBtnH = BUTTON_OBJECTS.startButton.h;
@@ -167,9 +167,9 @@ class StartScreen {
             if (typeof pixelFont !== 'undefined' && pixelFont) {
                 textFont(pixelFont);
             }
-            textSize(12);
+            textSize(16);
             fill(255);
-            text("DEBUG MODE", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
+            text("Debug", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
             pop();
         }
         // Hover Options
@@ -185,8 +185,8 @@ class StartScreen {
         if (typeof pixelFont !== 'undefined' && pixelFont) {
             textFont(pixelFont);
         }
-        textSize(12);
-        text("OPTIONS", this.optBtnX + this.optBtnW / 2, this.optBtnY + this.optBtnH / 2);
+        textSize(16);
+        text("Options", this.optBtnX + this.optBtnW / 2, this.optBtnY + this.optBtnH / 2);
 
         // Hover Quit
         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
@@ -194,6 +194,16 @@ class StartScreen {
             image(buttonSprites,
                 this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH,
                 b.x, b.y, b.w, b.h);
+        } else {
+            // Fallback rectangle if sprites are not loaded
+            if (hoverQuit) {
+                fill(208, 52, 61);
+            } else {
+                fill(155, 32, 47);
+            }
+            stroke(255);
+            rect(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH, 10);
+            noStroke();
         }
 
         fill(255);
@@ -201,9 +211,8 @@ class StartScreen {
         if (typeof pixelFont !== 'undefined' && pixelFont) {
             textFont(pixelFont);
         }
-        textSize(12);
-        text("QUIT", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
-        // Optional: Add any additional drawing after the main tick
+        textSize(16);
+        text("Unlocks", this.quitBtnX + this.quitBtnW / 2, this.quitBtnY + this.quitBtnH / 2);
     }
 
     mousePressed() {
@@ -226,6 +235,7 @@ class StartScreen {
             console.log("Options button clicked.");
         } else if (this.isHovered(this.quitBtnX, this.quitBtnY, this.quitBtnW, this.quitBtnH)) {
             // Quit the game
+            mode = new ProgressionScreen();
             console.log("Quit button clicked.");
         }
     }

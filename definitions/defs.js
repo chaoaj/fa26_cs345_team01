@@ -41,6 +41,16 @@ const BASES = {
 		hitH: 32,
 		hitOffset: new Position(-3, -2)
 	},
+	HOBGOBLIN: {
+		imageW: 96,
+		imageH: 57,
+		baseW: 36,
+		baseH: 12,
+		baseOffset: new Position(-6, 22.5),
+		hitW: 36,
+		hitH: 48,
+		hitOffset: new Position(-4.5, -3)
+	},
 	TOWER: {
 		baseW: 126,
 		baseH: 96,
@@ -54,6 +64,12 @@ const BASES = {
 		baseH: 18,
 		imageW: 18,
 		imageH: 18
+	},
+	BLUE_FLAME: {
+		baseW: 26,
+		baseH: 28,
+		imageW: 26,
+		imageH: 28
 	},
 	FIRE_BREATH: {
 		baseW: 27,
@@ -70,6 +86,16 @@ const BASES = {
 		hitW: 27,
 		hitH: 6,
 		hitOffset: new Position(0, -1)
+	},
+	SMALL_ARROW: {
+		baseW: 22.5,
+		baseH: 4.1667,
+		imageW: 22.5,
+		imageH: 22.5,
+		baseOffset: new Position(0, 0),
+		hitW: 22.5,
+		hitH: 5,
+		hitOffset: new Position(0, -0.8333)
 	},
 	BOLT: {
 		baseW: 19.5,
@@ -224,7 +250,13 @@ const BASES = {
 		baseOffset: new Position(0, 8),
 		collides: false,
 		hittable: false
-	}
+	},
+	MUSIC_NOTE: {
+		baseW: 16,
+		baseH: 16,
+		imageW: 16,
+		imageH: 16
+	},
 };
 
 function calculateOffsets() {
@@ -236,14 +268,12 @@ function calculateOffsets() {
 		if (!('baseOffset' in value)) {
 			value.baseOffset = new Position(0, (value.imageH - value.baseH) / 2);
 		}
-		if (value.hittable) {
-			if (!('hitW' in value))
-				value.hitW = value.baseW;
-			if (!('hitH' in value))
-				value.hitH = value.baseH;
-			if (!('hitOffset' in value))
-				value.hitOffset = new Position(0, (value.imageH - value.hitH) / 2);
-		}
+		if (!('hitW' in value))
+			value.hitW = value.baseW;
+		if (!('hitH' in value))
+			value.hitH = value.baseH;
+		if (!('hitOffset' in value))
+			value.hitOffset = new Position(0, (value.imageH - value.hitH) / 2);
 	}
 }
 calculateOffsets();
@@ -357,6 +387,36 @@ const TROOP_OBJECTS = {
 		{ x: 96, y: 75, w: 29, h: 32 }
 	],
 
+	// Archer Woman sprite & walking frames (IMPERIAL)
+	archerWoman: { x: 0, y: 321, w: 32, h: 31 },
+	archerWomanWalk: [
+		{ x: 0, y: 321, w: 32, h: 31 },
+		{ x: 32, y: 321, w: 32, h: 31 },
+		{ x: 64, y: 321, w: 32, h: 31 },
+		{ x: 96, y: 321, w: 32, h: 31 }
+	],
+
+	// Bard sprite & walking frames (SPIRIT BOUND)
+	bard: { x: 0, y: 352, w: 32, h: 32 },
+	bardWalk: [
+		{ x: 0, y: 352, w: 32, h: 32 },
+		{ x: 32, y: 352, w: 32, h: 32 },
+		{ x: 64, y: 352, w: 32, h: 32 },
+		{ x: 96, y: 352, w: 32, h: 32 }
+	],
+
+	// Jetpack Guy sprite & walking frames (STEAMPUNK)
+	jetpackGuy: { x: 0, y: 400, w: 32, h: 32 },
+	jetpackGuyWalk: [
+		{ x: 0, y: 400, w: 32, h: 32 },
+		{ x: 128, y: 400, w: 32, h: 32 },
+		{ x: 32, y: 389, w: 32, h: 50 },
+		{ x: 64, y: 385, w: 32, h: 50 },
+		{ x: 128, y: 400, w: 32, h: 32 }
+
+
+	],
+
 	// troop weapons sprite
 	sword: { x: 128, y: 0, w: 32, h: 32 },
 	bow: { x: 160, y: 0, w: 32, h: 32 },
@@ -364,16 +424,23 @@ const TROOP_OBJECTS = {
 	dagger: { x: 128, y: 64, w: 32, h: 32 },
 	crossbow: { x: 128, y: 96, w: 32, h: 32 },
 	steam_rifle: { x: 128, y: 128, w: 32, h: 32 },
-	steam_wrench: { x: 128, y: 160, w: 32, h: 32 },
+	steam_wrench: { x: 129, y: 160, w: 32, h: 32 },
 	axe: { x: 144, y: 207, w: 17, h: 17 },
 	pistol: { x: 128, y: 240, w: 16, h: 16 },
 	scythe: { x: 128, y: 0, w: 16, h: 32 },
 	club: { x: 128, y: 48, w: 16, h: 16 },
 	fireball: { x: 174, y: 46, w: 9, h: 9 },
+	blue_flame: { x: 212, y: 289, w: 13, h: 14 },
 	arrow: { x: 171, y: 69, w: 18, h: 18 },
 	bolt: { x: 169, y: 107, w: 13, h: 12 },
 	bullet: { x: 170, y: 138, w: 11, h: 11 },
-  enemySword: {x: 120, y:70, w: 32, h: 32 }
+	spear: { x: 128, y: 193, w: 4, h: 30 },
+	enemySword: { x: 120, y: 70, w: 32, h: 32 },
+	mandolin: {x: 400, y: 352, w: 32, h: 32},
+	musicNote1: { x: 128, y: 352, w: 16, h: 16},
+	musicNote2: { x: 128, y: 368, w: 16, h: 16},
+	musicNote3: { x: 144, y: 352, w: 16, h: 16},
+	musket: { x: 160, y: 400, w: 24, h: 32 },
 };
 
 // defintions for weapon objects
@@ -386,10 +453,47 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 64,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['sword'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['sword'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	longsword: {
+		name: 'Longsword',
+		type: 'melee',
+		damage: 4,
+		ap: 1,
+		attackSpeed: 3,
+		range: 72,
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['sword'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	spear: {
+		name: 'Spear',
+		type: 'melee',
+		damage: 2,
+		attackSpeed: 2.5,
+		range: 96,
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['spear'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			rotate(7 * Math.PI / 16);
+			scale(-1, 1);
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -400,15 +504,15 @@ const WEAPON_DEFS = {
 	bow: {
 		name: 'Bow',
 		type: 'projectile',
-		damage: 2,
+		damage: 2.5,
 		attackSpeed: 4,
 		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['arrow'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['arrow'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -418,10 +522,73 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.bow.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['bow'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['bow'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	longbow: {
+		name: 'Longbow',
+		type: 'projectile',
+		damage: 5,
+		ap: 1,
+		attackSpeed: 4.5,
+		range: 1200,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['arrow'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 400,
+			base: BASES.ARROW,
+			offset: new Position(0, -TROOP_OBJECTS.bow.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bow'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * 3;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	shortbow: {
+		name: 'Goblin Bow',
+		type: 'projectile',
+		damage: 2.5,
+		attackSpeed: 4,
+		range: 800,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['arrow'];
+				const scaleFactor = 1.25;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 240,
+			base: BASES.SMALL_ARROW,
+			offset: new Position(0, -TROOP_OBJECTS.bow.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bow'];
+			const scaleFactor = 1.5;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -433,14 +600,15 @@ const WEAPON_DEFS = {
 		name: 'Wand',
 		type: 'projectile',
 		damage: 5,
+		ap: 1,
 		attackSpeed: 5,
 		range: 800,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['fireball'];
-				let scaleFactor = 2;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['fireball'];
+				const scaleFactor = 2;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -450,10 +618,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.wand.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['wand'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['wand'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -462,18 +630,18 @@ const WEAPON_DEFS = {
 
 	// Fire breath
 	fire_breath: {
-		name: 'Fiery Breath',
+		name: 'Fire Breath',
 		type: 'projectile',
 		damage: 0.5,
 		ap: 2,
-		attackSpeed: 0.1,
+		attackSpeed: 0.25,
 		range: 300,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['fireball'];
-				let scaleFactor = 3;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['fireball'];
+				const scaleFactor = 3;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -487,18 +655,44 @@ const WEAPON_DEFS = {
 		})
 	},
 
+	ancient_breath: {
+		name: 'Ancient Fire Breath',
+		type: 'projectile',
+		damage: 1,
+		ap: 3,
+		attackSpeed: 0.1,
+		range: 400,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS.blue_flame;
+				const scaleFactor = 2;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 100,
+			accuracy: 65,
+			base: BASES.BLUE_FLAME,
+			offset: new Position(0, 0)
+		},
+		visual: new Visual(function (cols) {
+		})
+	},
+
 	// dagger weapon
 	dagger: {
 		name: 'Dagger',
 		type: 'melee',
 		damage: 2.5,
-		attackSpeed: 3,
+		attackSpeed: 2,
 		range: 32,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['dagger'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['dagger'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -509,16 +703,16 @@ const WEAPON_DEFS = {
 	crossbow: {
 		name: 'Crossbow',
 		type: 'projectile',
-		damage: 4,
+		damage: 5,
 		ap: 2,
 		attackSpeed: 5,
 		range: 1000,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bolt'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bolt'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
@@ -528,10 +722,10 @@ const WEAPON_DEFS = {
 			offset: new Position(0, -TROOP_OBJECTS.crossbow.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['crossbow'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['crossbow'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -542,29 +736,195 @@ const WEAPON_DEFS = {
 	steam_rifle: {
 		name: 'Steam Rifle',
 		type: 'projectile',
-		damage: 4,
+		damage: 5,
+		ap: 3,
+		attackSpeed: 7,
+		range: 1400,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 400,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['steam_rifle'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	steam_musket: {
+		name: 'Steam Rifle',
+		type: 'projectile',
+		damage: 5,
 		ap: 3,
 		attackSpeed: 6,
 		range: 1200,
 		projectile: {
 			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
 					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
-			speed: 250,
+			speed: 350,
+			accuracy: 75,
 			base: BASES.BULLET,
 			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
 		},
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['steam_rifle'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['steam_rifle'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	machine_gun: {
+		name: 'Machine Gun',
+		type: 'projectile',
+		damage: 2,
+		ap: 2,
+		attackSpeed: 0.25,
+		range: 800,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 800,
+			accuracy: 80,
+			base: BASES.BULLET,
+			offset: new Position(12, -TROOP_OBJECTS.steam_rifle.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['steam_rifle'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	// pistol weapon (STEAMPUNK)
+	pistol: {
+		name: 'Pistol',
+		type: 'projectile',
+		damage: 3,
+		ap: 1,
+		attackSpeed: 3.5,
+		range: 700,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 300,
+			accuracy: 70,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['pistol'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	rifled_pistol: {
+		name: 'Rifled Pistol',
+		type: 'projectile',
+		damage: 4,
+		ap: 2,
+		attackSpeed: 4,
+		range: 900,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 300,
+			accuracy: 95,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['pistol'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	weak_pistol: {
+		name: 'Pistol',
+		type: 'projectile',
+		damage: 2,
+		ap: 1,
+		attackSpeed: 4,
+		range: 300,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 300,
+			accuracy: 70,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['pistol'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -576,13 +936,13 @@ const WEAPON_DEFS = {
 		name: 'Steam Wrench',
 		type: 'melee',
 		damage: 4,
-		attackSpeed: 4,
+		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['steam_wrench'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['steam_wrench'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -598,62 +958,48 @@ const WEAPON_DEFS = {
 		attackSpeed: 3.5,
 		range: 48,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['axe'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['axe'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		})
 	},
 
-	// pistol weapon (STEAMPUNK)
-	pistol: {
-		name: 'Pistol',
-		type: 'projectile',
-		damage: 5,
-		attackSpeed: 6,
-		range: 900,
-		projectile: {
-			visual: new Visual(function (cols) {
-				let cut = TROOP_OBJECTS['bullet'];
-				let scaleFactor = 1.5;
-				let destW = cut.w * scaleFactor;
-				let destH = cut.h * scaleFactor;
-				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				}
-			}),
-			speed: 250,
-			base: BASES.BULLET,
-			offset: new Position(0, -TROOP_OBJECTS.pistol.h)
-		},
+	// Upgrade for Axe
+	battleaxe: {
+		name: 'Battleaxe',
+		type: 'melee',
+		damage: 6,
+		ap: 2,
+		attackSpeed: 4,
+		range: 56,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['pistol'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['axe'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		})
 	},
-
 
 	// scythe weapon (ENEMY)
 	scythe: {
 		name: 'Scythe',
 		type: 'melee',
 		damage: 6,
-		ap: 2,
-		attackSpeed: 15,
+		ap: 3,
+		attackSpeed: 4,
 		range: 48,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['scythe'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['scythe'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -664,15 +1010,15 @@ const WEAPON_DEFS = {
 	club: {
 		name: 'Club',
 		type: 'melee',
-		damage: 5,
-		ap: 2,
+		damage: 4,
+		ap: 1,
 		attackSpeed: 3,
 		range: 32,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['club'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['club'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -687,16 +1033,138 @@ const WEAPON_DEFS = {
 		attackSpeed: 3,
 		range: 64,
 		visual: new Visual(function (cols) {
-			let cut = TROOP_OBJECTS['enemySword'];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = TROOP_OBJECTS['enemySword'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		})
 	},
-}
+
+	bigEnemySword: {
+		name: 'Hobgoblin\'s Sword',
+		type: 'melee',
+		damage: 4,
+		ap: 2,
+		attackSpeed: 2.5,
+		range: 96,
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['enemySword'];
+			const scaleFactor = 3;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+
+	mandolin: {
+		name: 'Mandolin',
+		type: 'projectile',
+		damage: 0.75,
+		ap: 2,
+		attackSpeed: 0.75,
+		range: 900,
+		projectile: (() => {
+			const noteKeys = ['musicNote1', 'musicNote2', 'musicNote3'];
+
+			return {
+				visual: new Visual(function (cols, ml) {
+					const index = Math.floor(cols * ml / 0.5) % noteKeys.length;
+					const cut = TROOP_OBJECTS[noteKeys[index]];
+
+					const scaleFactor = 1.5;
+					const destW = cut.w * scaleFactor;
+					const destH = cut.h * scaleFactor;
+					// Check whichever sheet actually holds musicNote1..3 (troopSprites / enemySprites / attackSprites)
+					if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+						image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+					}
+				}),
+				speed: 200,
+				accuracy: 75,
+				base: BASES.MUSIC_NOTE,
+				offset: new Position(16, 0)
+			};
+		})(),
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['mandolin'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+	musket: {
+		name: 'Musket',
+		type: 'projectile',
+		damage: 5,
+		ap: 3,
+		attackSpeed: 6,
+		range: 1200,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 350,
+			accuracy: 70,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.musket.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['musket'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+	rifle: {
+		name: 'Rifle',
+		type: 'projectile',
+		damage: 6,
+		ap: 3,
+		attackSpeed: 6,
+		range: 1400,
+		projectile: {
+			visual: new Visual(function (cols) {
+				const cut = TROOP_OBJECTS['bullet'];
+				const scaleFactor = 1.5;
+				const destW = cut.w * scaleFactor;
+				const destH = cut.h * scaleFactor;
+				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				}
+			}),
+			speed: 400,
+			accuracy: 100,
+			base: BASES.BULLET,
+			offset: new Position(0, -TROOP_OBJECTS.musket.h)
+		},
+		visual: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['musket'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		})
+	},
+};
 
 // defintions for troop objects
 const TROOP_DEFS = {
@@ -709,11 +1177,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['knightWalk']; // use 'wizardWalk' for wizard
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['knightWalk']; // use 'wizardWalk' for wizard
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -722,6 +1190,59 @@ const TROOP_DEFS = {
 			{
 				weapon: 'sword',
 				offset: new Position(26, 1),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	spearman: {
+		name: 'Spearman',
+		health: 8,
+		armor: 1,
+		speed: 45,
+		// size: 64,
+		base: BASES.DEFAULT,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['crossbowmanWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'spear',
+				offset: new Position(18, 8),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	// CROSSBOWMAN TROOP (IMPERIAL) -----------------
+	crossbowman: {
+		name: 'Crossbowman',
+		health: 8,
+		armor: 1,
+		speed: 45,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['crossbowmanWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'crossbow',
+				offset: new Position(37, 10),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
@@ -737,11 +1258,11 @@ const TROOP_DEFS = {
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['wizardWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['wizardWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -758,18 +1279,18 @@ const TROOP_DEFS = {
 
 	// ELF ARCHERS (SPIRIT BOUND) -----------------
 	elf: {
-		name: 'Elf',
+		name: 'Elven Archer',
 		health: 6,
 		armor: 0,
 		speed: 60,
 		// size: 64,
 		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['elfWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['elfWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -783,53 +1304,80 @@ const TROOP_DEFS = {
 			}
 		]
 	},
-	// CROSSBOWMAN TROOP (IMPERIAL) -----------------
-	crossbowman: {
-		name: 'Crossbowman',
-		health: 8,
+	elf_swordsman: {
+		name: 'Elven Swordsman',
+		health: 10,
 		armor: 1,
-		speed: 45,
+		speed: 65,
 		// size: 64,
+		base: BASES.DEFAULT,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['crossbowmanWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['elfWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		}),
 		weapons: [
 			{
-				weapon: 'crossbow',
-				offset: new Position(37, 10),
+				weapon: 'sword',
+				offset: new Position(28, 4),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
 		]
 	},
 
+	//	,
 	// RIFLEMAN TROOP (STEAMPUNK) -------------------
 	rifleman: {
-		name: 'Rifleman',
+		name: 'Musketman',
 		health: 7,
 		armor: 1,
 		speed: 50,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['riflemanWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['riflemanWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
 		}),
 		weapons: [
 			{
-				weapon: 'steam_rifle',
+				weapon: 'steam_musket',
+				offset: new Position(35, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	machineGunner: {
+		name: 'Machine Gunner',
+		health: 8,
+		armor: 1,
+		static: true,
+		canTurn: true,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const cut = TROOP_OBJECTS['rifleman'];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'machine_gun',
 				offset: new Position(35, 10),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
@@ -840,16 +1388,16 @@ const TROOP_DEFS = {
 	// BRAWLER TROOP (STEAMPUNK) --------------------
 	brawler: {
 		name: 'Steam Brawler',
-		health: 14,
-		armor: 2,
+		health: 16,
+		armor: 3,
 		speed: 35,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['brawlerWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['brawlerWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -867,16 +1415,16 @@ const TROOP_DEFS = {
 	// AXE SOLDIER TROOP (IMPERIAL) --------------------
 	axeSoldier: {
 		name: 'Axe Soldier',
-		health: 12,
-		armor: 2,
+		health: 15,
+		armor: 3,
 		speed: 40,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['axeSoldierWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['axeSoldierWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -893,17 +1441,17 @@ const TROOP_DEFS = {
 
 	// INVENTOR TROOP (STEAMPUNK) --------------------
 	inventor: {
-		name: 'Inventor Gunwoman',
+		name: 'Inventor Gun-Woman',
 		health: 8,
-		armor: 1,
+		armor: 0,
 		speed: 45,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['inventorWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['inventorWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -921,17 +1469,17 @@ const TROOP_DEFS = {
 	// DRAGON TROOP (SPIRIT BOUND) --------------------
 	dragon: {
 		name: 'Dragon',
-		health: 20,
+		health: 30,
 		armor: 3,
-		speed: 60,
+		speed: 55,
 		base: BASES.DRAGON,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['dragonWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['dragonWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
 				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -949,19 +1497,19 @@ const TROOP_DEFS = {
 	// ENEMY TROOPS --------------------------------
 	// REAPER ENEMY --------------------
 	reaper: {
-		name: 'Reaper',
-		health: 15,
-		armor: 1,
-		speed: 30,
+		name: 'Wraith',
+		health: 20,
+		armor: 4,
+		speed: 40,
 		base: BASES.DEFAULT_NO_COLLISION,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['reaperWalk'];
+			const frames = TROOP_OBJECTS['reaperWalk'];
 			let frameIndex = Math.min(frame, 2);
-			let cut = frames[frameIndex];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = frames[frameIndex];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -979,17 +1527,17 @@ const TROOP_DEFS = {
 	// GOBLIN ENEMY --------------------
 	goblin: {
 		name: 'Goblin',
-		health: 10,
+		health: 8,
 		armor: 0,
-		speed: 35,
+		speed: 40,
 		base: BASES.GOBLIN,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['goblinWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['goblinWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1004,19 +1552,75 @@ const TROOP_DEFS = {
 		]
 	},
 
+	hobgoblin: {
+		name: 'Hobgoblin',
+		health: 20,
+		armor: 2,
+		speed: 60,
+		base: BASES.HOBGOBLIN,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['goblinWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 3;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'bigEnemySword',
+				offset: new Position(40, -12),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	goblin_archer: {
+		name: 'Goblin',
+		health: 8,
+		armor: 0,
+		speed: 40,
+		base: BASES.GOBLIN,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['goblinWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'shortbow',
+				offset: new Position(14, 3),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	//
+
 	// SKELETON ENEMY --------------------
 	skeleton: {
 		name: 'Skeleton',
 		health: 15,
-		armor: 1,
+		armor: 2,
 		speed: 25,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			let frames = TROOP_OBJECTS['skeletonWalk'];
-			let cut = frames[frame % frames.length];
-			let scaleFactor = 2;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const frames = TROOP_OBJECTS['skeletonWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
 				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1025,6 +1629,135 @@ const TROOP_DEFS = {
 			{
 				weapon: 'enemySword',
 				offset: new Position(28, -5),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+
+	skeleton_archer: {
+		name: 'Skeleton Archer',
+		health: 15,
+		armor: 1,
+		speed: 30,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['skeletonWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'bow',
+				offset: new Position(22, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	archerWoman: {
+		name: 'Archer Woman',
+		health: 10,
+		armor: 0,
+		speed: 35,
+		base: BASES.DEFAULT,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['archerWomanWalk'];
+			const hasExplicitStop = Boolean(
+				cols && (cols.isWalking === false || cols.walking === false || cols.moving === false || cols.state === 'idle' || cols.stopped)
+			);
+			const hasExplicitWalk = Boolean(
+				cols && (cols.isWalking || cols.walking || cols.moving || cols.state === 'walk' || cols.state === 'walking')
+			);
+
+			// Cycle 1 -> 2 -> 3 when explicitly walking or when frame advances without an explicit stop flag
+			const isWalking = !hasExplicitStop && (hasExplicitWalk || frame > 0);
+
+			let frameIndex;
+			if (!isWalking) {
+				frameIndex = 0;
+			} else {
+				const walkCycle = [1, 2, 3];
+				const idx = Math.abs(Math.floor(frame)) % walkCycle.length;
+				frameIndex = walkCycle[idx];
+			}
+
+			const cut = frames[frameIndex];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'bow',
+				offset: new Position(12, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	bard: {
+		name: 'Bard',
+		health: 8,
+		armor: 0,
+		speed: 30,
+		// size: 64,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['bardWalk'];
+			const cut = frames[frame % frames.length];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'mandolin',
+				offset: new Position(22, 10),
+				startingAngle: 0,
+				turnRange: [-Math.PI, Math.PI]
+			}
+		]
+	},
+	jetpackGuy: {
+		name: 'Jetpack Guy',
+		health: 8,
+		armor: 1,
+		speed: 55,
+		base: BASES.DEFAULT,
+		visual: new Visual(function (cols, frame = 0) {
+			const frames = TROOP_OBJECTS['jetpackGuyWalk'];
+			let frameIndex;
+
+			if (cols && cols.landing) {
+				frameIndex = Math.min(2 + frame, frames.length - 1);
+			} else {
+				frameIndex = Math.min(frame, 2);
+			}
+
+			const cut = frames[frameIndex];
+			const scaleFactor = 2;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		weapons: [
+			{
+				weapon: 'musket',
+				offset: new Position(22, 30),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
@@ -1042,10 +1775,10 @@ const TROOP_DEFS = {
 		base: BASES.TOWER,
 		static: true,
 		visual: new Visual(function (cols) {
-			let cut = MAP_OBJECTS['tower'];
-			let scaleFactor = 3;
-			let destW = cut.w * scaleFactor;
-			let destH = cut.h * scaleFactor;
+			const cut = MAP_OBJECTS['tower'];
+			const scaleFactor = 3;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
 			if (typeof mapSprites !== 'undefined' && mapSprites && mapSprites.width > 0) {
 				image(mapSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
 			}
@@ -1089,11 +1822,31 @@ const SQUAD_DEFS = {
 		]
 	},
 
+	// knight squad
+	spear_squad: {
+		name: 'Spearmen',
+		faction: 'imperial',
+		cost: 800,
+		pros: ['Cheap & dependable'],
+		cons: ['too basic'],
+		startingTroops: [
+			{ troop: "spearman", count: 6 }
+		],
+		formation: [
+			new Position(45, 0),
+			new Position(0, -22.5),
+			new Position(0, 22.5),
+			new Position(-45, 0),
+			new Position(-45, 45),
+			new Position(-45, -45)
+		]
+	},
+
 	// imperial crossbow squad
 	imperial_squad: {
 		name: 'Crossbow Squad',
 		faction: 'imperial',
-		cost: 1300,
+		cost: 1400,
 		pros: ['Long range volleys', 'Armored'],
 		cons: ['Slow to reload'],
 		startingTroops: [
@@ -1111,7 +1864,7 @@ const SQUAD_DEFS = {
 	wizard_squad: {
 		name: 'Wizard Squad',
 		faction: 'spiritbound',
-		cost: 1400,
+		cost: 1300,
 		pros: ['Heavy hitting range'],
 		cons: ['Slow (they are old)'],
 		startingTroops: [
@@ -1125,13 +1878,30 @@ const SQUAD_DEFS = {
 
 	// elf squad
 	elf_squad: {
-		name: 'Elf Squad',
+		name: 'Elven Archers',
 		faction: 'spiritbound',
-		cost: 1200,
+		cost: 1000,
 		pros: [],
 		cons: [],
 		startingTroops: [
 			{ troop: 'elf', count: 3 }
+		],
+		formation: [
+			new Position(-20, -20),
+			new Position(-20, 20),
+			new Position(20, 0),
+		]
+	},
+
+	// elf squad
+	elf_sword_squad: {
+		name: 'Elven Swordsmen',
+		faction: 'spiritbound',
+		cost: 1000,
+		pros: [],
+		cons: [],
+		startingTroops: [
+			{ troop: 'elf_swordsman', count: 3 }
 		],
 		formation: [
 			new Position(-20, -20),
@@ -1159,11 +1929,11 @@ const SQUAD_DEFS = {
 
 	// steampunk rifleman squad
 	steamPunk_ranged: {
-		name: 'Brass Riflemen',
+		name: 'Brass Soldiers',
 		faction: 'steampunk',
-		cost: 1200,
-		pros: ['Longest range', 'Fast firing'],
-		cons: ['Fragile'],
+		cost: 1400,
+		pros: ['Longest range'],
+		cons: ['Fragile', 'Slow firing'],
 		startingTroops: [
 			{ troop: 'rifleman', count: 4 }
 		],
@@ -1172,6 +1942,21 @@ const SQUAD_DEFS = {
 			new Position(20, -22.5),
 			new Position(-20, -22.5),
 			new Position(-20, 22.5)
+		]
+	},
+
+	machine_gun_nest: {
+		name: 'Machine Gun Nest',
+		faction: 'steampunk',
+		cost: 1400,
+		base: true,
+		pros: ['Rapid fire'],
+		cons: ['Fragile', 'Low accuracy'],
+		startingTroops: [
+			{ troop: 'machineGunner', count: 1 }
+		],
+		formation: [
+			new Position(0, 0)
 		]
 	},
 
@@ -1194,9 +1979,9 @@ const SQUAD_DEFS = {
 	},
 	// steampunk inventor squad
 	steampunk_inventor: {
-		name: 'Inventor Gun-Women',
+		name: 'Inventors',
 		faction: 'steampunk',
-		cost: 1400,
+		cost: 1300,
 		pros: ['High damage', 'Good mobility'],
 		cons: ['Low health'],
 		startingTroops: [
@@ -1214,7 +1999,7 @@ const SQUAD_DEFS = {
 	dragon_squad: {
 		name: 'Dragon',
 		faction: 'spiritbound',
-		cost: 2000,
+		cost: 2500,
 		pros: ['High damage', 'Good armor', 'Fast movement'],
 		cons: ['Expensive', 'Requires special training'],
 		startingTroops: [
@@ -1227,9 +2012,9 @@ const SQUAD_DEFS = {
 
 	// enemy reaper squad
 	reaper_squad: {
-		name: 'Reapers',
+		name: 'Wraiths',
 		faction: 'enemy_faction',
-		cost: 1200,
+		cost: 1400,
 		pros: ['High damage', 'Fast movement'],
 		cons: ['Low health'],
 		startingTroops: [
@@ -1245,25 +2030,60 @@ const SQUAD_DEFS = {
 	goblin_squad: {
 		name: 'Goblins',
 		faction: 'enemy_faction',
-		cost: 1000,
+		cost: 800,
 		pros: ['Fast movement', 'Low cost'],
 		cons: ['Low health', 'Low damage'],
 		startingTroops: [
-			{ troop: 'goblin', count: 4 }
+			{ troop: 'goblin', count: 5 }
 		],
 		formation: [
-			new Position(35, 0),
-			new Position(-35, 0),
-			new Position(0, -35),
-			new Position(0, 35)
+			new Position(45, 0),
+			new Position(0, -22.5),
+			new Position(0, 22.5),
+			new Position(-45, 0),
+			new Position(-45, 45),
+			new Position(-45, -45)
+		]
+	},
+	hobgoblin_squad: {
+		name: 'Hobgoblins',
+		faction: 'enemy_faction',
+		cost: 800,
+		pros: ['Fast movement', 'Low cost'],
+		cons: ['Low health', 'Low damage'],
+		startingTroops: [
+			{ troop: 'hobgoblin', count: 3 }
+		],
+		formation: [
+			new Position(30, 0),
+			new Position(-30, 33.75),
+			new Position(-30, -33.75)
+		]
+	},
+	goblin_archer_squad: {
+		name: 'Goblin Archers',
+		faction: 'enemy_faction',
+		cost: 1000,
+		pros: ['Fast movement', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'goblin_archer', count: 5 }
+		],
+		formation: [
+			new Position(45, 0),
+			new Position(0, -22.5),
+			new Position(0, 22.5),
+			new Position(-45, 0),
+			new Position(-45, 45),
+			new Position(-45, -45)
 		]
 	},
 	// enemy skeleton squad
 	skeleton_squad: {
 		name: 'Skeletons',
 		faction: 'enemy_faction',
-		cost: 1200,
-		pros: ['High damage', 'Good armor'],
+		cost: 1000,
+		pros: ['High damage', 'Armor'],
 		cons: ['Slow movement'],
 		startingTroops: [
 			{ troop: 'skeleton', count: 4 }
@@ -1274,25 +2094,103 @@ const SQUAD_DEFS = {
 			new Position(0, -35),
 			new Position(0, 35)
 		]
-	}
+	},
+	skeleton_archer_squad: {
+		name: 'Skeleton Archers',
+		faction: 'enemy_faction',
+		cost: 1000,
+		pros: ['High damage'],
+		cons: ['Slow movement'],
+		startingTroops: [
+			{ troop: 'skeleton_archer', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	// archer woman squad
+	archer_woman_squad: {
+		name: 'Archer Women',
+		faction: 'imperial',
+		cost: 1200,
+		pros: ['High damage', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'archerWoman', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	// bard squad
+	bard_squad: {
+		name: 'Bards',
+		faction: 'spiritbound',
+		cost: 1000,
+		pros: ['High damage', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'bard', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	// jetpack guy squad
+	jetpack_guy_squad: {
+		name: 'Jetpack Guys',
+		faction: 'steampunk',
+		cost: 1500,
+		pros: ['High damage', 'Ranged'],
+		cons: ['Low health'],
+		startingTroops: [
+			{ troop: 'jetpackGuy', count: 4 }
+		],
+		formation: [
+			new Position(35, 0),
+			new Position(-35, 0),
+			new Position(0, -35),
+			new Position(0, 35)
+		]
+	},
+
+	//
 
 };
 
 const ABILITY_DEFS = {
+	// Imperial
 	heal_area: {
 		name: "Heal Area",
-		heal: 10,
+		heal: 7,
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.OWN,
 		target: AbilityTarget.AREA,
 		radius: 100,
 		faction: 'imperial',
-		cooldown: 0,
-		cost: 2000,
+		cooldown: 8,
+		cost: 800,
 		icon: new Visual(function (cols) {
-			fill(0, 255, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+            const cut = UNLOCK_OBJECTS.heart;
+            const scaleFactor = 24 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
 		}),
 		visual: new Visual(function (cols, maxtime) {
 			fill(0, 255, 0, cols / maxtime * 100);
@@ -1300,25 +2198,214 @@ const ABILITY_DEFS = {
 			ellipse(0, 0, 200);
 		})
 	},
-	spawn_dragon: {
-		name: "Summon Dragon",
-		spawns: 'dragon_squad',
+	reinforce_squad: {
+		name: "Reinforce Squad",
 		type: AbilityType.DIRECT,
-		team: AbilityTeam.NONE,
-		target: AbilityTarget.POINT,
-		faction: 'spiritbound',
+		team: AbilityTeam.OWN,
+		target: AbilityTarget.SQUAD,
+		radius: 100,
+		faction: 'imperial',
 		cooldown: 10,
-		radius: 56,
-		radiusY: 28,
+		cost: 1500,
 		icon: new Visual(function (cols) {
-			fill(255, 0, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+			const cut = TROOP_OBJECTS['knight'];
+			const scaleFactor = (32 / cut.w) * 0.8;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+
+			imageMode(CENTER);
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, -3, -5.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(troopSprites, 9, -3.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(troopSprites, -7, 2.6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(troopSprites, 5.4, 4.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
 		}),
 		visual: new Visual(function (cols, maxtime) {
-			fill(255, 0, 0, cols / maxtime * 100);
+			fill(0, 255, 0, cols / maxtime * 100);
 			strokeWeight(0);
-			ellipse(0, 0, 80);
+			ellipse(0, 0, 200);
+		}),
+		function: (troop) => {
+			console.log(troop);
+			const squad = troop.squad;
+			let i = squad.troops.length;
+			for (const trp of Object.values(squad.allTroops)) {
+				if (trp.count < trp.maxCount) {
+					for (let j = trp.count; j < trp.maxCount; j++) {
+						const position = squad.getFormationPosition(i++);
+						const newTroop = new Troop(position, true, trp.base);
+						newTroop.squad = squad;
+						squad.troops.push(newTroop);
+						mode.registerTroop(newTroop);
+					}
+					trp.count = trp.maxCount;
+				}
+			}
+		},
+		functionDesc: 'Replace all dead troops in squad'
+	},
+	volley: {
+		name: "Volley",
+		dot: 8,
+		length: 1.5,
+		type: AbilityType.DEBUFF,
+		team: AbilityTeam.ENEMY,
+		target: AbilityTarget.AREA,
+		radius: 100,
+		faction: 'imperial',
+		cooldown: 8,
+		cost: 1800,
+		visualTime: 2,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['arrow'];
+			const scaleFactor = (21 / cut.w) * 0.8;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			drawingContext.shadowOffsetX = 0;
+			drawingContext.shadowOffsetY = 0;
+			drawingContext.shadowBlur = 4;
+			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+			imageMode(CENTER);
+			rotate(3 * Math.PI / 4);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, -6.4, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 3.2, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 5.6, 7.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -4, -6.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, 0.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			drawingContext.shadowColor = 'transparent';
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			const cut = TROOP_OBJECTS['arrow'];
+
+			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
+				return;
+
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.arrowPositions) {
+				const count = 35;
+				const radius = 100;
+
+				this.arrowPositions = Array.from({ length: count }, () => ({
+					x: gameState.random.range(-radius, radius),
+					y: gameState.random.range(-radius, radius),
+					delay: gameState.random.next(maxtime * 0.35),
+					fallDuration: gameState.random.range(maxtime * 0.1, maxtime * 0.2)
+				}));
+
+				const min = Math.min(...this.arrowPositions.map(p => p.delay));
+				this.arrowPositions.forEach(p => p.delay -= min);
+			}
+
+			const elapsed = maxtime - cols;
+			const fadeDuration = maxtime * 0.2;
+			const travelDistance = 250;
+			const angle = 3 * Math.PI / 4;
+
+			imageMode(CENTER);
+			noStroke();
+
+			for (const pos of this.arrowPositions) {
+				const progress = (elapsed - pos.delay) / pos.fallDuration;
+
+				if (progress < 0)
+					continue;
+
+				const landed = progress >= 1;
+				const travel = Math.min(progress, 1);
+
+				// Travel from upper-left toward bottom-right
+				const x = pos.x + travelDistance * (1 - travel);
+				const y = pos.y - travelDistance * (1 - travel);
+
+				const fade = landed
+					? Math.max(0, 1 - (elapsed - pos.delay - pos.fallDuration) / fadeDuration)
+					: 1;
+
+				if (fade <= 0)
+					continue;
+
+				push();
+				translate(x, y);
+				rotate(angle);
+				tint(255, 255 * fade);
+
+				image(attackSprites, 0, 0,
+					cut.w * 1.5, cut.h * 1.5,
+					cut.x, cut.y, cut.w, cut.h);
+
+				pop();
+			}
+
+			noTint();
+		})
+	},
+	// Spiritbound
+	grasping_roots: {
+		name: "Grasping Roots",
+		stun: true,
+		length: 3,
+		type: AbilityType.DEBUFF,
+		team: AbilityTeam.ENEMY,
+		target: AbilityTarget.SQUAD,
+		faction: 'spiritbound',
+		cooldown: 5,
+		cost: 1500,
+		visualTime: 3,
+		icon: new Visual(function (cols) {
+			const cut = MAP_OBJECTS.fern;
+			const scaleFactor = 30 / cut.h;
+			const destW = 0.5 * cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			image(mapSprites, -7, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			image(mapSprites, 6, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			image(mapSprites, 0, 7, destW, destH, cut.x, cut.y, cut.w, cut.h);
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			const cut = MAP_OBJECTS.fern;
+
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.rootPositions) {
+				this.rootPositions = this.targets.map(() => ({
+					delay: gameState.random.next(maxtime * 0.2)
+				}));
+
+				const min = Math.min(...this.rootPositions.map(p => p.delay));
+				this.rootPositions.forEach(p => p.delay -= min);
+			}
+
+			const rootPause = maxtime * 0.6;
+			const rootDuration = maxtime * 0.2;
+			const elapsed = maxtime - cols;
+
+			imageMode(CENTER);
+			noStroke();
+
+			this.targets.forEach((troop, i) => {
+				const pos = this.rootPositions[i];
+				if (!pos) return;
+
+				const age = elapsed - pos.delay;
+
+				if (age < 0 || age > rootPause + rootDuration)
+					return;
+
+				const progress = Math.max(0, (age - rootPause) / rootDuration);
+				const alpha = 255 * (1 - progress);
+
+				tint(255, alpha);
+				const sf = troop.baseSize.imageW / cut.w * 0.75;
+
+				image(mapSprites,
+					troop.position.x - this.showCenter.x,
+					troop.position.y - this.showCenter.y + (troop.baseSize.baseH / 2) - (sf * 16),
+					sf * cut.w, sf * 2 * cut.h,
+					cut.x, cut.y, cut.w, cut.h
+				);
+			});
+
+			noTint();
 		})
 	},
 	buff_squad: {
@@ -1332,40 +2419,130 @@ const ABILITY_DEFS = {
 		team: AbilityTeam.OWN,
 		target: AbilityTarget.SQUAD,
 		faction: 'spiritbound',
-		cooldown: 5,
-		cost: 1000,
+		cooldown: 15,
+		cost: 2000,
 		icon: new Visual(function (cols) {
-			fill(0, 0, 255);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+            const cut = UNLOCK_OBJECTS.scroll;
+            const scaleFactor = 24 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            if (typeof unlockSprites !== 'undefined' && unlockSprites && unlockSprites.width > 0) {
+                image(unlockSprites, 0, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
 		}),
 		visual: new Visual(function (cols, maxtime) {
 		})
 	},
+	spawn_dragon: {
+		name: "Summon Dragon",
+		spawns: 'dragon_squad',
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.POINT,
+		faction: 'spiritbound',
+		cooldown: 20,
+		cost: 2500,
+		radius: 56,
+		radiusY: 28,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['dragon'];
+			const scaleFactor = 36 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
+				image(troopSprites, 1, 2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(255, 0, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 80);
+		})
+	},
+	// Steampunk
+	steam_blast: {
+		name: "Steam Blast",
+		dot: 2,
+		slow: 0.5,
+		weaken: 1,
+		length: 4,
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.ENEMY,
+		target: AbilityTarget.AREA,
+		radius: 120,
+		faction: 'steampunk',
+		cooldown: 8,
+		cost: 2000,
+		visualTime: 1,
+		icon: new Visual(function (cols, maxtime) {
+			const cut = TROOP_OBJECTS.blue_flame;
+			const scaleFactor = 28 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			tint(255, 128);
+			imageMode(CENTER);
+			rotate(Math.PI / 2);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			noTint();
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			const elapsed = maxtime - cols;
+			const cut = TROOP_OBJECTS.blue_flame;
+			const scaleFactor = (30 * (elapsed / maxtime) / cut.w) * 0.8 + 15;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			tint(255, 128 * cols / maxtime);
+			imageMode(CENTER);
+			rotate(Math.PI / 2);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, -30, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			noTint();
+		})
+	},
 	artillery_barrage: {
 		name: "Artillery Barrage",
-		dmg: 10,
+		dot: 10,
+		length: 2,
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.NONE,
 		target: AbilityTarget.AREA,
 		radius: 100,
 		faction: 'steampunk',
-		cooldown: 5,
-		cost: 2000,
+		cooldown: 8,
+		cost: 2500,
 		visualTime: 2,
 		icon: new Visual(function (cols) {
-			fill(255, 0, 0);
-			strokeWeight(0);
-			ellipse(0, 0, 30);
+			const cut = TROOP_OBJECTS['fireball'];
+			const scaleFactor = (21 / cut.w) * 0.8;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			drawingContext.shadowOffsetX = 0;
+			drawingContext.shadowOffsetY = 0;
+			drawingContext.shadowBlur = 4;
+			drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+			imageMode(CENTER);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 6.4, -4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -3.2, 4.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -5.6, -7.2, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 4, 6.4, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, -0.8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+			drawingContext.shadowColor = 'transparent';
 		}),
 		visual: new Visual(function (cols, maxtime) {
-			let cut = TROOP_OBJECTS['fireball'];
+			const cut = TROOP_OBJECTS['fireball'];
 
 			if (typeof attackSprites === 'undefined' || !attackSprites || attackSprites.width <= 0)
 				return;
 
 			// Generate positions once at the beginning of the animation
-			if (cols === maxtime || !this.fireballPositions) {
+			if ((cols === maxtime && mode.timeScale !== 0) || !this.fireballPositions) {
 				const count = 5;
 				const radius = 50;
 
@@ -1408,6 +2585,38 @@ const ABILITY_DEFS = {
 			}
 
 			noTint();
+		})
+	},
+	sentry: {
+		name: "Machine Gun Nest",
+		spawns: 'machine_gun_nest',
+		type: AbilityType.DIRECT,
+		team: AbilityTeam.NONE,
+		target: AbilityTarget.POINT,
+		faction: 'steampunk',
+		cooldown: 20,
+		cost: 2500,
+		radius: 56,
+		radiusY: 28,
+		icon: new Visual(function (cols) {
+			const cut = TROOP_OBJECTS['bullet'];
+			const scaleFactor = 21 / cut.w;
+			const destW = cut.w * scaleFactor;
+			const destH = cut.h * scaleFactor;
+			imageMode(CENTER);
+			// rotate(3 * Math.PI / 4);
+			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
+				image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
+				image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			}
+		}),
+		visual: new Visual(function (cols, maxtime) {
+			fill(255, 0, 0, cols / maxtime * 100);
+			strokeWeight(0);
+			ellipse(0, 0, 80);
 		})
 	},
 }

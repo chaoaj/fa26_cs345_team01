@@ -5,7 +5,11 @@ let backgroundImage;
 let buttonSprites;
 let attackSprites;
 let pixelFont;
+// SPRITES FOR UNLOCKS BESIDES THE SCROLL GOTTEN FROM opengameart.org, ideally replace
+// Scroll was made by self
+let unlockSprites;
 let assetsLoaded = false;
+let defaultFont;
 
 // Team colors, set to defaults to begin
 const TEAMS = {
@@ -34,6 +38,7 @@ let scaledMouse;
 // Initialize all
 async function setup() {
     createCanvas(RES_X, RES_Y);
+    defaultFont = textFont();
     noSmooth();
     try {
         mapSprites = await loadImageAsync('./assets/mapObjects.png');
@@ -42,6 +47,7 @@ async function setup() {
         enemySprites = await loadImageAsync('./assets/enemyObjects.png');
         backgroundImage = await loadImageAsync('./assets/woodBackground.png');
         buttonSprites = await loadImageAsync('./assets/buttons.png');
+        unlockSprites = await loadImageAsync('./assets/unlockSprites.png');
         pixelFont = await loadFontAsync('./assets/pixelFont/PublicPixel.ttf');
         assetsLoaded = true;
         console.log("All sprite sheets loaded successfully!");
@@ -49,6 +55,12 @@ async function setup() {
         console.error("Failed to load mapObjects.png:", err);
     }
     defineItems();
+    defineProgress();
+    if (gameState.resolution === 4 && (gameState.scaleFactor.w !== 1 || gameState.scaleFactor.h !== 1)) {
+        fitToScreen();
+    } else if (gameState.resolution !== 4) {
+        resizeScreen(gameState.resolution);
+    }
     gameState.random = new M32Random('cs345_game');
     camera = new Camera(MAP_W / 2, MAP_H / 2);
     document.oncontextmenu = () => false; // Right click
@@ -102,9 +114,17 @@ function draw() {
             y: mouseY * BASE_RES_Y / RES_Y,
         }
     }
+    const dt = deltaTime * 0.001;
+
+    // Keyboard cursor: when active, it stands in for the mouse everywhere
+    virtualCursor.update(dt, scaledMouse);
+    if (virtualCursor.active) {
+        scaledMouse = { x: virtualCursor.x, y: virtualCursor.y };
+    }
+    updateVirtualInput(dt);
+
     textStyle(NORMAL);
     mode.tickBefore();
-    const dt = deltaTime * 0.001;
     camera.update(dt);
     camera.begin();
     mode.tick(dt);
@@ -112,10 +132,17 @@ function draw() {
     push();
     mode.drawAfter();
     pop();
+    virtualCursor.draw();
+}
+
+// Moving the real mouse hands control back from the keyboard cursor
+function mouseMoved() {
+    virtualCursor.deactivate();
 }
 
 // Run mode functions
 function mousePressed() {
+    cancelVirtualClick(); // a real click always wins over a stuck keyboard click
     return mode.mousePressed();
 }
 
@@ -132,8 +159,29 @@ function mouseReleased() {
 }
 
 function keyPressed() {
+    // C / V act as left / right mouse clicks
+    if (virtualClickPressed(key)) {
+        return false;
+    }
+    let result;
     if (mode && typeof mode.keyPressed === 'function') {
-        return mode.keyPressed();
+        result = mode.keyPressed();
+    }
+    if (key === 'g' || key === 'G') {
+        if (typeof GameOverScreen === 'function') {
+            mode = new GameOverScreen();
+        }
+    }
+    // Stop arrow keys from scrolling the page
+    if (isArrowKey(key)) {
+        return false;
+    }
+    return result;
+}
+
+function keyReleased() {
+    if (virtualClickReleased(key)) {
+        return false;
     }
 }
 

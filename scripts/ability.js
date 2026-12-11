@@ -32,6 +32,7 @@ class Ability {
         this.activeCooldown = 0;
         this.cost = data.cost ?? 0;
         this.visualTime = data.visualTime ?? 1;
+        this.intensity = 1;
 
         this.type = data.type;
         this.team = data.team;
@@ -41,9 +42,9 @@ class Ability {
             eb.push({
                 type,
                 value,
-                length: at === AbilityType.DIRECT ? 0 : data.length
-            })
-        };
+                length: data.length ?? 0
+            });
+        }
         if ('dmg' in data)
             addEffect(this.type, 'dmg', data.dmg);
         if ('heal' in data)
@@ -66,6 +67,10 @@ class Ability {
             addEffect(this.type, 'stun', data.stun);
         if ('dot' in data)
             addEffect(this.type, 'dot', data.dot);
+        if ('function' in data) {
+            this.effectFunction = data.function
+            this.effectFunctionDesc = data.functionDesc;
+        }
         this.effectBundle = eb;
         switch (this.target) {
             case AbilityTarget.SQUAD:
@@ -121,11 +126,19 @@ class Ability {
      * @returns {Troop[]}       targets
      */
     getTargets(center) {
+        let troops;
+        if (this.target !== AbilityTarget.POINT) {
+            troops = mode.dynamicGrid.query(
+                center,
+                this.radius ?? 128,
+                true
+            );
+        }
         switch (this.target) {
             case AbilityTarget.SQUAD:
                 let hovered = null;
                 let maxDst = Infinity;
-                for (const trp of mode.troops) {
+                for (const trp of troops) {
                     if (this.team === AbilityTeam.OWN && !trp.team
                         || this.team === AbilityTeam.ENEMY && trp.team) {
                         continue;
@@ -154,7 +167,7 @@ class Ability {
                 return [];
             case AbilityTarget.AREA:
                 const results = [];
-                for (const trp of mode.troops) {
+                for (const trp of troops) {
                     if (this.team === AbilityTeam.OWN && !trp.team
                         || this.team === AbilityTeam.ENEMY && trp.team) {
                         continue;
@@ -177,11 +190,16 @@ class Ability {
      */
     activate(center) {
         const targets = this.getTargets(center);
-        const eb = this.effectBundle.filter(i => i.type !== 'spawns');
+        const eb = this.effectBundle
+            .filter(i => i.type !== 'spawns')
+            .map(i => ({ ...i, value: (typeof i.value === 'number' ? Math.round(i.value * this.intensity * 10) / 10 : i.value) }));
         for (const target of targets) {
             // Clones object entries so we can decrement time for them separately from this
             const effects = eb.map(item => ({ ...item }));
             target.statusEffects.push(...effects);
+            if (this.effectFunction) {
+                this.effectFunction(target);
+            }
         }
         const seb = this.effectBundle.filter(i => i.type === 'spawns');
         if (seb.length > 0) {
@@ -189,6 +207,8 @@ class Ability {
                 new Squad(center.x, center.y, center.angle, spawn.value, true, mode);
             }
         }
+        this.visual.targets = targets;
+        this.visual.showCenter = center;
         this.activeCooldown = this.cooldown;
         this.show = this.visualTime;
         this.showCenter = center;
@@ -250,19 +270,19 @@ function getAbilityTarget(ability) {
  * @param {{type: string, value: any, length: number}} effect
  * @returns {string}
  */
-function getAbilityEffectText(effect) {
+function getAbilityEffectText(ability, effect) {
     switch (effect.type) {
-        case "dmg": return `Damage: ${effect.value}`;
-        case "heal": return `Healing: ${effect.value}`;
+        case "dmg": return `Damage: ${Math.round(effect.value * ability.intensity * 10) / 10}`;
+        case "heal": return `Healing: ${Math.round(effect.value * ability.intensity * 10) / 10}`;
         case "spawns": return `Summons: ${effect.value.name}`;
-        case "regen": return `Regeneration: ${effect.value}/s`;
-        case "speed": return `Movement speed: +${effect.value * 100}%`;
-        case "reload": return `Reload speed: +${effect.value * 100}%`;
-        case "toughen": return `Armor: +${effect.value}`;
-        case "slow": return `Slow: ${effect.value * 100}%`;
-        case "weaken": return `Armor: -${effect.value}`;
-        case "stun": return `Stun: ${effect.value}`;
-        case "dot": return `Damage over time: ${effect.value}/s`;
-        default: return `${effect.type}: ${effect.value}`;
+        case "regen": return `Regeneration: ${Math.round(effect.value * ability.intensity * 10) / 10} hp/s`;
+        case "speed": return `Movement speed: +${Math.round(effect.value * 100 * ability.intensity)}%`;
+        case "reload": return `Reload speed: +${Math.round(effect.value * 100 * ability.intensity)}%`;
+        case "toughen": return `Armor: +${Math.round(effect.value * ability.intensity)}`;
+        case "slow": return `Movement speed: -${Math.round(effect.value * 100 * ability.intensity)}%`;
+        case "weaken": return `Armor: -${Math.round(effect.value * ability.intensity)}`;
+        case "stun": return `Stuns Troops`;
+        case "dot": return `Damage over time: ${Math.round(effect.value * ability.intensity * 10) / 10} dmg/s`;
+        default: return `${effect.type}: ${Math.round(effect.value * ability.intensity * 10) / 10}`;
     }
 }

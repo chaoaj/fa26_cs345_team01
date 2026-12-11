@@ -165,10 +165,37 @@ class Squad {
 			this.move(this.avgPos.x, this.avgPos.y);
 		}
 		this.disPos = 0;
+		let anyCanAttack = false;
+		const atkPos = this.attack?.avgPos ?? this.attack?.currentPos;
 		for (const troop of this.troops) {
 			const dst = troop.position.distanceTo(this.avgPos) + troop.getDirectionalRadius(this.avgPos);
 			if (dst > this.disPos)
 				this.disPos = dst;
+    		if (atkPos && atkPos.distanceTo(troop.position) < troop.minRange * 1.25)
+				anyCanAttack = true;
+		}
+		if (!this.playerOwned && (!this.attack || !anyCanAttack)) {
+			let closest = null;
+			let distance = Infinity;
+
+			for (const squad of mode.playerSquads) {
+				if (squad.dead || squad.troops.length === 0)
+					continue;
+
+				let dst = squad.currentPos.distanceTo(this.avgPos);
+
+				// Prioritize the player's base.
+				if (squad.base.base)
+					dst *= 0.8;
+
+				if (dst < distance) {
+					distance = dst;
+					closest = squad;
+				}
+			}
+
+			if (closest && closest !== this.attack)
+				this.orderAttack(closest);
 		}
 	}
 

@@ -6,11 +6,18 @@ class TroopBase {
 		this.name = data.name;
 		this.health = data.health ?? 10;
 		this.armor = data.armor ?? 0;
+		this.ap = 0;
+		this.accuracy = 0;
+		this.regen = data.regen ?? 0;
+		this.reloadSpeed = 1;
+		this.range = 1;
 		this.speed = data.speed ?? 50;
 		this.moveTo = data.moveTo ?? null;
 		this.weapons = data.weapons ?? [];
 		this.visual = data.visual ?? null;
 		this.static = data.static ?? false;
+		if (this.static)
+			this.canTurn = data.canTurn ?? false;
 		this.baseSize = data.base ?? BASES.DEFAULT;
 		this.size = this.baseSize.imageW;
 		this.sizeY = this.baseSize.imageH;
@@ -85,6 +92,7 @@ class Troop {
 			target: null
 		}));
 		this.minRange = this.weapons.length > 0 ? this.weapons.reduce((min, r) => r.mount.weapon.range < min ? r.mount.weapon.range : min, Infinity) : 1;
+		this.minRange *= base.range;
 		this.effectiveRange = this.minRange * 0.9;
 		this.moveTo = null;
 		this.moveToTarget = false;
@@ -102,10 +110,10 @@ class Troop {
 		// for status effects
 		this.calcArmor = base.armor;
 		this.calcSpeed = base.speed;
-		this.calcReload = 1;
+		this.calcReload = base.reloadSpeed;
 		this.stunned = false;
 
-		// attack status 
+		// attack status
 		this.attacking = false;
 	}
 
@@ -283,7 +291,10 @@ class Troop {
 		if (this.isInRiver()) {
 			this.calcSpeed *= 0.5;
 		}
-
+		if (this.base.regen) {
+			this.health += this.base.regen * dt;
+			this.health = Math.min(this.health, this.base.health);
+		}
 		let target = null;
 		const attackSquad = this.squad?.attack;
 		const hasAtkSquad = this.squad.attack !== null;
@@ -331,7 +342,7 @@ class Troop {
 				}
 			}
 		}
-		if (target && (!this.moveTo || this.moveToTarget) && !this.base.static) {
+		if (target && (!this.moveTo || this.moveToTarget) && (!this.base.static || this.base.canTurn)) {
 			const angle = this.position.angleTo(target.position);
 			this.position.angle = Math.cos(angle) < 0 ? Math.PI : 0;
 		}
@@ -340,7 +351,7 @@ class Troop {
 		// Update weapon targets and attack
 		for (const weapon of this.weapons) {
 			let nve = this.getNearestValidEnemy(weapon, mode.troops, this.facingLeft);
-			weapon.reload = Math.max(0, weapon.reload - dt);
+			weapon.reload = Math.max(0, weapon.reload - (dt * this.calcReload));
 
 			if (!this.checkTarget(weapon, weapon.target)) {
 				weapon.target = nve;
@@ -405,7 +416,7 @@ class Troop {
 		let result = false;
 		this.calcSpeed = this.base.speed;
 		this.calcArmor = this.base.armor;
-		this.calcReload = 1;
+		this.calcReload = this.base.reloadSpeed;
 		for (const effect of this.statusEffects) {
 			switch (effect.type) {
 				case 'dmg':
@@ -500,7 +511,7 @@ class Troop {
 
 	/**
 	 * Get nearest enemy in direction. True for to left, false for to right
-	 * @param {Object} weapon 
+	 * @param {Object} weapon
 	 * @param {Troop[]} troops 	troops
 	 * @param {boolean} dir 	true for closest on left, false for closest on right
 	 * @returns {Troop}			target
@@ -539,19 +550,31 @@ class Troop {
 		if (facing !== wFacing)
 			return false;
 		const dst = wPos.distanceTo(target.position) - target.getBaseDirectionalRadius(wPos);
-		return dst <= weapon.mount.weapon.range;
+		return dst <= weapon.mount.weapon.range * this.base.range;
 	}
 
 	die() {
+	const isEnemy = !this.playerOwned && !this.squad?.playerOwned;
+	if (isEnemy && !this._countedKill && typeof mode !== "undefined" && typeof mode.enemiesKilled === "number") {
+		this._countedKill = true;
+		mode.enemiesKilled += 1;
+	}
 		this.dead = true;
 		mode.removeTroop(this);
 		this.squad.troops.splice(this.squad.troops.indexOf(this), 1);
 		this.squad.allTroops[this.base.id].count--;
 		if (this.squad.troops.length === 0) {
 			this.squad.dead = true;
+		} else {
+			const cP = this.squad.currentPos;
+			if (cP && this.squad.troops.length <= Math.floor(this.squad.lastChange / 2)) {
+				if (!this.squad.attack)
+					this.squad.move(cP.x, cP.y);
+				this.squad.lastChange = this.squad.troops.length;
+			}
 		}
 		if (!this.playerOwned) {
-			mode.ui.currency += this.squad.base.curPer;
+			mode.ui.currency += this.squad.base.curPer / (gameState.earningMultiplier);
 		}
 	}
 
@@ -569,7 +592,7 @@ class Troop {
 				break;
 			case 'projectile':
 				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset);
-				const accuracy = baseWeapon.projectile.accuracy;
+				const accuracy = Math.min(baseWeapon.projectile.accuracy + this.base.accuracy, 100);
 				const variance = (1 - accuracy / 100) * Math.PI / 4;
 				const randomAngle = gameState.random.range(-variance, variance);
 				const tPos = target.hitPos;
@@ -591,7 +614,7 @@ class Troop {
 }
 
 function damageTroop(dealer, target, dmg, ap) {
-	const effectiveArmor = target.calcArmor - ap;
+	const effectiveArmor = target.calcArmor - (ap + dealer.base.ap);
 	const effectiveDMG = dmg * Math.max(1 - (effectiveArmor * 0.1), 0.05);
 	target.health -= effectiveDMG;
 	if (target.health <= 0) {
@@ -606,51 +629,69 @@ function damageTroop(dealer, target, dmg, ap) {
 }
 
 function defineItems() {
-	for (const [id, data] of Object.entries(WEAPON_DEFS)) {
-		new WeaponBase(id, data);
-	}
-	for (const [id, data] of Object.entries(TROOP_DEFS)) {
-		const troop = new TroopBase(id, data);
-		troop.weapons = troop.weapons.map(w => ({
-			weapon: weaponBases[w.weapon],
-			offset: w.offset,
-			startingAngle: w.startingAngle,
-			turnRange: w.turnRange
-		}));
-	}
-	// SQUADS
-	for (const [id, config] of Object.entries(SQUAD_DEFS)) {
-		const squad = new SquadBase(
-			id,
-			config.name,
-			config
-		);
-		squad.startingTroops = config.startingTroops.map(
-			troopId => {
-				const trp = troopId;
-				trp.troop = troopBases[trp.troop]
-				return trp;
-			}
-		);
-		let totalCount = 0;
-		let count = -1;
-		let highest = null;
-		for (const troop of squad.startingTroops) {
-			if (troop.count > count) {
-				highest = troop;
-				count = troop.count;
-			}
-			totalCount += troop.count;
-		}
-		squad.curPer = squad.cost / totalCount;
-		squad.iconicTroop = squad.iconicTroop ? troopBases[squad.iconicTroop] : highest.troop;
-	}
-	// SQUADS
+    // Clear runtime registries.
+    for (const db of [weaponBases, troopBases, squadBases, abilities]) {
+        for (const key of Object.keys(db)) {
+            delete db[key];
+        }
+    }
+
+    // WEAPONS
+    for (const [id, data] of Object.entries(WEAPON_DEFS)) {
+        new WeaponBase(id, { ...data });
+    }
+
+    // TROOPS
+    for (const [id, data] of Object.entries(TROOP_DEFS)) {
+        const troop = new TroopBase(id, {
+            ...data,
+            weapons: data.weapons.map(w => ({ ...w }))
+        });
+
+        troop.weapons = troop.weapons.map(w => ({
+            ...w,
+            weapon: weaponBases[w.weapon]
+        }));
+    }
+
+    // SQUADS
+    for (const [id, config] of Object.entries(SQUAD_DEFS)) {
+        const squad = new SquadBase(id, config.name, {
+            ...config,
+            startingTroops: config.startingTroops.map(t => ({ ...t }))
+        });
+
+        squad.startingTroops = config.startingTroops.map(t => ({
+            ...t,
+            troop: troopBases[t.troop]
+        }));
+
+        let totalCount = 0;
+        let count = -1;
+        let highest = null;
+
+        for (const troop of squad.startingTroops) {
+            if (troop.count > count) {
+                highest = troop;
+                count = troop.count;
+            }
+            totalCount += troop.count;
+        }
+
+        squad.curPer = squad.cost / totalCount;
+        squad.iconicTroop = squad.iconicTroop
+            ? troopBases[squad.iconicTroop]
+            : highest?.troop ?? null;
+    }
+
+	// FACTIONS
 	for (const faction of Object.values(factions)) {
 		faction.base = squadBases[faction.base];
-		faction.squads = faction.squads.map(s => squadBases[s]);
+		faction.squads = faction.squads.map(id => squadBases[id]);
 	}
-	for (const [id, config] of Object.entries(ABILITY_DEFS)) {
-		new Ability(id, config);
-	}
+
+    // ABILITIES
+    for (const [id, config] of Object.entries(ABILITY_DEFS)) {
+        new Ability(id, { ...config });
+    }
 }

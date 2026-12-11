@@ -103,6 +103,8 @@ class BattleInterfaceUI {
         if (!gameState.debugMode) {
             this.cards = this.cards.filter(s => s.faction === gameState.faction.id && saveData.squadUnlocks.has(s.id));
             this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id && saveData.abilityUnlocks.has(s.id));
+        } else {
+            this.cards = this.cards.filter(s => s.faction !== 'enemy_faction');
         }
 
         // Controles panel in the setting tab

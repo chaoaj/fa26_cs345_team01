@@ -60,8 +60,13 @@ class GameScreen {
 		this.projectiles = [];
 		this.playerSquads = new Set();
 		this.enemySquads = new Set();
+		if (enemyTree)
+			enemyTree.effectUnlock();
 		this.playerTeam = { colors: TEAMS.PLAYER };
+		this.awardedVP = 0;
 		this.timer = 0;
+		this.troopsPlaced = 0;
+		this.enemiesKilled = 0;
 
 		// Game speed. Game logic uses dt * timeScale, so pausing freezes the battle and
 		// wave timer while the camera and UI keep working with the real dt
@@ -89,7 +94,6 @@ class GameScreen {
 
 		// Squad clicked on the map. The battle UI shows its stats
 		this.selectedSquad = null;
-		this.ui.currency = 10000 * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
 		this.ui.wave = 0;
 		this.ui.waveTime = 5;
 		this.ui.waveInterval = 90;
@@ -233,6 +237,8 @@ class GameScreen {
 				this.registerMapObj(mO);
 			}
 		}
+		this.spatialTree = new StaticKDTree(this.mapObjects);
+		this.dynamicGrid = new SpatialHashGrid();
 		console.log("Successfully initialized GameScreen with", this.mapObjects.length, "objects.")
 		// GRASS TUFT PLACEMENT
 		for (let i = 0; i < 200 * powered; i++) {
@@ -310,9 +316,17 @@ class GameScreen {
 		if (key === ' ') {				// Toggle pause
 			this.togglePause();
 		} else if (key === 'Escape') {	// Clear selections
-			this.selectedSquad = null;
-			this.ui.selectedSquadBase = null;
-			this.ui.selectedAbility = null;
+			if (!this.selectedSquad && !this.ui.selectedSquadBase && !this.ui.selectedAbility) {
+				this.showContinuePopup = !this.showContinuePopup;
+				this.removeVP = true;
+				if (!this.showContinuePopup) {
+					cursor(ARROW);
+				}
+			} else {
+				this.selectedSquad = null;
+				this.ui.selectedSquadBase = null;
+				this.ui.selectedAbility = null;
+			}
 		} else if (key === 'Tab') { 	// Cycle between top buttons
 			this.ui.bottomBar = (this.ui.bottomBar + 1) % BOTTOM_BAR.length;
 			this.ui.selectedAbility = null;
@@ -365,6 +379,7 @@ class GameScreen {
 			if (!this.showContinuePopup) {
 				cursor(ARROW);
 			}
+			this.removeVP = true;
 		}
 		return false;
 	}
@@ -400,6 +415,7 @@ class GameScreen {
 
 	// START WAVE FUNCTION
 	startWave() {
+		unlockRandomEnemyNode();
 		this.ui.wave++;
 		this.ui.waveTime = this.ui.waveInterval;
 		const index = Math.floor((this.ui.wave - 1) / WAVE_AMT);
@@ -407,13 +423,30 @@ class GameScreen {
 			this.ui.waveGrouping.push([]);
 		}
 		// SPAWN TROOPS
-		for (let i = 0; i < this.ui.wave * 3; i++) {
+		for (let i = 0; i < Math.min(this.ui.wave, 5) * 3; i++) {
 			let side = gameState.random.nextInt(4);
 			let x = side === 0 || side === 2 ? gameState.random.range(200, MAP_W - 200) : (side === 1 ? 200 : MAP_W - 200);
 			let y = side === 1 || side === 3 ? gameState.random.range(200, MAP_H - 200) : (side === 0 ? 200 : MAP_H - 200);
-			const choices = [{value: squadBases.goblin_squad, weight: 6}, {value: squadBases.skeleton_squad, weight: 5}, {value: squadBases.reaper_squad, weight: 5}];
-			const squad = new Squad(x, y, 0, gameState.random.weighted(choices), false, this);
-			squad.orderAttack(this.tower);
+			const choices = [
+				{ value: squadBases.goblin_squad, weight: 8 },
+				{ value: squadBases.goblin_archer_squad, weight: 6 },
+				{ value: squadBases.skeleton_squad, weight: 6 },
+				{ value: squadBases.skeleton_archer_squad, weight: 4 },
+				{ value: squadBases.hobgoblin_squad, weight: 3 },
+				{ value: squadBases.reaper_squad, weight: 2 }
+			];
+			const availableChoices = choices.filter(
+				choice => saveData.squadUnlocks.has(choice.value.id)
+			);
+
+			if (availableChoices.length === 0) {
+				console.error("No enemy squads unlocked!");
+				return;
+			}
+
+			const base = gameState.random.weighted(availableChoices);
+			const squad = new Squad(x, y, 0, base, false, this);
+			// squad.orderAttack(this.tower);
 			this.ui.waveGrouping[index].push(squad);
 		}
 	}
@@ -429,11 +462,12 @@ class GameScreen {
 			this.baseHealth = this.tower.troops.reduce((sum, t) => sum + Math.max(0, t.health), 0);
 		}
 		if (this.baseHealth <= 0) {
-			mode = new GameOverScreen();
+			gameState.faction.rootNode.victoryPoints -= this.awardedVP;
+			mode = new GameOverScreen(this);
 			return;
 		}
-		for (const ability of Object.values(abilities)) {
-			ability.tick(gameDt);
+		if (this.selectedSquad && this.selectedSquad.dead) {
+			this.selectedSquad = null;
 		}
 		// battle interface make timer tick down
 		this.ui.waveTime = Math.max(0, this.ui.waveTime - gameDt);
@@ -464,6 +498,16 @@ class GameScreen {
 		// this.troops.sort((a, b) => a.position.y - b.position.y);
 		this.drawables.sort((a, b) => (a.position.y + a.baseSize.baseH / 2) - (b.position.y + b.baseSize.baseH / 2));
 		if (gameDt > 0) {
+			for (const squad of this.enemySquads) {
+				if (squad.dead)
+					continue;
+				squad.tick(gameDt);
+			}
+			for (const squad of this.playerSquads) {
+				if (squad.dead)
+					continue;
+				squad.tick(gameDt);
+			}
 			for (const troop of this.troops) {
 				// calculate troop movement
 				troop.updateMovement(gameDt);
@@ -475,6 +519,7 @@ class GameScreen {
 				troop.tick(gameDt);
 			}
 		}
+		this.dynamicGrid.rebuild(this.troops);
 		for (const proj of this.projectiles) {
 			proj.tick(gameDt);
 		}
@@ -596,6 +641,9 @@ class GameScreen {
 				pop();
 			}
 		}
+		for (const ability of Object.values(abilities)) {
+			ability.tick(gameDt);
+		}
 		if (this.ui.selectedSquadBase && scaledMouse.x > 60 && scaledMouse.y < BASE_RES_Y - 60) {
 			this.ui.selectedSquadBase.drawPhantom(center);
 		}
@@ -614,6 +662,9 @@ class GameScreen {
 			if (allDead) {
 				this.ui.waveGrouping[i] = null;
 				this.showContinuePopup = true;
+				this.removeVP = false;
+				this.awardedVP += gameState.pointMultiplier;
+				gameState.faction.rootNode.victoryPoints += gameState.pointMultiplier;
 			}
 		}
 	}
@@ -680,50 +731,143 @@ class GameScreen {
 
 	// end conditon pop up box
 	drawContinuePopup() {
-		console.log('Continue popupp')
 		push();
 		rectMode(CORNER);
 		textAlign(CENTER, CENTER);
-
+		if (typeof pixelFont !== 'undefined' && pixelFont) {
+			textFont(pixelFont);
+		}
 		noStroke();
-		fill(0, 0, 0, 90);
+		fill(0, 0, 0, 105);
 		rect(0, 60, BASE_RES_X, this.ui.barY - 60);
 
-		const boxW = 360;
-		const boxH = 150;
+		const factionKey = (
+			(typeof gameState !== 'undefined' && gameState?.faction?.id
+				? gameState.faction.id
+				: (typeof this.faction === 'string' ? this.faction : this.faction?.id || 'imperial'))
+		).toLowerCase();
+
+		const fallbackColors = {
+			imperial: [75, 35, 35],
+			spiritbound: [35, 70, 48],
+			steampunk: [35, 52, 78]
+		};
+
+		const rawFactionColor = (typeof FACTION_BAR_COLORS !== 'undefined' && FACTION_BAR_COLORS[factionKey])
+			? FACTION_BAR_COLORS[factionKey]
+			: (fallbackColors[factionKey] || [50, 70, 50]);
+
+		// Darkened card fill + brighter accent stroke derived from the faction color
+		const bgR = Math.round(rawFactionColor[0] * 0.65);
+		const bgG = Math.round(rawFactionColor[1] * 0.65);
+		const bgB = Math.round(rawFactionColor[2] * 0.65);
+
+		const strokeR = Math.min(255, Math.round(rawFactionColor[0] * 1.45 + 50));
+		const strokeG = Math.min(255, Math.round(rawFactionColor[1] * 1.45 + 50));
+		const strokeB = Math.min(255, Math.round(rawFactionColor[2] * 1.45 + 50));
+
+		const boxW = 550;
+		const boxH = 225;
 		const boxX = BASE_RES_X / 2 - boxW / 2;
 		const boxY = BASE_RES_Y / 2 - boxH / 2;
 
-		fill(50, 70, 50);
-		stroke(255);
-		strokeWeight(2);
+		// Less transparent faction-themed popup card
+		fill(bgR, bgG, bgB, 215);
+		stroke(strokeR, strokeG, strokeB, 240);
+		strokeWeight(2.5);
 		rect(boxX, boxY, boxW, boxH, 10);
 
-		noStroke();
+		// Smaller title at top with faction-tinted stroke and drop shadow
+		push();
+		drawingContext.shadowOffsetX = 0;
+		drawingContext.shadowOffsetY = 3;
+		drawingContext.shadowBlur = 6;
+		drawingContext.shadowColor = color(0, 0, 0, 140);
+		stroke(bgR, bgG, bgB);
+		strokeWeight(4);
 		fill(255);
-		textSize(20);
-		text("Would you like to continue?", BASE_RES_X / 2, boxY + 42);
+		textSize(19);
+		textAlign(CENTER, TOP);
+		text("Would you like to continue?", BASE_RES_X / 2, boxY + 18);
+		pop();
+
+		// Finer print even lower under the title
+		if (this.removeVP) {
+			push();
+			drawingContext.shadowBlur = 0;
+			noStroke();
+			fill(240, 244, 250);
+			textSize(13);
+			textLeading(18);
+			textWrap(WORD);
+			textAlign(CENTER, TOP);
+			text("Leaving now would forfeit any Victory Points you've earned.", boxX + 32, boxY + 64, boxW - 64);
+			pop();
+		}
+
+		// Buttons slightly higher inside the popup card
+		const btnW = 142;
+		const btnH = 46;
+		const gap = 28;
+		const totalRowW = btnW * 2 + gap;
+		const rowStartX = BASE_RES_X / 2 - totalRowW / 2;
+		const btnY = boxY + boxH - btnH - 36;
+
+		this.continueBtnYes = { x: rowStartX, y: btnY, w: btnW, h: btnH };
+		this.continueBtnNo = { x: rowStartX + btnW + gap, y: btnY, w: btnW, h: btnH };
 
 		const yesHover = this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h);
 		const noHover = this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h);
 
-		stroke(255);
-		strokeWeight(1.5);
-		fill(yesHover ? color(80, 190, 110) : color(55, 150, 85));
-		rect(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h, 6);
+		const greenButton = {
+			primary: { x: 960, y: 240, w: 146, h: 56 },
+			hover: { x: 1120, y: 240, w: 146, h: 56 }
+		};
+		const redButton = {
+			primary: { x: 640, y: 240, w: 146, h: 56 },
+			hover: { x: 800, y: 240, w: 146, h: 56 }
+		};
 
-		fill(noHover ? color(215, 85, 85) : color(175, 60, 60));
-		rect(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h, 6);
+		const yesSprite = yesHover ? greenButton.hover : greenButton.primary;
+		if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+			image(
+				buttonSprites,
+				this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h,
+				yesSprite.x, yesSprite.y, yesSprite.w, yesSprite.h
+			);
+		} else {
+			stroke(255);
+			strokeWeight(1.5);
+			fill(yesHover ? color(80, 190, 110) : color(55, 150, 85));
+			rect(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h, 6);
+		}
 
+		const noSprite = noHover ? redButton.hover : redButton.primary;
+		if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+			image(
+				buttonSprites,
+				this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h,
+				noSprite.x, noSprite.y, noSprite.w, noSprite.h
+			);
+		} else {
+			stroke(255);
+			strokeWeight(1.5);
+			fill(noHover ? color(215, 85, 85) : color(175, 60, 60));
+			rect(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h, 6);
+		}
+
+		drawingContext.shadowBlur = 0;
+		textAlign(CENTER, CENTER);
 		noStroke();
 		fill(255);
-		textSize(16);
+		textSize(14);
 		text("Yes", this.continueBtnYes.x + this.continueBtnYes.w / 2, this.continueBtnYes.y + this.continueBtnYes.h / 2);
 		text("No", this.continueBtnNo.x + this.continueBtnNo.w / 2, this.continueBtnNo.y + this.continueBtnNo.h / 2);
 
 		cursor((yesHover || noHover) ? HAND : ARROW);
 		pop();
 	}
+
 
 	mousePressed() {
 
@@ -735,7 +879,10 @@ class GameScreen {
 			} else if (this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h)) {
 				this.showContinuePopup = false;
 				cursor(ARROW);
-				mode = new VictoryScreen();
+				if (this.removeVP) {
+					gameState.faction.rootNode.victoryPoints -= this.awardedVP;
+				}
+				mode = new VictoryScreen(this);
 			}
 			return;
 		}
@@ -746,17 +893,20 @@ class GameScreen {
 
 		const mPos = camera.screenToWorld(scaledMouse.x, scaledMouse.y);
 
-		const isRightClick =
-			mouseButton === RIGHT ||
-			mouseButton === 'right' ||
-			Boolean(mouseButton && mouseButton.right);
+		// isRightButton/isLeftButton cover both the mouse and keyboard clicks (virtualCursor.js)
+		const isRightClick = isRightButton();
 
 		// Right-click moves the currently selected squad to mPos
 		if (isRightClick) {
-			if (mouseY >= 60 && mouseY < this.ui.barY && this.selectedSquad && this.selectedSquad.playerOwned) {
+			if (scaledMouse.y >= 60 && scaledMouse.y < this.ui.barY && this.selectedSquad && this.selectedSquad.playerOwned) {
 				let selected = null;
 				let maxDst = Infinity;
-				for (const trp of this.troops) {
+				const trps = this.dynamicGrid.query(
+					mPos,
+					64,
+					true
+				);
+				for (const trp of trps) {
 					if (trp.team)
 						continue;
 					const lPos = new Position(trp.position.x, trp.position.y);
@@ -786,17 +936,13 @@ class GameScreen {
 			return;
 		}
 
-		const isLeftClick =
-			mouseButton === LEFT ||
-			mouseButton === 'left' ||
-			Boolean(mouseButton && mouseButton.left) ||
-			mouseButton == null;
+		const isLeftClick = isLeftButton();
 
 		if (!isLeftClick) {
 			return;
 		}
 
-		if (mouseY < 60) {
+		if (scaledMouse.y < 60) {
 			return;
 		}
 
@@ -812,7 +958,12 @@ class GameScreen {
 		}
 		let selected = null;
 		let maxDst = Infinity;
-		for (const trp of this.troops) {
+		const trps = this.dynamicGrid.query(
+			mPos,
+			64,
+			true
+		);
+		for (const trp of trps) {
 			const lPos = new Position(trp.position.x, trp.position.y);
 			const bOffset = trp.baseSize.baseOffset;
 			lPos.y -= bOffset.y;
@@ -858,15 +1009,17 @@ class GameScreen {
 		this.ui.currency -= squadBase.cost;
 		console.log(this.ui.currency);
 
-		// check if troop or enemy 
+		// check if troop or enemy
 		const isPlayerOwned = !gameState.spawnEnemy;
 		const squad = new Squad(position.x, position.y, position.angle, squadBase, !gameState.spawnEnemy, this);
 		this.ui.selectedSquadBase = null;
-
-		// if an enemy is spawn make them auto agro the tower
-		if (!isPlayerOwned && this.tower) {
-			squad.orderAttack(this.tower);
+		if (isPlayerOwned) {
+			this.troopsPlaced += squad.troops ? squad.troops.length : 1;
 		}
+		// if an enemy is spawn make them auto agro the tower
+		// if (!isPlayerOwned && this.tower) {
+		// 	squad.orderAttack(this.tower);
+		// }
 		// const troop = new Troop(position, this.playerTeam, base);
 		return squad;
 	}
