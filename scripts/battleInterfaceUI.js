@@ -1,12 +1,43 @@
 // Goals:
-// Currency 
+// Currency
 // Troops (images)
 // Current Wave
-// Wave time 
+// Wave time
 // Pause / speed (done)
 // Call squad UI (Shows Squad stats) (done)
 
 const BOTTOM_BAR = ["Troops", "Upgrades", "Abilities", "Settings"];
+let TASKBAR_BUTTONS = {
+    imperial: {
+    primary: { x: 640, y: 240, w: 146, h: 56 },
+        hover: { x: 800, y: 240, w: 146, h: 56 }
+    },
+    spiritbound: {
+        primary: { x: 960, y: 240, w: 146, h: 56 },
+        hover: { x: 1120, y: 240, w: 146, h: 56 }
+    },
+    steampunk: {
+        primary: { x: 960, y: 176, w: 146, h: 56 },
+        hover: { x: 1120, y: 176, w: 146, h: 56 }
+    }
+};
+
+const FACTION_BAR_COLORS = {
+    imperial: [90, 20, 20],     // Red & Gold theme (using a rich red base)
+    spiritbound: [20, 50, 45],  // Green & Pink theme (using a deep green base)
+    steampunk: [25, 40, 70]      // Dark Blue & Gold theme (using a deep dark blue base)
+};
+
+// controls for the game 
+const CONTROLS = [
+    { keys: "[W A S D]", action: "Move the camera (Up, Left, Down, Right" },
+    { keys: "[Space]", action: "Pause / resume game" },
+    { keys: "[Esc]", action: "Clear selection, or open/close the continue popup" },
+    { keys: "[Tab]", action: "Switch tab: Troops, Upgrades, Abilities, Settings" },
+    { keys: "[+] / [-]", action: "Speed the game up / slow it down" },
+    { keys: "[1 - 0]", action: "Pick card 1-10 in the current tab (in Settings, toggles that option)" },
+    { keys: "[E]", action: "Open/close the continue popup" }
+];
 
 /**
  * Utility bar across the bottom of the battle screen: currency, squad cards, wave time
@@ -25,14 +56,14 @@ class BattleInterfaceUI {
         this.bottomBar = 0;
 
         // Placeholders until the game has real state for these
-        this.currency = 0;
+        this.currency = (2000 + saveData.startingCurrency[gameState.faction.id]) * gameState.economyMultiplier * (gameState.debugMode ? 100 : 1);
         this.wave = 1;
         this.waveTime = 0; // seconds left in the wave
 
         // Squad cards
         this.cardSize = 44;
-        this.cardGap = 8;
-        this.cardsX = 150;
+        this.cardGap = 10;
+        this.cardsX = 175;
         this.cardY = this.barY + (this.barHeight - this.cardSize) / 2;
         this.selectedSquadBase = null; // SquadBase of the clicked card
         this.iconScale = 44;          // troop visuals are about 64px, the card is 44px
@@ -40,7 +71,7 @@ class BattleInterfaceUI {
         // Pause button, to the right of the time
         this.pauseWidth = 40;
         this.pauseHeight = 38;
-        this.pauseX = BASE_RES_X - 180;
+        this.pauseX = BASE_RES_X - 200;
         this.pauseY = this.barY + (this.barHeight - this.pauseHeight) / 2;
 
         // Speed button, to the right of the pause button. Cycles through speeds
@@ -49,7 +80,7 @@ class BattleInterfaceUI {
         this.speedHeight = this.pauseHeight;
         this.speedX = this.pauseX + this.cardSize + this.cardGap;
         this.speedY = this.pauseY;
-        
+
         this.nextWaveX = this.pauseX - this.cardSize - this.cardGap;
 
         // Squad stats panel, top right below the taskbar. Shows game.selectedSquad (clicked on
@@ -70,14 +101,18 @@ class BattleInterfaceUI {
         this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base).sort((a, b) => a.cost - b.cost)
         this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).sort((a, b) => a.cost - b.cost)
         if (!gameState.debugMode) {
-            this.cards = this.cards.filter(s => s.faction === gameState.faction.id);
-            this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id);
+            this.cards = this.cards.filter(s => s.faction === gameState.faction.id && saveData.squadUnlocks.has(s.id));
+            this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id && saveData.abilityUnlocks.has(s.id));
         }
+
+        // Controles panel in the setting tab
+        this.showControls = false;
+        
         this.options = [
-            {
-                name: "Hide Grass",
-                icon: new Visual(function (cols) {
-				    const base = BASES.grassTuft2;
+        {
+              name: "Hide Grass",
+              icon: new Visual(function (cols) {
+				            const base = BASES.grassTuft2;
                     let cut = MAP_OBJECTS.grassTuft2;
                     let scaleFactor = 36 / (base.baseW / 1.2);
                     push();
@@ -125,15 +160,35 @@ class BattleInterfaceUI {
                     gameState.ruler = !gameState.ruler;
                 },
                 selected: () => gameState.ruler
-            }
+            },
+            {
+              name: "Controls",
+              icon: new Visual(function (cols) {
+                stroke(255);
+                noFill();
+                strokeWeight(1);
+                rectMode(CENTER);
+                rect(0, -8, 24, 16, 3);
+                noStroke();
+                fill(255);
+                textAlign(CENTER, CENTER);
+                textSize(10);
+                text("W", 0, -8);
+            }),
+            onClick: () => {
+            this.showControls = !this.showControls;
+            console.log("showControls:", this.showControls);
+          },
+          selected: () => this.showControls
+        },
         ]
         if (gameState.debugMode) {
             this.options.push(...[
                 {
-                    name: "Hitboxes",
+                    name: "Show Hitboxes",
                     icon: new Visual(function (cols) {
                         stroke(255, 255, 255, 75);
-                        fill(255, 255, 255, 75)
+                        fill(150, 150, 150, 75)
                         strokeWeight(1);
                         rectMode(CENTER);
                         rect(0, 0, 32, 32);
@@ -150,7 +205,7 @@ class BattleInterfaceUI {
                     selected: () => gameState.hitBoxes
                 },
                 {
-                    name: "Spawn for Enemy",
+                    name: "Spawn Enemy",
                     icon: new Visual(function (cols) {
                         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
                             let gemDef;
@@ -175,6 +230,7 @@ class BattleInterfaceUI {
             ])
         }
         this.btnWidth = 100;
+        this.btnHeight = 44;
     }
 
     /**
@@ -189,6 +245,9 @@ class BattleInterfaceUI {
      * Draw the bar
      */
     draw() {
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
         this.drawTopBar();
         // RULER
         if (gameState.ruler) {
@@ -223,12 +282,15 @@ class BattleInterfaceUI {
         let anyHovered = false;
         const midY = this.barY + this.barHeight / 2;
 
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let barColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
         noStroke();
-        fill(50, 70, 50);
+        fill(barColor[0], barColor[1], barColor[2]);
         rect(0, this.barY, BASE_RES_X, this.barHeight);
 
         fill(255);
-        textSize(18);
+        textSize(11);
 
         // Currency, left
         textAlign(LEFT, CENTER);
@@ -304,6 +366,12 @@ class BattleInterfaceUI {
         else
             this.drawSquadStats();
 
+
+        // Controls panel (Settings tab > Controls)
+        if (this.showControls) {
+            this.drawControlsPanel();
+        }
+
         // Only set the hand here, so the rest of the screen keeps its own cursor
         if (anyHovered) {
             cursor(HAND);
@@ -312,8 +380,12 @@ class BattleInterfaceUI {
 
     drawTopBar() {
         noStroke();
-        fill(50, 70, 50);
-        rect(0, 0, BASE_RES_X, this.barHeight);
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let barColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        noStroke();
+        fill(barColor[0], barColor[1], barColor[2]);
+        rect(0, 0, BASE_RES_X, this.barHeight); // (or rect(0, this.barY, BASE_RES_X, this.barHeight) for the bottom bar)
 
         // Taskbar buttons
         for (let i = 0; i < BOTTOM_BAR.length; i++) {
@@ -323,7 +395,7 @@ class BattleInterfaceUI {
         // Display selected option
         if (gameState.debugMode || gameState.showSeed) {
             let y = this.barHeight / 2 - 10;
-            textSize(18);
+            textSize(15);
             strokeWeight(0);
             textAlign(RIGHT, CENTER);
             if (gameState.showSeed) {
@@ -350,26 +422,43 @@ class BattleInterfaceUI {
     drawButton(label, x, i) {
         const y = this.cardY - this.barY;
         const selected = this.bottomBar === i;
-        const hovered = scaledMouse.x >= x &&
+        const hovered = (scaledMouse.x >= x &&
             scaledMouse.x <= x + this.btnWidth &&
             scaledMouse.y >= y &&
-            scaledMouse.y <= y + this.btnHeight;
+            scaledMouse.y <= y + this.btnHeight) || selected;
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
         if (hovered) {
             cursor(HAND);
         }
-        stroke(selected ? 255 : 150);
-        strokeWeight(1);
-        rect(x, y, this.btnWidth, this.cardSize, 5);
 
+        // Get current faction key safely
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let buttonSet = TASKBAR_BUTTONS[factionKey] || TASKBAR_BUTTONS.imperial;
+        let spriteRect = hovered ? buttonSet.hover : buttonSet.primary;
+
+        // Draw the custom button sprite if buttonSprites is loaded
+        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+            imageMode(CORNER);
+            image(
+                buttonSprites,
+                x, y, this.btnWidth, this.cardSize, // Destination on screen
+                spriteRect.x, spriteRect.y, spriteRect.w, spriteRect.h // Source in spritesheet
+            );
+        } else {
+            // Fallback if sprite sheet isn't loaded yet
+            fill(hovered ? 120 : 80, 150, 100);
+            stroke(selected ? 255 : 150);
+            rect(x, y, this.btnWidth, this.cardSize, 5);
+        }
+
+        // Draw button text label on top
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(18);
-        text(label, x + this.btnWidth / 2,
-            y + this.cardSize / 2);
+        textSize(10);
+        text(label, x + this.btnWidth / 2, y + this.cardSize / 2);
     }
+
 
     /**
      * Draw one squad card
@@ -381,18 +470,25 @@ class BattleInterfaceUI {
         const hovered = this.isOver(x, this.cardY, this.cardSize, this.cardSize);
         const selected = this.selectedSquadBase === squadBase;
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
         stroke(selected ? 255 : 150);
         strokeWeight(1);
         rect(x, this.cardY, this.cardSize, this.cardSize, 5);
-
         this.drawIcon(squadBase, x + this.cardSize / 2, this.cardY + this.cardSize / 2 - 4);
 
         // Cost along the bottom of the card
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(10);
+        textSize(8);
         text(squadBase.cost, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
 
         strokeWeight(1);
@@ -409,7 +505,15 @@ class BattleInterfaceUI {
         const hovered = this.isOver(x, this.cardY, this.cardSize, this.cardSize);
         const selected = this.selectedAbility === ability;
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
         stroke(selected ? 255 : 150);
         strokeWeight(1);
         rect(x, this.cardY, this.cardSize, this.cardSize, 5);
@@ -420,9 +524,14 @@ class BattleInterfaceUI {
         noStroke();
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(10);
-        text(ability.iconText, x + this.cardSize / 2, this.cardY + this.cardSize - 8);
-        strokeWeight(1);
+        textSize(8);
+        let cy = this.cardY + this.cardSize - 8;
+        const txt = ability.iconText;
+        if (textWidth(txt) > this.cardSize) {
+            cy -= 5;
+            textWrap(WORD);
+        }
+        text(txt, x, cy, this.cardSize);
         return hovered;
     }
 
@@ -436,7 +545,15 @@ class BattleInterfaceUI {
         const hovered = this.isOver(x, this.cardY, this.cardSize, this.cardSize);
         const selected = option.selected();
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
         stroke(selected ? 255 : 150);
         strokeWeight(1);
         rect(x, this.cardY, this.cardSize, this.cardSize, 5);
@@ -453,14 +570,13 @@ class BattleInterfaceUI {
         drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
         fill(255);
         textAlign(CENTER, CENTER);
-        textSize(10);
+        textSize(8);
         let cy = this.cardY + this.cardSize - 8;
         if (textWidth(option.name) > this.cardSize) {
             cy -= 5;
             textWrap(WORD);
         }
         text(option.name, x, cy, this.cardSize);
-        strokeWeight(1);
         pop();
         return hovered;
     }
@@ -487,7 +603,7 @@ class BattleInterfaceUI {
             noStroke();
             fill(255);
             textAlign(CENTER, CENTER);
-            textSize(18);
+            textSize(11);
             text((squadBase.name ?? "?")[0], cx, cy);
         }
         pop()
@@ -515,7 +631,15 @@ class BattleInterfaceUI {
         const hovered = this.isOver(this.pauseX, this.cardY, this.cardSize, this.cardSize);
         const paused = this.game.paused;
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
         stroke(paused ? 255 : 150);
         strokeWeight(1);
         rect(this.pauseX, this.cardY, this.cardSize, this.cardSize, 5);
@@ -541,7 +665,15 @@ class BattleInterfaceUI {
         }
         const hovered = this.isOver(this.nextWaveX, this.cardY, this.cardSize, this.cardSize) && available;
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
         stroke(hovered ? 255 : 150);
         strokeWeight(1);
         rect(this.nextWaveX, this.cardY, this.cardSize, this.cardSize, 5);
@@ -549,7 +681,7 @@ class BattleInterfaceUI {
         noStroke();
         fill(available ? 255 : 170);
         textAlign(CENTER, CENTER);
-        textSize(12);
+        textSize(10);
         text('Next Wave', this.nextWaveX, this.cardY + this.cardSize / 2, this.cardSize);
 
         return hovered;
@@ -563,7 +695,15 @@ class BattleInterfaceUI {
         const hovered = this.isOver(this.speedX, this.cardY, this.cardSize, this.cardSize);
         const unpaused = !this.game.paused;
 
-        fill(hovered ? color(120, 170, 100) : color(80, 120, 70));
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        // Lighter than the bar normally, even brighter when hovered
+        let r = hovered ? baseColor[0] + 70 : baseColor[0] + 35;
+        let g = hovered ? baseColor[1] + 70 : baseColor[1] + 35;
+        let b = hovered ? baseColor[2] + 70 : baseColor[2] + 35;
+
+        fill(r, g, b);
         stroke(unpaused ? 255 : 150);
         strokeWeight(1);
         rect(this.speedX, this.cardY, this.cardSize, this.cardSize, 5);
@@ -572,7 +712,7 @@ class BattleInterfaceUI {
         // Grey the label out while paused, since the speed isn't being applied
         fill(unpaused ? 255 : 170);
         textAlign(CENTER, CENTER);
-        textSize(18);
+        textSize(15);
         text(this.game.speed + "x", this.speedX + this.cardSize / 2, this.cardY + this.cardSize / 2);
 
         return hovered;
@@ -770,6 +910,7 @@ class BattleInterfaceUI {
      * Draw the squad stats panel, if a squad card or a squad on the map is selected
      */
     drawSquadStats() {
+        textFont(defaultFont);
         const selection = this.getStatsSelection();
         if (!selection) {
             this.statsHeight = 0;
@@ -816,7 +957,14 @@ class BattleInterfaceUI {
         push();
         stroke(255);
         strokeWeight(1);
-        fill(40, 60, 40, 235);
+        // Background
+        let factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        let baseColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+
+        push();
+        stroke(255);
+        strokeWeight(1);
+        fill(baseColor[0], baseColor[1], baseColor[2], 215);
         rect(this.statsX, this.statsY, this.statsWidth, this.statsHeight, 6);
 
         this.drawStatsCloseButton();
@@ -875,6 +1023,7 @@ class BattleInterfaceUI {
      * Draw the ability stats panel, if an ability is selected
      */
     drawAbilityStats() {
+        textFont(defaultFont);
         const ability = this.selectedAbility;
         if (!ability) {
             this.statsHeight = 0;
@@ -907,6 +1056,9 @@ class BattleInterfaceUI {
         h += 10 + this.statsLineHeight;
         h += effects.length * 15;
         h += this.statsPadding;
+        if (ability.effectFunction) {
+            h += 15;
+        }
 
         this.statsHeight = h;
 
@@ -956,7 +1108,7 @@ class BattleInterfaceUI {
 
         // Effects list
         for (const effect of effects) {
-            const description = getAbilityEffectText(effect);
+            const description = getAbilityEffectText(ability, effect);
 
             fill(220);
             textSize(13);
@@ -969,6 +1121,12 @@ class BattleInterfaceUI {
                 textAlign(LEFT, TOP);
             }
 
+            y += 15;
+        }
+        if (ability.effectFunction) {
+            fill(220);
+            textSize(13);
+            text(ability.effectFunctionDesc, left, y);
             y += 15;
         }
 
@@ -1018,7 +1176,7 @@ class BattleInterfaceUI {
             const weapons = (troop.weapons ?? [])
                 .map(mount => mount.weapon)
                 .filter(w => w)
-                .map(w => w.name + ` (${w.damage} dmg, ${w.range} rng, ${w.attackSpeed.toFixed(1)}s)`);
+                .map(w => w.name + ` (${w.damage} dmg${w.ap + troop.ap > 0 ? `, ${w.ap + troop.ap} ap` : ''}, ${Math.floor(w.range * troop.range)} rng, ${(Math.floor(10 * w.attackSpeed / troop.reloadSpeed) / 10).toFixed(1)}s)`);
             text(weapons.length ? weapons.join(", ") : "No weapons", textX, y + 34, right - textX);
         }
     }
@@ -1120,8 +1278,9 @@ class BattleInterfaceUI {
         }
         if (this.isOver(this.statsCloseX(), this.statsCloseY(), this.statsCloseSize, this.statsCloseSize)) {
             this.closeSquadStats();
+            return true;
         }
-        return true;
+        return !this.selectedAbility && !this.selectedSquadBase;
     }
 
     isOver(x, y, w, h) {
@@ -1129,5 +1288,81 @@ class BattleInterfaceUI {
             scaledMouse.x <= x + w &&
             scaledMouse.y >= y &&
             scaledMouse.y <= y + h;
+    }
+
+     /**
+     * Centered popup listing every keyboard control (see CONTROLS)
+     */
+    drawControlsPanel() {
+        push();
+        if (typeof pixelFont !== 'undefined' && pixelFont) {
+            textFont(pixelFont);
+        }
+        rectMode(CORNER);
+
+        const pad = 20;
+        const rowH = 34;
+        const titleH = 44;
+        const w = 700;
+        const keyW = 140;
+        const h = pad * 2 + titleH + CONTROLS.length * rowH;
+        const x = BASE_RES_X / 2 - w / 2;
+        // centered between the top bar and the bottom bar
+        const y = this.barHeight + (this.barY - this.barHeight) / 2 - h / 2;
+
+        // dim the map between the bars
+        noStroke();
+        fill(0, 0, 0, 120);
+        rect(0, this.barHeight, BASE_RES_X, this.barY - this.barHeight);
+
+        // panel, same darkened faction look as the continue popup
+        const factionKey = (gameState.faction?.id || "imperial").toLowerCase();
+        const barColor = FACTION_BAR_COLORS[factionKey] || FACTION_BAR_COLORS.imperial;
+        const bgR = Math.round(barColor[0] * 0.65);
+        const bgG = Math.round(barColor[1] * 0.65);
+        const bgB = Math.round(barColor[2] * 0.65);
+        stroke(
+            Math.min(255, Math.round(barColor[0] * 1.45 + 50)),
+            Math.min(255, Math.round(barColor[1] * 1.45 + 50)),
+            Math.min(255, Math.round(barColor[2] * 1.45 + 50)),
+            240
+        );
+        strokeWeight(2.5);
+        fill(bgR, bgG, bgB, 230);
+        rect(x, y, w, h, 10);
+
+        // title with the drop shadow and outline from the continue popup
+        push();
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 3;
+        drawingContext.shadowBlur = 6;
+        drawingContext.shadowColor = "rgba(0, 0, 0, 0.55)";
+        stroke(bgR, bgG, bgB);
+        strokeWeight(4);
+        fill(255);
+        textAlign(CENTER, TOP);
+        textSize(19);
+        text("Keyboard Controls", BASE_RES_X / 2, y + pad);
+        pop();
+
+        // one row per control: keys on the left, what they do on the right
+        push();
+        drawingContext.shadowOffsetX = 0;
+        drawingContext.shadowOffsetY = 0;
+        drawingContext.shadowBlur = 8;
+        drawingContext.shadowColor = "rgba(0, 0, 0, 0.8)";
+        noStroke();
+        textAlign(LEFT, TOP);
+        textSize(12);
+        let ry = y + pad + titleH;
+        for (const row of CONTROLS) {
+            fill(255, 215, 0);
+            text(row.keys, x + pad, ry, keyW);
+            fill(235);
+            text(row.action, x + pad + keyW, ry, w - pad * 2 - keyW);
+            ry += rowH;
+        }
+        pop();
+        pop();
     }
 }
