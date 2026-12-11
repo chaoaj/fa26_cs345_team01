@@ -98,8 +98,9 @@ class BattleInterfaceUI {
         this.statsIconBox = 36;
         this.statsIconScale = 0.45;
         this.statsCloseSize = 20;
-        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base).sort((a, b) => a.cost - b.cost)
-        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).sort((a, b) => a.cost - b.cost)
+        this.cards = (typeof squadBases !== 'undefined' ? Object.values(squadBases) : []).filter(s => !s.base).sort((a, b) => a.cost - b.cost);
+        this.upgrades = (typeof upgrades !== 'undefined' ? Object.values(upgrades) : []).sort((a, b) => a.cost - b.cost);
+        this.abilities = (typeof abilities !== 'undefined' ? Object.values(abilities) : []).sort((a, b) => a.cost - b.cost);
         if (!gameState.debugMode) {
             this.cards = this.cards.filter(s => s.faction === gameState.faction.id && saveData.squadUnlocks.has(s.id));
             this.abilities = this.abilities.filter(s => s.faction === gameState.faction.id && saveData.abilityUnlocks.has(s.id));
@@ -325,8 +326,8 @@ class BattleInterfaceUI {
                 }
                 break;
             case 1: // Upgrades
-                for (let i = 0; i < this.cards.length; i++) {
-                    if (this.drawUpgradeCard(this.cards[i], this.cardX(i))) {
+                for (let i = 0; i < this.upgrades.length; i++) {
+                    if (this.drawUpgradeCard(this.upgrades[i], this.cardX(i))) {
                         anyHovered = true;
                     }
                 }
@@ -649,7 +650,7 @@ class BattleInterfaceUI {
     drawUpgradeIcon(upgrade, cx, cy) {
         push();
         translate(cx, cy);
-        //upgrade.icon.draw([255, 0, 0]);
+        upgrade.icon.draw([255, 0, 0]);
         pop()
     }
 
