@@ -31,6 +31,16 @@ const BASES = {
 		hitH: 32,
 		hitOffset: new Position(-4, -6)
 	},
+	GATLING_GUN: {
+		imageW: 128,
+		imageH: 64,
+		baseW: 60,
+		baseH: 24,
+		baseOffset: new Position(19, 20),
+		hitW: 60,
+		hitH: 60,
+		hitOffset: new Position(19, 2)
+	},
 	GOBLIN: {
 		imageW: 64,
 		imageH: 38,
@@ -115,6 +125,16 @@ const BASES = {
 		baseOffset: new Position(0, 0),
 		hitW: 16.5,
 		hitH: 6,
+		hitOffset: new Position(0, 1)
+	},
+	BULLET_SMALL: {
+		baseW: 11,
+		baseH: 2.75,
+		imageW: 11,
+		imageH: 11,
+		baseOffset: new Position(0, 0),
+		hitW: 11,
+		hitH: 4,
 		hitOffset: new Position(0, 1)
 	},
 	treeGreen: {
@@ -441,6 +461,7 @@ const TROOP_OBJECTS = {
 	musicNote2: { x: 128, y: 368, w: 16, h: 16},
 	musicNote3: { x: 144, y: 352, w: 16, h: 16},
 	musket: { x: 160, y: 400, w: 24, h: 32 },
+	gatling: { x: 0, y: 192, w: 128, h: 64 },
 };
 
 // defintions for weapon objects
@@ -752,7 +773,7 @@ const WEAPON_DEFS = {
 			}),
 			speed: 400,
 			base: BASES.BULLET,
-			offset: new Position(0, -TROOP_OBJECTS.steam_rifle.h)
+			offset: new Position(8, -44)
 		},
 		visual: new Visual(function (cols) {
 			const cut = TROOP_OBJECTS['steam_rifle'];
@@ -799,35 +820,25 @@ const WEAPON_DEFS = {
 	},
 
 	machine_gun: {
-		name: 'Machine Gun',
+		name: 'Gatling Gun',
 		type: 'projectile',
 		damage: 2,
 		ap: 2,
-		attackSpeed: 0.25,
-		range: 800,
+		attackSpeed: 0.1,
+		range: 900,
 		projectile: {
 			visual: new Visual(function (cols) {
 				const cut = TROOP_OBJECTS['bullet'];
-				const scaleFactor = 1.5;
-				const destW = cut.w * scaleFactor;
-				const destH = cut.h * scaleFactor;
 				if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-					image(attackSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+					image(attackSprites, 0, 0, cut.w, cut.h, cut.x, cut.y, cut.w, cut.h);
 				}
 			}),
 			speed: 800,
-			accuracy: 80,
-			base: BASES.BULLET,
-			offset: new Position(12, -TROOP_OBJECTS.steam_rifle.h)
+			accuracy: 70,
+			base: BASES.BULLET_SMALL,
+			offset: new Position(32, -32)
 		},
 		visual: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['steam_rifle'];
-			const scaleFactor = 2;
-			const destW = cut.w * scaleFactor;
-			const destH = cut.h * scaleFactor;
-			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
-			}
 		})
 	},
 
@@ -1360,25 +1371,23 @@ const TROOP_DEFS = {
 	},
 
 	machineGunner: {
-		name: 'Machine Gunner',
+		name: 'Gatling Gunner',
 		health: 8,
 		armor: 1,
 		static: true,
 		canTurn: true,
+		base: BASES.GATLING_GUN,
 		// size: 64,
 		visual: new Visual(function (cols, frame = 0) {
-			const cut = TROOP_OBJECTS['rifleman'];
-			const scaleFactor = 2;
-			const destW = cut.w * scaleFactor;
-			const destH = cut.h * scaleFactor;
-			if (typeof troopSprites !== 'undefined' && troopSprites && troopSprites.width > 0) {
-				image(troopSprites, 0, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+			const cut = TROOP_OBJECTS.gatling;
+			if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+				image(enemySprites, 0, 0, cut.w, cut.h, cut.x, cut.y, cut.w, cut.h);
 			}
 		}),
 		weapons: [
 			{
 				weapon: 'machine_gun',
-				offset: new Position(35, 10),
+				offset: new Position(0, 0),
 				startingAngle: 0,
 				turnRange: [-Math.PI, Math.PI]
 			}
@@ -1946,7 +1955,7 @@ const SQUAD_DEFS = {
 	},
 
 	machine_gun_nest: {
-		name: 'Machine Gun Nest',
+		name: 'Gatling Gun',
 		faction: 'steampunk',
 		cost: 1400,
 		base: true,
@@ -2588,7 +2597,7 @@ const ABILITY_DEFS = {
 		})
 	},
 	sentry: {
-		name: "Machine Gun Nest",
+		name: "Gatling Gun",
 		spawns: 'machine_gun_nest',
 		type: AbilityType.DIRECT,
 		team: AbilityTeam.NONE,
@@ -2599,19 +2608,15 @@ const ABILITY_DEFS = {
 		radius: 56,
 		radiusY: 28,
 		icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS['bullet'];
-			const scaleFactor = 21 / cut.w;
-			const destW = cut.w * scaleFactor;
-			const destH = cut.h * scaleFactor;
-			imageMode(CENTER);
-			// rotate(3 * Math.PI / 4);
-			if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-				image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-				image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
-			}
+			const cut = TROOP_OBJECTS.gatling;
+            const scaleFactor = 42 / cut.w;
+            const destW = cut.w * scaleFactor;
+            const destH = cut.h * scaleFactor;
+            imageMode(CENTER);
+            // rotate(3 * Math.PI / 4);
+            if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+                image(enemySprites, -2, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            }
 		}),
 		visual: new Visual(function (cols, maxtime) {
 			fill(255, 0, 0, cols / maxtime * 100);

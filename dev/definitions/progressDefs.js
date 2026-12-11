@@ -2580,24 +2580,20 @@ const PROGRESS_DEFS = {
         ]
     },
     machineGun: {
-        name: 'Machine Gun',
+        name: 'Gatling Gun',
         cost: 4,
         parentNode: 'rifles',
         // bgColor: [80, 120, 70],
         // hvrColor: [120, 170, 100],
         icon: new Visual(function (cols) {
-			const cut = TROOP_OBJECTS.bullet;
-            const scaleFactor = 21 / cut.w;
+			const cut = TROOP_OBJECTS.gatling;
+            const scaleFactor = 48 / cut.w;
             const destW = cut.w * scaleFactor;
             const destH = cut.h * scaleFactor;
             imageMode(CENTER);
             // rotate(3 * Math.PI / 4);
-            if (typeof attackSprites !== 'undefined' && attackSprites && attackSprites.width > 0) {
-                image(attackSprites, 6, -6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, 9, 9, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, -8, 6, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, -5, -8, destW, destH, cut.x, cut.y, cut.w, cut.h);
-                image(attackSprites, 0, 1, destW, destH, cut.x, cut.y, cut.w, cut.h);
+            if (typeof enemySprites !== 'undefined' && enemySprites && enemySprites.width > 0) {
+                image(enemySprites, -4, 0, destW, destH, cut.x, cut.y, cut.w, cut.h);
             }
         }),
         effects: [

@@ -591,7 +591,8 @@ class Troop {
 				damageTroop(this, target, baseWeapon.damage, baseWeapon.ap);
 				break;
 			case 'projectile':
-				const pPos = wPos.addOffsetPos(baseWeapon.projectile.offset);
+				const lOffset = new Position(baseWeapon.projectile.offset.x * (this.facingLeft ? -1 : 1), baseWeapon.projectile.offset.y);
+				const pPos = wPos.addOffsetPos(lOffset);
 				const accuracy = Math.min(baseWeapon.projectile.accuracy + this.base.accuracy, 100);
 				const variance = (1 - accuracy / 100) * Math.PI / 4;
 				const randomAngle = gameState.random.range(-variance, variance);
