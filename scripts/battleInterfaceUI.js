@@ -30,7 +30,9 @@ const FACTION_BAR_COLORS = {
 
 // controls for the game 
 const CONTROLS = [
-    { keys: "[W A S D]", action: "Move the camera (Up, Left, Down, Right" },
+    { keys: "[W A S D]", action: "Move the camera (Up, Left, Down, Right)" },
+    { keys: "[C]", action: "Left click at the cursor (select, place troops, use abilities)" },
+    { keys: "[V]", action: "Right click at the cursor (move the selected squad)" },
     { keys: "[Space]", action: "Pause / resume game" },
     { keys: "[Esc]", action: "Clear selection, or open/close the continue popup" },
     { keys: "[Tab]", action: "Switch tab: Troops, Upgrades, Abilities, Settings" },
