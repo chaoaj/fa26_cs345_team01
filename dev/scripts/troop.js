@@ -299,13 +299,7 @@ class Troop {
 		const attackSquad = this.squad?.attack;
 		const hasAtkSquad = this.squad.attack !== null;
 		const currentTarget = this.target;
-		if (
-			currentTarget &&
-			currentTarget.health > 0 &&
-			currentTarget.team !== this.team &&
-			(!attackSquad || currentTarget.squad === attackSquad) &&
-			(!this.weapons[0] || this.checkTarget(this.weapons[0], currentTarget))
-		) {
+		if (!this.weapons[0] || this.checkTarget(this.weapons[0], currentTarget)) {
 			target = currentTarget;
 		} else if (currentTarget && currentTarget.health <= 0 && this.moveToTarget) {
 			this.moveTo = null;
