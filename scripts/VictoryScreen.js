@@ -295,13 +295,16 @@ class VictoryScreen {
 		const mins = Math.floor(elapsed / 60);
 		const secs = String(elapsed % 60).padStart(2, "0");
 		const timeStr = `${mins}:${secs}`;
+		const victoryPoints = src.removeVP ? 0 : (src.awardedVP ?? 0);
 
 		const rows = [
 			{ label: "Troops Placed", value: String(troopsPlaced) },
 			{ label: "Kills", value: String(kills) },
 			{ label: "Waves", value: String(waves) },
-			{ label: "Time", value: timeStr }
+			{ label: "Time", value: timeStr },
+			{ label: "Victory Points", value: `+${victoryPoints}` }
 		];
+
 
 		push();
 		rectMode(CORNER);
@@ -329,6 +332,7 @@ class VictoryScreen {
 			textAlign(LEFT, TOP);
 			text(rows[i].value, this.statsX, y + 25);
 		}
+
 		pop();
 	}
 
