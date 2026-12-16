@@ -791,19 +791,22 @@ class GameScreen {
 		text("Would you like to continue?", BASE_RES_X / 2, boxY + 18);
 		pop();
 
-		// Finer print even lower under the title
-		if (this.removeVP) {
-			push();
-			drawingContext.shadowBlur = 0;
-			noStroke();
-			fill(240, 244, 250);
-			textSize(13);
-			textLeading(18);
-			textWrap(WORD);
-			textAlign(CENTER, TOP);
-			text("Leaving now would forfeit any Victory Points you've earned.", boxX + 32, boxY + 64, boxW - 64);
-			pop();
-		}
+		const vp = this.awardedVP ?? 0;
+		const vpMessage = this.removeVP
+			? "Leaving now would forfeit any Victory Points you've earned."
+			: `Leaving now will give you ${vp} Victory Point${vp === 1 ? "" : "s"}.`;
+
+		push();
+		drawingContext.shadowBlur = 0;
+		noStroke();
+		fill(240, 244, 250);
+		textSize(13);
+		textLeading(18);
+		textWrap(WORD);
+		textAlign(CENTER, TOP);
+		text(vpMessage, boxX + 32, boxY + 64, boxW - 64);
+		pop();
+
 
 		// Buttons slightly higher inside the popup card
 		const btnW = 142;
