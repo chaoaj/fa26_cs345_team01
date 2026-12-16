@@ -13,6 +13,7 @@ const BUTTON_OBJECTS = {
     steamGem:      { x: 336, y: 272, w: 170, h: 173 },
 
     shieldEmblem:  { x: 0,   y: 483, w: 128, h: 238 },
+    strongholdTitle: { x: 144, y: 483, w: 745, h: 350 }
 
 };
 
@@ -74,16 +75,28 @@ class StartScreen {
         if (typeof pixelFont !== 'undefined' && pixelFont) {
             textFont(pixelFont);
         }
-        stroke(20, 20, 35);
-        strokeWeight(4);
-        fill(255);
-        textSize(42);
-        text("Strategy Defense", BASE_RES_X / 2, BASE_RES_Y * 0.15);
-        noStroke();
 
+        const title = BUTTON_OBJECTS.strongholdTitle;
 
+        if (typeof buttonSprites !== "undefined" && buttonSprites && buttonSprites.width > 0) {
+            const scale = 0.90;
+            const drawW = title.w * scale;
+            const drawH = title.h * scale;
+
+            image(
+                buttonSprites,
+                BASE_RES_X / 2 - drawW / 2,
+                50,
+                drawW,
+                drawH,
+                title.x,
+                title.y,
+                title.w,
+                title.h
+            );
+        }
         // Faction Gems
-        let gemY = 280;
+        let gemY =290;
         let spacing = 210;
 
         let gems = [
