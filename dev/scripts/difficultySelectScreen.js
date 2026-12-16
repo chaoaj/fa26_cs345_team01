@@ -29,6 +29,12 @@ class DifficultySelectScreen {
         let lastCard = this.difficulties[this.difficulties.length - 1];
         this.btnY = lastCard.y + this.cardHeight + 30;
         this.selected = null;
+        this.backBtn = {
+            x: 75,
+            y: 50,
+            w: 50,
+            h: 50
+        };
 
     }
 
@@ -170,7 +176,51 @@ class DifficultySelectScreen {
         }
         textSize(16);
         text("Confirm", this.btnX + this.btnWidth / 2, this.btnY + this.btnHeight / 2);
+        const backHovered = this.isOver(
+            this.backBtn.x,
+            this.backBtn.y,
+            this.backBtn.w,
+            this.backBtn.h
+        );
+        if (backHovered) {
+            anyHovered = true;
+        }
 
+        push();
+        drawingContext.shadowBlur = 0;
+        if (typeof buttonSprites !== "undefined" && buttonSprites && buttonSprites.width > 0) {
+            const backSprite = backHovered ? BUTTON_OBJECTS.greyHover : BUTTON_OBJECTS.greyButton;
+            image(
+                buttonSprites,
+                this.backBtn.x,
+                this.backBtn.y,
+                this.backBtn.w,
+                this.backBtn.h,
+                backSprite.x,
+                backSprite.y,
+                backSprite.w,
+                backSprite.h
+            );
+        } else {
+            fill(backHovered ? 85 : 55);
+            stroke(255);
+            strokeWeight(2);
+            rect(this.backBtn.x, this.backBtn.y, this.backBtn.w, this.backBtn.h, 8);
+        }
+
+        fill(255);
+        noStroke();
+        if (typeof pixelFont !== "undefined" && pixelFont) {
+            textFont(pixelFont);
+        }
+        textSize(16);
+        textAlign(CENTER, CENTER);
+        text(
+            "<-",
+            this.backBtn.x + this.backBtn.w / 2,
+            this.backBtn.y + this.backBtn.h / 2
+        );
+        pop();
         // Set cursor once so multiple buttons don't override each other
         cursor(anyHovered ? HAND : ARROW);
         // Optional: Add any additional drawing after the main tick
@@ -193,6 +243,15 @@ class DifficultySelectScreen {
             mode = new FactionSelectScreen();
             console.log("Difficulty selected: " + this.selected.name);
         }
+
+        if (this.isOver(this.backBtn.x, this.backBtn.y, this.backBtn.w, this.backBtn.h)) {
+            cursor(ARROW);
+            if (typeof StartScreen === "function") {
+                mode = new StartScreen();
+            }
+            return;
+        }
+
     }
 
     isOver(x, y, w, h) {

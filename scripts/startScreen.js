@@ -26,7 +26,7 @@ class StartScreen {
         this.startBtnW = BUTTON_OBJECTS.startButton.w;
         this.startBtnH = BUTTON_OBJECTS.startButton.h;
         this.startBtnX = BASE_RES_X / 2 - this.startBtnW / 2;
-        this.startBtnY = 500;
+        this.startBtnY = 510;
 
         // Options & Quit button sizes from dictionary
         this.optBtnW = BUTTON_OBJECTS.greyButton.w;
@@ -169,22 +169,22 @@ class StartScreen {
                 this.startBtnX, this.startBtnY, this.startBtnW, this.startBtnH,
                 b.x, b.y, b.w, b.h);
         }
-        if (typeof buttonSprites !== 'undefined' && buttonSprites) {
-            push();
-            let b = hoverDebugStart ? BUTTON_OBJECTS.blueHover : BUTTON_OBJECTS.blueButton;
-            image(buttonSprites,
-                (BASE_RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH,
-                b.x, b.y, b.w, b.h);
-            textAlign(CENTER, CENTER);
-            fill(255);
-            if (typeof pixelFont !== 'undefined' && pixelFont) {
-                textFont(pixelFont);
-            }
-            textSize(16);
-            fill(255);
-            text("Debug", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
-            pop();
-        }
+        // if (typeof buttonSprites !== 'undefined' && buttonSprites) {
+        //     push();
+        //     let b = hoverDebugStart ? BUTTON_OBJECTS.blueHover : BUTTON_OBJECTS.blueButton;
+        //     image(buttonSprites,
+        //         (BASE_RES_X - this.optBtnW) / 2, this.optBtnY, this.optBtnW, this.optBtnH,
+        //         b.x, b.y, b.w, b.h);
+        //     textAlign(CENTER, CENTER);
+        //     fill(255);
+        //     if (typeof pixelFont !== 'undefined' && pixelFont) {
+        //         textFont(pixelFont);
+        //     }
+        //     textSize(16);
+        //     fill(255);
+        //     text("Debug", BASE_RES_X / 2, this.optBtnY + this.optBtnH / 2);
+        //     pop();
+        // }
         // Hover Options
         if (typeof buttonSprites !== 'undefined' && buttonSprites) {
             let b = hoverOpt ? BUTTON_OBJECTS.greyHover : BUTTON_OBJECTS.greyButton;
