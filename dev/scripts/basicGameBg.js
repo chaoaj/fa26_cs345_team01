@@ -884,8 +884,12 @@ class GameScreen {
 				cursor(ARROW);
 				if (this.removeVP) {
 					gameState.faction.rootNode.victoryPoints -= this.awardedVP;
+					mode = (typeof GameOverScreen === "function")
+						? new GameOverScreen(this)
+						: new VictoryScreen(this);
+				} else {
+					mode = new VictoryScreen(this);
 				}
-				mode = new VictoryScreen(this);
 			}
 			return;
 		}

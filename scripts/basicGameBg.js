@@ -874,7 +874,6 @@ class GameScreen {
 
 	mousePressed() {
 
-		// end condition pop up case
 		if (this.showContinuePopup) {
 			if (this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h)) {
 				this.showContinuePopup = false;
@@ -884,8 +883,12 @@ class GameScreen {
 				cursor(ARROW);
 				if (this.removeVP) {
 					gameState.faction.rootNode.victoryPoints -= this.awardedVP;
+					mode = (typeof GameOverScreen === "function")
+						? new GameOverScreen(this)
+						: new VictoryScreen(this);
+				} else {
+					mode = new VictoryScreen(this);
 				}
-				mode = new VictoryScreen(this);
 			}
 			return;
 		}
