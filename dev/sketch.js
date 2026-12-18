@@ -9,6 +9,7 @@ let pixelFont;
 // Scroll was made by self
 let unlockSprites;
 let assetsLoaded = false;
+let audioLoaded = false;
 let defaultFont;
 
 // Team colors, set to defaults to begin
@@ -41,19 +42,39 @@ async function setup() {
     defaultFont = textFont();
     noSmooth();
     try {
-        mapSprites = await loadImageAsync('../assets/mapObjects.png');
-        troopSprites = await loadImageAsync('../assets/troopObjects.png');
-        attackSprites = await loadImageAsync('../assets/animation/troopAttack.png');
-        enemySprites = await loadImageAsync('../assets/enemyObjects.png');
-        backgroundImage = await loadImageAsync('../assets/woodBackground.png');
-        buttonSprites = await loadImageAsync('../assets/buttons.png');
-        unlockSprites = await loadImageAsync('../assets/unlockSprites.png');
-        pixelFont = await loadFontAsync('../assets/pixelFont/PublicPixel.ttf');
+        mapSprites = await loadImageAsync('./assets/mapObjects.png');
+        troopSprites = await loadImageAsync('./assets/troopObjects.png');
+        attackSprites = await loadImageAsync('./assets/animation/troopAttack.png');
+        enemySprites = await loadImageAsync('./assets/enemyObjects.png');
+        backgroundImage = await loadImageAsync('./assets/woodBackground.png');
+        buttonSprites = await loadImageAsync('./assets/buttons.png');
+        unlockSprites = await loadImageAsync('./assets/unlockSprites.png');
+        pixelFont = await loadFontAsync('./assets/pixelFont/PublicPixel.ttf');
         assetsLoaded = true;
         console.log("All sprite sheets loaded successfully!");
     } catch (err) {
         console.error("Failed to load mapObjects.png:", err);
     }
+    try {
+        menuMusic = await loadSound('./assets/audio/menu.wav');
+        battleMusic = await loadSound('./assets/audio/battle.wav');
+        pauseMusic = await loadSound('./assets/audio/pause.wav');
+        victoryMusic = await loadSound('./assets/audio/victory.wav');
+        failureMusic = await loadSound('./assets/audio/failure.wav');
+        victoryFanfare = await loadSound('./assets/audio/fanfare.wav');
+        failureSting = await loadSound('./assets/audio/sting.wav');
+        pleasantChime = await loadSound('./assets/audio/chime.wav');
+        uiClickSound = await loadSound('./assets/audio/click.wav');
+        genericHurtSound = await loadSound('./assets/audio/hurt.wav');
+        towerHurtSound = await loadSound('./assets/audio/towerHurt.wav');
+        deathSound = await loadSound('./assets/audio/death.wav');
+        
+        audioLoaded = true;
+        console.log("All audio files loaded successfully!");
+    } catch (err) {
+        console.error("Failed to load audio:", err);
+    }
+    
     defineItems();
     defineProgress();
     if (gameState.resolution === 4 && (gameState.scaleFactor.w !== 1 || gameState.scaleFactor.h !== 1)) {
