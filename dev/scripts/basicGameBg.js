@@ -339,7 +339,8 @@ class GameScreen {
 			const ni = i < 0 ? i + this.ui.speeds.length : i;
 			this.speed = this.ui.speeds[ni];
 		} else if (keyCode >= 48 && keyCode <= 57) { // 1-9
-			const index = (keyCode - 49 < 0) ? 9 : keyCode - 49;
+			// 1-9, 0 pick cards 1-10; hold Shift for cards 11-20
+			const index = ((keyCode - 49 < 0) ? 9 : keyCode - 49) + (keyIsDown(SHIFT) ? 10 : 0);
 			switch (this.ui.bottomBar) {
 				case 0: // Troops
 					if (this.ui.cards.length > index) {

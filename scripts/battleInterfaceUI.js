@@ -34,10 +34,12 @@ const CONTROLS = [
     { keys: "[C]", action: "Left click at the cursor (select, place troops, use abilities)" },
     { keys: "[V]", action: "Right click at the cursor (move the selected squad)" },
     { keys: "[Space]", action: "Pause / resume game" },
-    { keys: "[Esc]", action: "Clear selection, or open/close the continue popup" },
+    { keys: "[Esc]", action: "Clear selection, or open/close the continue popup (exit the battle)" },
     { keys: "[Tab]", action: "Switch tab: Troops, Upgrades, Abilities, Settings" },
     { keys: "[+] / [-]", action: "Speed the game up / slow it down" },
     { keys: "[1 - 0]", action: "Pick card 1-10 in the current tab (in Settings, toggles that option)" },
+    { keys: "[Shift] + [1 - 0]", action: "Pick card 11-20 in the current tab" },
+    { keys: "[5] in Settings", action: "Exit Game: open the popup to leave the battle" },
     { keys: "[E]", action: "Open/close the continue popup" }
 ];
 
@@ -185,6 +187,31 @@ class BattleInterfaceUI {
             console.log("showControls:", this.showControls);
           },
           selected: () => this.showControls
+        },
+        {
+            name: "Exit Game",
+            icon: new Visual(function (cols) {
+                stroke(255);
+                noFill();
+                strokeWeight(2);
+                rectMode(CENTER);
+                rect(-5, 0, 14, 22, 2);      // door
+                line(0, 0, 14, 0);           // arrow
+                line(10, -4, 14, 0);
+                line(10, 4, 14, 0);
+            }),
+            // Same as pressing Esc: opens the continue popup, and leaving from it forfeits the battle
+            onClick: () => {
+                this.game.selectedSquad = null;
+                this.selectedSquadBase = null;
+                this.selectedAbility = null;
+                this.game.showContinuePopup = !this.game.showContinuePopup;
+                this.game.removeVP = true;
+                if (!this.game.showContinuePopup) {
+                    cursor(ARROW);
+                }
+            },
+            selected: () => false
         },
         ]
         if (gameState.debugMode) {
