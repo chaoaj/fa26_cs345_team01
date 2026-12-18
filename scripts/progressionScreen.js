@@ -229,6 +229,7 @@ class ProgressionScreen {
     mousePressed() {
         if (this.loadTxt) {
             if (this.isOver(this.loadSubmitX - this.loadSubmitW / 2, (BASE_RES_Y - this.loadH) / 2, this.loadSubmitW, this.loadH)) {
+                uiClickSound.play();
                 const imp = importUnlockString(this.loadString);
                 if (imp !== false && imp !== true) {
                     this.copiedOpacity = 1;
@@ -240,9 +241,11 @@ class ProgressionScreen {
             return true;
         }
         if (this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
+            uiClickSound.play();
             mode = new StartScreen();
             return true;
         } else if (this.isOver(this.saveBtnX, this.btnY, this.btnWidth, this.btnHeight)) {
+            uiClickSound.play();
             const unlockString = exportUnlockString();
             navigator.clipboard.writeText(unlockString);
             this.copiedOpacity = 1;
@@ -250,6 +253,7 @@ class ProgressionScreen {
             this.loadTxt = false;
             return true;
         } else if (this.isOver(this.loadBtnX, this.btnY, this.btnWidth, this.btnHeight)) {
+            uiClickSound.play();
             this.loadTxt = true;
             this.loadString = '';
             return true;
@@ -1049,12 +1053,14 @@ class ProgressTree {
                 this.isOver(this.confirmX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
                 if (node.unlockable) {
                     node.unlock();
+                    pleasantChime.play();
                     this.backToTree();
                 }
                 return true;
             }
 
             if (this.isOver(this.backX, this.treeBottomBtn, this.btnWidth, this.btnHeight)) {
+                uiClickSound.play();
                 this.backToTree();
                 return true;
             }
@@ -1098,6 +1104,7 @@ class ProgressTree {
             this.maxWidth,
             this.treeHeight
         )) {
+            uiClickSound.play();
             return false;
         }
 
@@ -1113,6 +1120,7 @@ class ProgressTree {
                 if (keyIsDown(SHIFT) && this.root.victoryPoints >= node.cost) {
                     node.unlock();
                 } else {
+                    uiClickSound.play();
                     this.selectNode(node);
                 }
                 return true;

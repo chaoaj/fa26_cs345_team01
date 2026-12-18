@@ -617,8 +617,15 @@ function damageTroop(dealer, target, dmg, ap) {
 	const effectiveArmor = target.calcArmor - (ap + dealer.base.ap);
 	const effectiveDMG = dmg * Math.max(1 - (effectiveArmor * 0.1), 0.05);
 	target.health -= effectiveDMG;
+	// if target is the base, play a different sound
+	if (target.base.id == 'base') {
+		towerHurtSound.play();
+	} else {
+		genericHurtSound.play();
+	}
 	if (target.health <= 0) {
 		target.die();
+		deathSound.play();
 		dealer.squad.allTroops[dealer.base.id].kills++;
 		if (target.squad.dead) {
 			dealer.squad.attack = null;

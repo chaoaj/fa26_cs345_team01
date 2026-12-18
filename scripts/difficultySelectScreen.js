@@ -229,6 +229,7 @@ class DifficultySelectScreen {
     mousePressed() {
         for (let difficulty of this.difficulties) {
             if (this.isOver(this.cardX - 5, difficulty.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
+                uiClickSound.play();
                 this.selected = difficulty;
                 return;
             }
@@ -240,6 +241,7 @@ class DifficultySelectScreen {
             gameState.economyMultiplier = this.selected.mult;
             gameState.earningMultiplier = this.selected.eMult;
             gameState.pointMultiplier = this.selected.pMult;
+            uiClickSound.play();
             mode = new FactionSelectScreen();
             console.log("Difficulty selected: " + this.selected.name);
         }
@@ -247,6 +249,7 @@ class DifficultySelectScreen {
         if (this.isOver(this.backBtn.x, this.backBtn.y, this.backBtn.w, this.backBtn.h)) {
             cursor(ARROW);
             if (typeof StartScreen === "function") {
+                uiClickSound.play();
                 mode = new StartScreen();
             }
             return;

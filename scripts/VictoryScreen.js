@@ -47,6 +47,13 @@ class VictoryScreen {
 		this.btnX = this.rightColCenterX - this.btnWidth / 2;
 		this.restartBtnY = this.boxY + 235;
 		this.exitBtnY = this.boxY + 320;
+
+		// play relevant music
+		battleMusic.stop();
+		pauseMusic.stop();
+		victoryFanfare.play();
+		victoryMusic.loop(true);
+		victoryMusic.play();
 	}
 
 	applyFont() {
@@ -433,9 +440,13 @@ class VictoryScreen {
 	mousePressed() {
 		if (this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight)) {
 			cursor(ARROW);
+			victoryMusic.stop();
+			uiClickSound.play();
 			mode = new GameScreen();
 		} else if (this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight)) {
 			cursor(ARROW);
+			victoryMusic.stop();
+			uiClickSound.play();
 			if (typeof TitleScreen === 'function') {
 				mode = new TitleScreen();
 			} else if (typeof StartScreen === 'function') {

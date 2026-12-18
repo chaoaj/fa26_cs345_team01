@@ -281,6 +281,7 @@ class OptionScreen {
     mousePressed() {
         for (const option of this.options) {
             if (this.isOver(this.cardX - 5, option.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
+                uiClickSound.play();
                 option.onclick();
                 this.options.forEach(opt => opt.descText = opt.desc());
                 saveProgressLocal();
@@ -289,6 +290,7 @@ class OptionScreen {
         }
 
         if (this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
+            uiClickSound.play();
             mode = new StartScreen();
         }
     }

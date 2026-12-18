@@ -287,6 +287,7 @@ class FactionSelectScreen {
     mousePressed() {
         for (let faction of this.factions) {
             if (this.isOver(this.cardX - 5, faction.y - 5, this.cardWidth + 10, this.cardHeight + 10)) {
+                uiClickSound.play();
                 this.selected = faction;
                 gameState.faction = faction;
                 return;
@@ -295,13 +296,15 @@ class FactionSelectScreen {
 
         if (this.selected !== null && this.isOver(this.btnX, this.btnY, this.btnWidth, this.btnHeight)) {
             // Transition to the game screen
+            uiClickSound.play();
             mode = new GameScreen();
             console.log("Faction selected: " + this.selected.name);
         }
 
         if (this.isOver(this.backBtn.x, this.backBtn.y, this.backBtn.w, this.backBtn.h)) {
             cursor(ARROW);
-            if (typeof StartScreen === "function") {
+            if (typeof DifficultySelectScreen === "function") {
+                uiClickSound.play();
                 mode = new DifficultySelectScreen();
             }
             return;
