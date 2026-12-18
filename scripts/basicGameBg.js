@@ -297,6 +297,10 @@ class GameScreen {
 				});
 			}
 		}
+		// play correct battle music
+		menuMusic.stop();
+		battleMusic.loop(true);
+		battleMusic.play();
 	}
 
 	/**
@@ -308,6 +312,16 @@ class GameScreen {
 	}
 
 	togglePause() {
+		battleMusic.stop();
+		pauseMusic.stop();
+		if (this.paused) {
+			battleMusic.loop(true);
+			battleMusic.play();
+		} else {
+			pauseMusic.loop(true);
+			pauseMusic.play();
+		}
+
 		this.paused = !this.paused;
 	}
 
@@ -316,6 +330,7 @@ class GameScreen {
 		if (key === ' ') {				// Toggle pause
 			this.togglePause();
 		} else if (key === 'Escape') {	// Clear selections
+			uiClickSound.play();
 			if (!this.selectedSquad && !this.ui.selectedSquadBase && !this.ui.selectedAbility) {
 				this.showContinuePopup = !this.showContinuePopup;
 				this.removeVP = true;
@@ -328,17 +343,21 @@ class GameScreen {
 				this.ui.selectedAbility = null;
 			}
 		} else if (key === 'Tab') { 	// Cycle between top buttons
+			uiClickSound.play();
 			this.ui.bottomBar = (this.ui.bottomBar + 1) % BOTTOM_BAR.length;
 			this.ui.selectedAbility = null;
 			this.ui.selectedSquadBase = null;
 		} else if (keyCode === 187) {	// + Increase Speed
+			uiClickSound.play();
 			const i = this.ui.speeds.indexOf(this.speed);
 			this.speed = this.ui.speeds[(i + 1) % this.ui.speeds.length];
 		} else if (keyCode === 189) {	// - Decrease Speed
+			uiClickSound.play();
 			const i = this.ui.speeds.indexOf(this.speed) - 1;
 			const ni = i < 0 ? i + this.ui.speeds.length : i;
 			this.speed = this.ui.speeds[ni];
 		} else if (keyCode >= 48 && keyCode <= 57) { // 1-9
+			uiClickSound.play();
 			// 1-9, 0 pick cards 1-10; hold Shift for cards 11-20
 			const index = ((keyCode - 49 < 0) ? 9 : keyCode - 49) + (keyIsDown(SHIFT) ? 10 : 0);
 			switch (this.ui.bottomBar) {
@@ -877,9 +896,11 @@ class GameScreen {
 
 		if (this.showContinuePopup) {
 			if (this.ui.isOver(this.continueBtnYes.x, this.continueBtnYes.y, this.continueBtnYes.w, this.continueBtnYes.h)) {
+				uiClickSound.play();
 				this.showContinuePopup = false;
 				cursor(ARROW);
 			} else if (this.ui.isOver(this.continueBtnNo.x, this.continueBtnNo.y, this.continueBtnNo.w, this.continueBtnNo.h)) {
+				uiClickSound.play();
 				this.showContinuePopup = false;
 				cursor(ARROW);
 				if (this.removeVP) {

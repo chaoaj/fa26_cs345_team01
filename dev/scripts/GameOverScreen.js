@@ -92,6 +92,13 @@ class GameOverScreen {
 
 		// Pick one enemy once for this Game Over screen
 		this.enemyDisplay = this.pickRandomEnemy();
+
+		//play relevant music
+		battleMusic.stop();
+		pauseMusic.stop();
+		failureSting.play();
+		failureMusic.loop(true);
+		failureMusic.play();
 	}
 
 	applyFont() {
@@ -449,9 +456,13 @@ class GameOverScreen {
 	mousePressed() {
 		if (this.isOver(this.btnX, this.restartBtnY, this.btnWidth, this.btnHeight)) {
 			cursor(ARROW);
+			failureMusic.stop();
+			uiClickSound.play();
 			mode = new GameScreen();
 		} else if (this.isOver(this.btnX, this.exitBtnY, this.btnWidth, this.btnHeight)) {
 			cursor(ARROW);
+			failureMusic.stop();
+			uiClickSound.play();
 			if (typeof TitleScreen === 'function') {
 				mode = new TitleScreen();
 			} else if (typeof StartScreen === 'function') {

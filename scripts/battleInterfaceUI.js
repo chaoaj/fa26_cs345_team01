@@ -836,6 +836,7 @@ class BattleInterfaceUI {
 
         for (let i = 0; i < BOTTOM_BAR.length; i++) {
             if (this.isOver(15 + i * (this.btnWidth + this.cardGap), this.cardY - this.barY, this.btnWidth, this.cardSize)) {
+                uiClickSound.play();
                 this.bottomBar = i;
                 this.selectedSquadBase = null;
                 this.selectedUpgrade = null;
@@ -845,11 +846,13 @@ class BattleInterfaceUI {
         }
 
         if (this.isOver(this.pauseX, this.pauseY, this.pauseWidth, this.pauseHeight)) {
+            uiClickSound.play();
             this.game.togglePause();
             return true;
         }
 
         if (this.isOver(this.speedX, this.speedY, this.speedWidth, this.speedHeight)) {
+            uiClickSound.play();
             this.cycleSpeed();
             return true;
         }
@@ -865,6 +868,7 @@ class BattleInterfaceUI {
                 available = allDead;
             }
             if (available) {
+                uiClickSound.play();
                 this.waveTime = 0;
                 return true;
             }
@@ -877,6 +881,7 @@ class BattleInterfaceUI {
                 for (let i = 0; i < this.cards.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
                         // Click the selected card again to deselect it
+                        uiClickSound.play();
                         this.selectedSquadBase = this.selectedSquadBase === this.cards[i] ? null : this.cards[i];
                         this.selectedAbility = null;
                         this.game.selectedSquad = null;
@@ -888,6 +893,7 @@ class BattleInterfaceUI {
                 for (let i = 0; i < this.abilities.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
                         // Click the selected card again to deselect it
+                        uiClickSound.play();
                         this.selectedAbility = this.selectedAbility === this.abilities[i] ? null : this.abilities[i];
                         this.game.selectedSquad = null;
                         this.selectedSquadBase = null;
@@ -898,6 +904,7 @@ class BattleInterfaceUI {
             case 3:
                 for (let i = 0; i < this.options.length; i++) {
                     if (this.isOver(this.cardX(i), this.cardY, this.cardSize, this.cardSize)) {
+                        uiClickSound.play();
                         this.options[i].onClick();
                         return true;
                     }
